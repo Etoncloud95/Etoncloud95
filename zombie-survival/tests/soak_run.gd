@@ -4,8 +4,8 @@ extends Node
 
 
 func _ready() -> void:
-	Game.selected_character = "theo"
-	Session.new_game("theo", "normal")
+	Game.selected_character = "toro"
+	Session.new_game("toro", "normal")
 	SaveSystem.slot = "soak"
 	var w: GameWorld = load("res://scenes/world/demo_region.tscn").instantiate()
 	add_child(w)

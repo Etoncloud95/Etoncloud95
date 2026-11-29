@@ -43,13 +43,18 @@ func _card(id: String, def: Dictionary) -> Control:
 	v.add_theme_constant_override("separation", 10)
 	p.add_child(v)
 	var portrait := TextureRect.new()
-	portrait.texture = PixelSpriteFactory.portrait(def.palette, "human", 7)
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	portrait.texture = PixelSpriteFactory.portrait(def.sheet)
+	portrait.custom_minimum_size = Vector2(300, 260)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	v.add_child(portrait)
 	var title_l := UiTheme.label(tr(def.name_key), 32, UiTheme.ACCENT)
 	title_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title_l)
+	var sub := UiTheme.label(tr(def.title_key), 20, Color(1, 1, 1, 0.75))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(sub)
 	var desc := UiTheme.label(tr(def.desc_key), 20)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(300, 60)

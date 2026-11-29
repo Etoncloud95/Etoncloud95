@@ -66,13 +66,30 @@ zombie-survival/
 - **GameWorld** monta a partida (região, ambiente, jogador, câmera, spawn, HUD). Não tem regras.
 - Dependências seguem uma direção: `ui → world → (player, ai, combat) → components/core`.
 
+## Fluxo de arte (pixel art 2.5D)
+
+```
+assets/reference/personagens.jpg --tools/extract_sprites.py--> assets/sprites/{characters,zombies}/*.png
+        --tools/build_character_sheets.py--> assets/sprites/sheets/<id>.png + <id>.json (+ _portrait.png)
+tools/generate_environment_art.py --> assets/textures/*.png (64 px) + assets/sprites/environment/*.png
+tools/fix_imports.py --> importação sem compressão com perda (pixel art nítido)
+assets/reference/mapa_do_mundo.jpg --> assets/ui/world_map.jpg (mapa completo) e layout da região
+```
+
+- `PixelSpriteFactory` lê as folhas (JSON com linha/quadros/fps de cada `<anim>_<vista>`) e monta `SpriteFrames`.
+- `Materials` aplica as texturas com projeção triplanar no espaço do mundo (densidade de pixel coerente)
+  e fornece os shaders de terreno (mistura pontilhada por cor de vértice) e de água.
+- `Terrain`: malha contínua + colisão otimizada (caixas mescladas nas áreas planas + malha no relevo).
+- `Vegetation`: sprites billboard em MultiMesh por bloco de 48 m, com distância de desenho e dissolução
+  perto da câmera.
+
 ## Estilo visual 2.5D
 
-- Personagens e zumbis: **sprites pixelados** (`AnimatedSprite3D`, billboard no eixo Y, filtro
-  "nearest", sombreado pela luz da cena) dentro de um mundo **3D** com física 3D.
+- Personagens e zumbis: **sprites pixel art** da arte de referência (`AnimatedSprite3D`, billboard no eixo Y,
+  filtro "nearest", sombreado pela luz da cena) dentro de um mundo **3D** com física 3D.
 - 3 vistas (frente/costas/lado) escolhidas pela direção do personagem em relação à câmera.
 - Animações: parado, andar, correr, atacar, dano, morte, escalar, nadar.
-- Cenário: formas 3D low-poly com texturas pixeladas 16×16 procedurais (projeção triplanar).
+- Cenário: relevo suave, construções low-poly com texturas pintadas de 64 px e vegetação em sprites.
 
 ## Assets provisórios → finais
 
@@ -80,7 +97,8 @@ Nada do que é gerado em código é arte final. Pontos de substituição:
 
 | Provisório | Como substituir |
 |---|---|
-| Sprites de personagens/zumbis | `PixelCharacter.frames_override` com um `SpriteFrames` usando os mesmos nomes de animação |
+| Sprites de personagens/zumbis | Gere nova folha em `assets/sprites/sheets/<id>.png/.json` (mesmo formato) ou use `PixelCharacter.frames_override` |
+| Texturas / vegetação | Substitua os PNGs em `assets/textures/` e `assets/sprites/environment/` (mesmo nome) |
 | Materiais/texturas do cenário | `res://assets/materials/<id>.tres` (ex.: `grass.tres`) tem prioridade |
 | Objetos (árvore, carro destruído) | `res://assets/models/<nome>.tscn` tem prioridade em `PropFactory` |
 | Sons e música | `res://assets/sounds/<id>.ogg` / `res://assets/music/<id>.ogg` têm prioridade sobre o placeholder sintetizado |

@@ -18,10 +18,14 @@ func _ready() -> void:
 	row.position.y = -230
 	row.add_theme_constant_override("separation", 30)
 	add_child(row)
-	for id in ["walker", "runner", "brute", "screamer"]:
+	for sheet in ["zombie_common", "boss_brute", "zombie_fast"]:
 		var tr_ := TextureRect.new()
-		tr_.texture = PixelSpriteFactory.portrait(Config.enemy(id).palette, "zombie", 6)
-		tr_.modulate = Color(1, 1, 1, 0.55)
+		tr_.texture = PixelSpriteFactory.portrait(sheet)
+		tr_.custom_minimum_size = Vector2(220, 220)
+		tr_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr_.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr_.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr_.modulate = Color(1, 1, 1, 0.5)
 		row.add_child(tr_)
 	_menu = VBoxContainer.new()
 	_menu.set_anchors_preset(Control.PRESET_CENTER)

@@ -8,6 +8,13 @@ var world: Node  # GameWorld
 var full := false
 ## Metros visíveis do centro até a borda no minimapa.
 var mini_range := 45.0
+## Ilustração do mapa do mundo (assets/ui/world_map.jpg) usada no mapa completo.
+var world_map_tex: Texture2D = preload("res://assets/ui/world_map.jpg")
+## Âncoras: mundo (x, z) -> pixel na ilustração (1024x765). Base Segura, ponte oeste,
+## ponte leste e rio sul alinhados ao desenho (aproximado; o desenho é artístico).
+const IMG_ORIGIN := Vector2(500, 382)
+const IMG_SCALE := Vector2(1.64, 1.07)
+const WORLD_ORIGIN := Vector2(8, -10)
 
 
 func _ready() -> void:
@@ -21,9 +28,15 @@ func _process(_d: float) -> void:
 
 
 func _scale() -> float:
-	if full:
-		return minf(size.x, size.y) / (RegionDemo.HALF * 2.0)
 	return minf(size.x, size.y) / (mini_range * 2.0)
+
+
+## Retângulo onde a ilustração é desenhada (proporção preservada).
+func _img_rect() -> Rect2:
+	var ts := world_map_tex.get_size()
+	var k := minf(size.x / ts.x, size.y / ts.y)
+	var s2 := ts * k
+	return Rect2((size - s2) / 2.0, s2)
 
 
 func _center() -> Vector2:
@@ -34,6 +47,10 @@ func _center() -> Vector2:
 
 ## Mundo (x, z) -> coordenadas locais do controle.
 func to_local_map(p: Vector2) -> Vector2:
+	if full:
+		var r := _img_rect()
+		var img_px := IMG_ORIGIN + (p - WORLD_ORIGIN) * IMG_SCALE
+		return r.position + img_px * (r.size.x / world_map_tex.get_size().x)
 	return size / 2.0 + (p - _center()) * _scale()
 
 
@@ -42,19 +59,30 @@ func _draw() -> void:
 		return
 	var sc := _scale()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.07, 0.05, 0.85))
-	for sh in world.region.map_shapes:
-		if sh.has("rect"):
-			var r: Rect2 = sh.rect
-			draw_rect(Rect2(to_local_map(r.position), r.size * sc), sh.color)
-		elif full or sh.radius > 0.0:
-			draw_circle(to_local_map(sh.dot), maxf(sh.radius * sc, 1.0), sh.color)
+	if full:
+		draw_texture_rect(world_map_tex, _img_rect(), false)
+		# contorno da área explorável atual
+		var b := RegionDemo.BOUNDS
+		var a := to_local_map(b.position)
+		var c := to_local_map(b.end)
+		draw_rect(Rect2(a, c - a), Color(1, 1, 0.6, 0.9), false, 2.0)
+	else:
+		for sh in world.region.map_shapes:
+			if sh.has("rect"):
+				var r: Rect2 = sh.rect
+				draw_rect(Rect2(to_local_map(r.position), r.size * sc), sh.color)
+			elif sh.radius > 0.0:
+				draw_circle(to_local_map(sh.dot), maxf(sh.radius * sc, 1.0), sh.color)
 	var font := ThemeDB.fallback_font
 	var fs := 18 if full else 12
 	# área bloqueada
 	var ws: WorldState = Session.world_state
-	if not ws.is_region_unlocked("east_outskirts"):
-		var e := RegionDemo.EAST
-		var rr := Rect2(to_local_map(e.position), e.size * sc)
+	for la in world.region.locked_areas:
+		if ws.is_region_unlocked(la.region):
+			continue
+		var e: Rect2 = la.rect
+		var p0 := to_local_map(e.position)
+		var rr := Rect2(p0, to_local_map(e.end) - p0)
 		draw_rect(rr, Color(0.8, 0.1, 0.1, 0.35))
 		draw_rect(rr, Color(0.9, 0.2, 0.2), false, 2.0)
 	# locais

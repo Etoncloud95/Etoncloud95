@@ -27,10 +27,10 @@
     "melee_without_energy_damage_mult": 0.5
   },
   "camera": {
-    "distance": 5.0,
-    "height": 2.4,
-    "pitch_deg": -17.0,
-    "fov": 70.0,
+    "distance": 6.2,
+    "height": 2.2,
+    "pitch_deg": -24.0,
+    "fov": 58.0,
     "follow_lerp": 10.0,
     "auto_rotate_speed": 2.2,
     "auto_rotate_delay": 0.35,

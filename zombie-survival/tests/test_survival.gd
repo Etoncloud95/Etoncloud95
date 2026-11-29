@@ -1,7 +1,7 @@
 ## Etapa 3: regras de morte, depósitos múltiplos, recuperação, mortes sucessivas, modo Sobreviva.
 extends TestSuite
 
-const OPEN := Vector3(-60, 0.2, -5)
+const OPEN := Vector3(-72, 0.2, 18)  # RegionDemo.TEST_MEADOW
 
 
 func after_each() -> void:
@@ -205,7 +205,7 @@ func test_respawn_at_active_base_and_survive_mode_loadout() -> void:
 	check_eq(p.health.current, p.health.max_health, "vida cheia ao renascer")
 	# modo Sobreviva
 	await free_world()
-	Session.new_game("rafa", "survive")
+	Session.new_game("marcos", "survive")
 	world = load("res://scenes/world/demo_region.tscn").instantiate()
 	world.autosave = false
 	world.dynamic_spawns = false
@@ -219,7 +219,7 @@ func test_respawn_at_active_base_and_survive_mode_loadout() -> void:
 	check_eq(p.inventory.count("scrap"), 0, "Sobreviva perde tudo")
 	world.respawn_player()
 	check(p.inventory.has_weapon("pistol"), "renasce com o equipamento inicial (provisório D-10)")
-	Session.new_game("rafa", "normal")
+	Session.new_game("marcos", "normal")
 
 
 func test_dead_player_ignores_further_damage_and_death_once() -> void:

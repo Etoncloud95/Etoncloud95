@@ -9,7 +9,7 @@ Legenda: ✅ implementado e testado · 🟡 parcial · ⏳ não iniciado · ❓ 
 | 1. Estrutura e protótipo | ✅ | Projeto Godot 4.7, pastas, cenas, personagem, movimento, câmera, colisões, controles mobile |
 | 2. Combate | ✅ | 3 armas de fogo, 2 corpo a corpo, munição, recarga, dano, mira assistida, 5 tipos de inimigo, IA |
 | 3. Sobrevivência | ✅ ❓ | Vida, energia, inventário, coleta, morte, depósitos múltiplos, recuperação, mortes sucessivas (regra exata: D-02/D-03) |
-| 4. Mundo | ✅ 🟡 | Região da Vila, estruturas acessíveis, recursos, dia/noite, distribuição de zumbis, locais, área bloqueada. Carregamento por setores: D-26 |
+| 4. Mundo | ✅ 🟡 | Planície Central no layout do mapa do usuário, estruturas acessíveis, recursos, dia/noite, distribuição de zumbis, locais, área bloqueada. Carregamento por setores: D-26 |
 | 5. Base e progressão | ✅ | Ativação, armazém, descanso, loja, oficina, XP, níveis, moedas, bônus, habilidades |
 | 6. Missões | ✅ | Exploração, combate, horda (aviso, preparação, ondas, defesa), recompensas, desbloqueio |
 | 7. Conteúdo e apresentação | ✅ 🟡 | 3 personagens, especial, chefe, HUD, minimapa, mapa, PT/EN. Áudio: sistema completo, **sons provisórios** |

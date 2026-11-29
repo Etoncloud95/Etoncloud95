@@ -30,7 +30,7 @@ func _ready() -> void:
 	add_child(arm)
 	camera = Camera3D.new()
 	camera.fov = _cfg.fov
-	camera.far = 160.0
+	camera.far = 420.0  # inclui montanhas e cidade ao fundo; a neblina esconde o horizonte
 	arm.add_child(camera)
 	camera.current = true
 	Events.camera_shake.connect(func(s): _shake = maxf(_shake, s))

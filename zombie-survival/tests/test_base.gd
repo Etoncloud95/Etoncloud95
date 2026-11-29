@@ -2,7 +2,7 @@
 ## oficina), progressão (XP, níveis, moedas, bônus, habilidades).
 extends TestSuite
 
-const OPEN := Vector3(-60, 0.2, -5)
+const OPEN := Vector3(-72, 0.2, 18)  # RegionDemo.TEST_MEADOW
 
 
 func before_each() -> void:
@@ -30,7 +30,7 @@ func test_base_activation_requires_resources() -> void:
 	p.inventory.add("scrap", 6)
 	p.inventory.add("cloth", 2)
 	check(b.activate(p), "ativa com recursos")
-	check(b.is_active() and Session.world_state.base_state("station").active, "estado salvo como ativa")
+	check(b.is_active() and Session.world_state.base_state("safe_base").active, "estado salvo como ativa")
 	check_eq(p.inventory.count("scrap"), 0, "recursos consumidos")
 	check(b.safe_radius() > 0.0, "vira zona segura")
 	check(world.spawner.in_safe_zone(b.global_position + Vector3(5, 0, 0)), "não surgem zumbis perto da base")
@@ -63,7 +63,7 @@ func test_storage_and_rest() -> void:
 	check_eq(b.storage.count("bandage"), had, "entraram no armazém")
 	check(b.transfer(p, "knife", true), "guardou a faca")
 	check(not b.transfer(p, "pistol", true), "não guarda a arma equipada")
-	check_eq(Session.world_state.base_state("station").storage.items.get("bandage", 0), had, "armazém registrado para o salvamento")
+	check_eq(Session.world_state.base_state("safe_base").storage.items.get("bandage", 0), had, "armazém registrado para o salvamento")
 	check(b.transfer(p, "bandage", false), "retirou")
 	check(b.transfer(p, "knife", false) and p.inventory.has_weapon("knife"), "retirou a faca")
 	p.health.apply_damage(60)
@@ -148,14 +148,14 @@ func test_kill_gives_xp_and_coins() -> void:
 func test_discover_location_gives_xp() -> void:
 	var p := world.player
 	var xp0 := Session.progression.total_xp
-	place(p, world.region.pois["pond"] + Vector3(0, 1, 0))
-	await wait_physics(4)
-	check(Session.world_state.is_discovered("pond"), "lago descoberto")
+	place(p, world.region.pois["lago_horda"] + Vector3(0, 1, 0))
+	await wait_physics(6)
+	check(Session.world_state.is_discovered("lago_horda"), "zona de horda descoberta")
 	check_eq(Session.progression.total_xp - xp0, int(Config.progression.xp.discover_location), "XP por descobrir local")
 	place(p, OPEN)
 	await wait_physics(2)
-	place(p, world.region.pois["pond"] + Vector3(0, 1, 0))
-	await wait_physics(4)
+	place(p, world.region.pois["lago_horda"] + Vector3(0, 1, 0))
+	await wait_physics(6)
 	check_eq(Session.progression.total_xp - xp0, int(Config.progression.xp.discover_location), "descoberta só conta uma vez")
 
 
@@ -181,11 +181,11 @@ func test_locked_area_opens_with_region_unlock() -> void:
 	var bar: Barricade = world.region.barricade
 	check(is_instance_valid(bar), "barricada existe")
 	var p := world.player
-	place(p, bar.global_position + Vector3(-1.5, 0.1, 0))
+	place(p, bar.global_position + Vector3(0, 0.1, -2.0))
 	await wait_physics(4)
-	check(p.get_interaction_target() != null and p.get_interaction_target().get_prompt().contains(tr("REG_EAST")), "aviso de área bloqueada")
-	Session.world_state.unlock_region("east_outskirts")
-	Events.region_unlocked.emit("east_outskirts")
+	check(p.get_interaction_target() != null and p.get_interaction_target().get_prompt().contains(tr("REG_INDUSTRIAL")), "aviso de área bloqueada")
+	Session.world_state.unlock_region("industrial")
+	Events.region_unlocked.emit("industrial")
 	await wait_physics(2)
 	check(not is_instance_valid(bar), "barricada removida ao desbloquear")
 
@@ -194,7 +194,7 @@ func test_view_distance_quality_profile() -> void:
 	# sombras desligadas no perfil baixo (otimização de iluminação)
 	var sun: DirectionalLight3D = world.get_node("Sun")
 	check_eq(sun.shadow_enabled, Settings.get_value("quality") != "low", "sombras conforme perfil de qualidade")
-	check(world.camera_rig.camera.far <= 200.0, "distância de visão limitada")
+	check(world.camera_rig.camera.far <= 450.0 and world.world_env.environment.fog_enabled, "distância de visão limitada (neblina + far)")
 	var culled := 0
 	for mi in world.find_children("*", "MeshInstance3D", true, false):
 		if mi.visibility_range_end > 0.0:

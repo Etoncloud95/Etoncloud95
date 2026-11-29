@@ -44,6 +44,11 @@ locale/fallback="en"
 3d_physics/layer_4="interactables"
 3d_physics/layer_5="areas"
 
+[navigation]
+
+world/map_use_async_iterations=false
+world/region_use_async_iterations=false
+
 [physics]
 
 common/physics_ticks_per_second=60

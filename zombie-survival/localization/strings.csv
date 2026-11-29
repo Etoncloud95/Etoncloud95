@@ -1,5 +1,5 @@
 keys,en,pt_BR
-GAME_TITLE,Last Light Village,Vila da Última Luz
+GAME_TITLE,Zombie Apocalypse: Last Light,Apocalipse Zumbi: Última Luz
 GAME_SUBTITLE,Survive. Explore. Get stronger.,Sobreviva. Explore. Fique mais forte.
 BUILD_NOTE,Prototype build — provisional art and audio,Versão protótipo — arte e áudio provisórios
 BTN_PLAY,Play,Jogar
@@ -27,12 +27,6 @@ BTN_PAUSE,II,II
 BTN_INVENTORY,BAG,MOCHILA
 SELECT_TITLE,Choose your survivor,Escolha seu sobrevivente
 SELECT_STATS_TBD,Attributes: identical for now (balance not yet defined),Atributos: iguais por enquanto (balanceamento ainda não definido)
-CHAR_RAFA,Rafa,Rafa
-CHAR_RAFA_DESC,Mechanic who knows every street of the village.,Mecânico que conhece cada rua da vila.
-CHAR_NINA,Nina,Nina
-CHAR_NINA_DESC,"Paramedic, calm under pressure.","Socorrista, calma sob pressão."
-CHAR_THEO,Theo,Theo
-CHAR_THEO_DESC,Former scout used to long trails.,Ex-escoteiro acostumado a longas trilhas.
 SETTINGS_TITLE,Settings,Configurações
 SET_LANGUAGE,Language,Idioma
 LANG_AUTO,Automatic,Automático
@@ -104,15 +98,14 @@ ITEM_GUNPOWDER,Gunpowder,Pólvora
 ITEM_GUNPOWDER_DESC,Crafting material for ammunition.,Material para fabricar munição.
 ITEM_CHEMICALS,Chemicals,Químicos
 ITEM_CHEMICALS_DESC,Crafting material for medicine.,Material para fabricar remédios.
-ZMB_WALKER,Walker,Andarilho
-ZMB_RUNNER,Runner,Corredor
-ZMB_BRUTE,Brute,Brutamontes
+ZMB_WALKER,Common Zombie,Zumbi Comum
+ZMB_RUNNER,Fast Zombie,Zumbi Veloz
+ZMB_BRUTE,Bloated Zombie,Zumbi Robusto
 ZMB_SCREAMER,Screamer,Gritador
-ZMB_COLOSSUS,Colossus,Colosso
+ZMB_COLOSSUS,The Brute,O Brutamontes
 MSG_SKILL_LOCKED,No skill yet — the first one unlocks at level 3,Nenhuma habilidade ainda — a primeira desbloqueia no nível 3
 BANNER_HORDE,HORDE INCOMING IN %d s — PREPARE THE BASE!,HORDA CHEGANDO EM %d s — PREPARE A BASE!
 BANNER_HORDE_BREAK,Next wave in %d s,Próxima onda em %d s
-BASE_STATION,Gas Station Shelter,Abrigo do Posto
 BTN_BUY,Buy,Comprar
 BTN_SELL,Sell 1,Vender 1
 BTN_CONFIRM,Confirm,Confirmar
@@ -157,12 +150,12 @@ MISSIONS_TITLE,Missions,Missões
 MISSIONS_NONE,No missions available yet. Activate a base to unlock more.,Nenhuma missão disponível ainda. Ative uma base para liberar mais.
 MISSION_REWARDS,Rewards: %s,Recompensas: %s
 REWARD_UNLOCK,unlocks %s,desbloqueia %s
-MIS_EXPLORE,Scouting the Village,Reconhecimento da Vila
-MIS_EXPLORE_DESC,"Find the house, the gas station, the pond and the container yard.","Encontre a casa, o posto, o lago e o pátio de contêineres."
-MIS_COLOSSUS,Hunt the Colossus,Caçada ao Colosso
-MIS_COLOSSUS_DESC,The Colossus guards the north-east field. Take it down and clear the area.,O Colosso guarda o campo a nordeste. Derrube-o e limpe a área.
-MIS_HORDE,Hold the Shelter,Defenda o Abrigo
-MIS_HORDE_DESC,A horde is heading to the gas station. You will have time to prepare. Protect the generator through every wave.,Uma horda vem em direção ao posto. Você terá tempo para se preparar. Proteja o gerador em todas as ondas.
+MIS_EXPLORE,Scouting the Plains,Reconhecimento da Planície
+MIS_EXPLORE_DESC,Find both abandoned farms and both deserted suburbs around the Safe Base.,Encontre as duas fazendas abandonadas e os dois subúrbios desertos ao redor da Base Segura.
+MIS_COLOSSUS,Hunt the Brute,Caçada ao Brutamontes
+MIS_COLOSSUS_DESC,"The Brute lurks by the north-east lake, in the horde zone. Take it down and clear the area to open the bridge to the Industrial Complex.","O Brutamontes ronda o lago a nordeste, na zona de horda. Derrube-o e limpe a área para abrir a ponte do Complexo Industrial."
+MIS_HORDE,Hold the Safe Base,Defenda a Base Segura
+MIS_HORDE_DESC,A horde is heading to the Safe Base. You will have time to prepare. Protect the generator through every wave.,Uma horda vem em direção à Base Segura. Você terá tempo para se preparar. Proteja o gerador em todas as ondas.
 MSTATE_LOCKED,locked,bloqueada
 MSTATE_AVAILABLE,available,disponível
 MSTATE_ACTIVE,active,em andamento
@@ -182,7 +175,7 @@ MSG_MISSION_COMPLETE,Mission complete: %s,Missão concluída: %s
 MSG_MISSION_FAILED,Mission failed: %s (%s),Missão falhou: %s (%s)
 MSG_MISSION_STARTED,Mission started: %s,Missão iniciada: %s
 MSG_NO_COINS,Not enough coins,Moedas insuficientes
-MSG_REGION_LOCKED_HINT,Blocked. Complete the mission 'Hunt the Colossus' to open it.,Bloqueado. Conclua a missão 'Caçada ao Colosso' para abrir.
+MSG_REGION_LOCKED_HINT,Blocked. Complete the mission 'Hunt the Brute' to open it.,Bloqueado. Conclua a missão 'Caçada ao Brutamontes' para abrir.
 MSG_REGION_UNLOCKED,New area unlocked: %s,Nova área desbloqueada: %s
 MSG_RESTED,You rested. Health and energy restored.,Você descansou. Vida e energia recuperadas.
 MSG_SAVED,Game saved,Jogo salvo
@@ -198,20 +191,12 @@ OBJ_HORDE_PREP,Prepare! Horde in %d s,Prepare-se! Horda em %d s
 OBJ_HORDE_WAVE,Wave %d/%d — %d remaining,Onda %d/%d — restam %d
 OBJ_HORDE_BREAK,Next wave in %d s,Próxima onda em %d s
 OBJ_HORDE_DEFEND,Defend the generator through %d waves,Defenda o gerador por %d ondas
-POI_ARENA,Colossus Field,Campo do Colosso
-POI_CONTAINERS,Container Yard,Pátio de Contêineres
-POI_EAST_CACHE,East Supply Yard,Depósito Leste
-POI_HOUSE,Brick House,Casa de Tijolos
-POI_POND,Pond,Lago
-POI_STATION,Gas Station,Posto de Gasolina
 PROMPT_BASE_ACTIVATE,Activate %s (%s),Ativar %s (%s)
 PROMPT_BASE_OPEN,Open %s,Abrir %s
 PROMPT_LOCKED,Locked: %s,Bloqueado: %s
 PROMPT_RECOVER,"Recover items (death #%d, %d items)","Recuperar itens (morte nº %d, %d itens)"
 RECOVERY_TITLE,Recovery point #%d,Ponto de recuperação nº %d
 RECOVERY_DONE,Everything was recovered.,Tudo foi recuperado.
-REG_EAST,East Outskirts,Arredores do Leste
-REG_VILLAGE,Village,Vila
 REST_DESC,Rest fully restores health and energy. Time advances %d hours.,Descansar recupera totalmente vida e energia. O tempo avança %d horas.
 SHOP_BUY,Buy,Comprar
 SHOP_SELL,Sell,Vender
@@ -236,3 +221,26 @@ BTN_EDIT_CONTROLS,Move buttons,Posicionar botões
 BTN_RESET_LAYOUT,Default layout,Posições padrão
 BTN_DONE,Done,Concluir
 EDIT_CONTROLS_HINT,Drag the buttons to new positions,Arraste os botões para novas posições
+CHAR_MARCOS,Marcos,Marcos
+CHAR_MARCOS_TITLE,The Survivor,O Sobrevivente
+CHAR_MARCOS_DESC,Has crossed the region on foot since the first day. Never lets go of his bat.,Atravessou a região a pé desde o primeiro dia. Não larga o taco.
+CHAR_CLARA,Clara,Clara
+CHAR_CLARA_TITLE,The Marksman,A Atiradora
+CHAR_CLARA_DESC,Silent and precise. Knows the forests north of the base.,Silenciosa e precisa. Conhece as florestas ao norte da base.
+CHAR_TORO,Toro,Toro
+CHAR_TORO_TITLE,The Fighter,O Combatente
+CHAR_TORO_DESC,Welder from the industrial complex. Fixes anything — and breaks zombies.,Soldador do complexo industrial. Conserta qualquer coisa — e quebra zumbis.
+BASE_SAFE,Initial Safe Base,Base Segura Inicial
+POI_BASE,Initial Safe Base,Base Segura Inicial
+POI_FARM_W,Abandoned Farm (west),Fazenda Abandonada (oeste)
+POI_FARM_E,Abandoned Farm (east),Fazenda Abandonada (leste)
+POI_SUBURB_W,Deserted Suburb (west),Subúrbio Deserto (oeste)
+POI_SUBURB_E,Deserted Suburb (east),Subúrbio Deserto (leste)
+POI_LAKE,Horde Zone — North Lake,Zona de Horda — Lago Norte
+POI_INDUSTRIAL,Industrial Complex,Complexo Industrial
+REG_CENTRAL,Central Plains,Planície Central
+REG_INDUSTRIAL,Industrial Complex,Complexo Industrial
+REG_QUARANTINE,Military Quarantine Zone,Zona de Quarentena Militar
+REG_CITY,Ruined City,Cidade Arruinada
+MSG_REGION_FUTURE,This region will open in a future update.,Esta região será aberta em uma atualização futura.
+MAP_LEG_REGION,Explorable area,Área explorável

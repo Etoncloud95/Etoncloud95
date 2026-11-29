@@ -4,7 +4,6 @@
 class_name PixelCharacter
 extends Node3D
 
-const PIXEL_SIZE := 0.055
 
 ## Opcional: SpriteFrames final (arte definitiva) substitui o gerado.
 @export var frames_override: SpriteFrames
@@ -19,20 +18,28 @@ var _locked := false  # animações não-loop (ataque, dano, morte) em andamento
 var _dead := false
 
 
-func setup(palette: Dictionary, kind: String, scale_factor := 1.0, bulky := false) -> void:
+func setup(sheet_id: String, scale_factor := 1.0) -> void:
 	sprite = AnimatedSprite3D.new()
-	sprite.sprite_frames = frames_override if frames_override else PixelSpriteFactory.get_frames(palette, kind, bulky)
-	sprite.pixel_size = PIXEL_SIZE * scale_factor
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.shaded = true
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.double_sided = true
-	# pés (linha GROUND) na origem do nó
-	sprite.position.y = (PixelSpriteFactory.GROUND - PixelSpriteFactory.H / 2.0) * sprite.pixel_size
+	sprite.layers = 2  # fora do mapa/minimapa
 	sprite.animation_finished.connect(_on_finished)
 	add_child(sprite)
-	_apply()
+	set_sheet(sheet_id, scale_factor)
+
+
+## Troca a folha (usado ao reaproveitar zumbis do pool com outro tipo).
+func set_sheet(sheet_id: String, scale_factor := 1.0) -> void:
+	sprite.sprite_frames = frames_override if frames_override else PixelSpriteFactory.get_frames(sheet_id)
+	sprite.pixel_size = PixelSpriteFactory.pixel_size(sheet_id, scale_factor)
+	var m := PixelSpriteFactory.meta(sheet_id)
+	var cell := float(m.get("cell", 128))
+	# pés (linha de base da folha) na origem do nó
+	sprite.position.y = (float(m.get("baseline", cell - 3)) - cell / 2.0) * sprite.pixel_size
+	_apply(true)
 
 
 func play(new_state: String) -> void:

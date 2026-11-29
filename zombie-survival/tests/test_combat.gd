@@ -1,7 +1,7 @@
 ## Integração: armas de fogo, munição, recarga, mira automática, corpo a corpo, melhorias.
 extends TestSuite
 
-const OPEN := Vector3(-60, 0.2, -5)
+const OPEN := Vector3(-72, 0.2, 18)  # RegionDemo.TEST_MEADOW
 
 
 func before_each() -> void:

@@ -169,16 +169,22 @@ func test_spawn_population_day_vs_night() -> void:
 
 
 func test_pixel_sprites_have_all_animations() -> void:
-	for kind in ["human", "zombie"]:
-		var pal: Dictionary = Config.characters.rafa.palette if kind == "human" else Config.enemies.walker.palette
-		var frames := PixelSpriteFactory.get_frames(pal, kind)
+	var sheets := []
+	for id in Config.characters:
+		sheets.append(Config.characters[id].sheet)
+	for id in Config.enemies:
+		sheets.append(Config.enemies[id].sheet)
+	for sheet in sheets:
+		var frames := PixelSpriteFactory.get_frames(sheet)
 		for anim in ["idle", "walk", "run", "attack", "hurt", "death", "climb", "swim"]:
 			for view in ["front", "back", "side"]:
 				var n := "%s_%s" % [anim, view]
-				check(frames.has_animation(n) and frames.get_frame_count(n) > 0, "animação %s/%s" % [kind, n])
-		var img: Image = frames.get_frame_texture("idle_front", 0).get_image()
-		check(img.get_used_rect().size.y > 20, "sprite desenhado")
-	check(PixelSpriteFactory.get_frames(Config.characters.rafa.palette, "human") == PixelSpriteFactory.get_frames(Config.characters.rafa.palette, "human"), "SpriteFrames reaproveitado (cache)")
+				check(frames.has_animation(n) and frames.get_frame_count(n) > 0, "animação %s/%s" % [sheet, n])
+		check(PixelSpriteFactory.pixel_size(sheet) > 0.005 and PixelSpriteFactory.pixel_size(sheet) < 0.05, "escala do sprite %s" % sheet)
+		check(PixelSpriteFactory.portrait(sheet) != null, "retrato de %s" % sheet)
+	check(PixelSpriteFactory.get_frames("marcos") == PixelSpriteFactory.get_frames("marcos"), "SpriteFrames reaproveitado (cache)")
+	for t in ["grass", "dirt", "sand", "road", "brick", "wood", "roof_red", "palisade", "water"]:
+		check(Materials.texture(t) != null and Materials.texture(t).get_width() == 64, "textura pixel art 64 px: " + t)
 
 
 func test_audio_placeholders_registered() -> void:

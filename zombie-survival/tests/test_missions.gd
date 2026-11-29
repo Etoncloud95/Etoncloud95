@@ -58,7 +58,7 @@ func test_combat_mission_kill_boss_unlocks_region() -> void:
 		z.take_damage(9999, world.player)
 	await wait_physics(2)
 	check_eq(ms.state("hunt_colossus"), "completed", "missão de combate concluída")
-	check(Session.world_state.is_region_unlocked("east_outskirts"), "região leste desbloqueada")
+	check(Session.world_state.is_region_unlocked("industrial"), "região leste desbloqueada")
 	await wait_physics(2)
 	check(not is_instance_valid(world.region.barricade), "barricada aberta")
 
@@ -81,7 +81,7 @@ func test_horde_mission_full_flow() -> void:
 	p.health.invulnerable = true
 	var waves_seen := {}
 	var max_alive := 0
-	for i in 60 * 60:
+	for i in 60 * 180:  # mapa grande: zumbis contornam a paliçada até os portões
 		await get_tree().physics_frame
 		if ms.horde.is_empty():
 			break
@@ -107,7 +107,7 @@ func test_horde_zombies_target_generator_and_failure() -> void:
 	Config.missions.horde_station.prep_time = 0.5
 	Config.missions.horde_station.core_health = 30
 	ms.start("horde_station")
-	place(world.player, Vector3(-70, 0.2, 60))  # jogador longe: zumbis vão para o gerador
+	place(world.player, Vector3(8, 0.2, 80))  # jogador longe: zumbis vão para o gerador
 	var hit := false
 	for i in 60 * 40:
 		await get_tree().physics_frame

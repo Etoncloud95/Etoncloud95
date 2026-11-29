@@ -46,6 +46,10 @@ var _charge_hit := false
 var _dead_time := 0.0
 var _growl_cd := 0.0
 var _rng := RandomNumberGenerator.new()
+var _stuck_t := 0.0
+var _stuck_from := Vector3.ZERO
+var _unstick_t := 0.0
+var _unstick_dir := Vector3.ZERO
 var _gravity := 22.0
 
 
@@ -90,11 +94,9 @@ func setup(id: String, spawn_pos: Variant = null) -> void:
 	_shape.position.y = 0.85 * sc
 	_shape.disabled = false
 	if visual.sprite == null:
-		visual.setup(def.get("palette", {}), "zombie", sc, def.get("bulky", false))
+		visual.setup(def.sheet, sc)
 	else:
-		visual.sprite.sprite_frames = PixelSpriteFactory.get_frames(def.get("palette", {}), "zombie", def.get("bulky", false))
-		visual.sprite.pixel_size = PixelCharacter.PIXEL_SIZE * sc
-		visual.sprite.position.y = (PixelSpriteFactory.GROUND - PixelSpriteFactory.H / 2.0) * visual.sprite.pixel_size
+		visual.set_sheet(def.sheet, sc)
 		visual.reset_state()
 	health.setup(float(def.health))
 	health.invulnerable = false
@@ -102,6 +104,12 @@ func setup(id: String, spawn_pos: Variant = null) -> void:
 	if spawn_pos is Vector3:
 		global_position = spawn_pos
 	home = global_position
+	# reaproveitado do pool: descarta o caminho antigo (calculado em outro lugar)
+	_has_move_target = false
+	if agent.is_inside_tree():
+		agent.target_position = global_position
+	_stuck_t = 0.0
+	_unstick_t = 0.0
 	_gravity = Config.b("player.gravity", 22.0)
 	_scream_cd = 0.0
 	_charge_cd = float(def.get("charge_cooldown", 0.0)) * 0.5
@@ -340,6 +348,7 @@ func _act(delta: float) -> void:
 					p2.velocity += _charge_dir * 8.0 + Vector3.UP * 3.0
 			if _charge_left <= 0.0 or (get_slide_collision_count() > 0 and is_on_wall()):
 				_set_state(State.CHASE)
+	dir = _unstick(dir, speed, delta)
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 	if is_on_floor():
@@ -352,6 +361,29 @@ func _act(delta: float) -> void:
 	if state != State.ATTACK:
 		var hs := Vector2(velocity.x, velocity.z).length()
 		visual.play("run" if hs > 3.5 else ("walk" if hs > 0.2 else "idle"))
+
+
+## Se tenta andar mas não sai do lugar por ~1,5 s: recalcula o caminho e dá
+## um passo lateral curto (evita ficar preso em quinas de muros e cercas).
+func _unstick(dir: Vector3, speed: float, delta: float) -> Vector3:
+	if _unstick_t > 0.0:
+		_unstick_t -= delta
+		return _unstick_dir
+	if dir.length() < 0.1 or speed < 0.5:
+		_stuck_t = 0.0
+		_stuck_from = global_position
+		return dir
+	_stuck_t += delta
+	if _stuck_t >= 1.5:
+		var moved := Vector2(global_position.x - _stuck_from.x, global_position.z - _stuck_from.z).length()
+		_stuck_t = 0.0
+		_stuck_from = global_position
+		if moved < 0.6:
+			agent.target_position = _move_target + Vector3(0.01, 0, 0)  # força novo caminho
+			_unstick_dir = dir.rotated(Vector3.UP, PI / 2 * (1 if _rng.randf() < 0.5 else -1))
+			_unstick_t = 0.6
+			return _unstick_dir
+	return dir
 
 
 func _face(dir: Vector3, delta: float) -> void:

@@ -30,4 +30,5 @@ func get_prompt() -> String:
 
 
 func interact(_w: Node) -> void:
-	Events.message("MSG_REGION_LOCKED_HINT")
+	var by := String(Config.world.regions.get(region_id, {}).get("unlock_by", ""))
+	Events.message("MSG_REGION_FUTURE" if by == "future" else "MSG_REGION_LOCKED_HINT")

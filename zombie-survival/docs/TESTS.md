@@ -16,7 +16,7 @@ de 60 FPS reais.
 
 ## Resultado atual: 90 testes, 0 falhas
 
-- No servidor da nuvem: cerca de 19 s. A suíte de 51 testes rodou 5 vezes seguidas sem falhas
+- No servidor da nuvem: cerca de 41 s (mundo maior: terreno, vegetação e navmesh a cada teste). A suíte de 51 testes rodou 5 vezes seguidas sem falhas
   intermitentes.
 - No **CI do GitHub** (ambiente independente), workflow `godot-android.yml`: 90/90.
 
@@ -36,10 +36,10 @@ de 60 FPS reais.
 
 | Verificação | Resultado |
 |---|---|
-| `tools/check_scripts.gd`: todos os scripts compilam | 66/66 |
+| `tools/check_scripts.gd`: todos os scripts compilam | 68/68 |
 | Clone limpo: importar e abrir a tela inicial | sem erros |
 | `tests/soak_run.tscn`: 90 s de jogo real com um bot (dia completo em 40 s, morte e renascimento) | sem erros; 2 noites, até 22 zumbis, abates, pool, XP, moedas, depósito e save gravado |
-| `tests/visual_capture.tscn` (Xvfb + OpenGL): 18 capturas | ver `docs/screenshots/` |
+| `tests/visual_capture.tscn` (Xvfb + OpenGL): 11 capturas do mundo novo | ver `docs/screenshots/` |
 | CI: exportação Android (APK de depuração) | ✅ `zombie-survival-debug.apk`, 57,8 MB, pacote `com.etoncloud95.lastlightvillage`, Android 7.0+ (SDK 24), `arm64-v8a` + `armeabi-v7a`, assinado (debug) |
 | CI: o APK não pede `INTERNET` (aapt) | ✅ |
 

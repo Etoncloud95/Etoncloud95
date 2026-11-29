@@ -1,10 +1,16 @@
-## Fábrica de objetos de cenário (ASSETS PROVISÓRIOS feitos com formas nativas).
-## Cada função corresponde a um futuro modelo: para substituir, crie
-## res://assets/models/<nome>.tscn — se existir, ele é instanciado no lugar.
+## Fábrica de objetos do cenário (ASSETS PROVISÓRIOS, feitos com formas nativas e
+## texturas pixel art). Cada função corresponde a um futuro modelo: se existir
+## res://assets/models/<nome>.tscn, ele é instanciado no lugar.
 class_name PropFactory
 extends RefCounted
 
 const WORLD_LAYER := 1
+## Distância máxima de desenho de objetos pequenos, por perfil de qualidade (seção 26).
+const VIEW_DISTANCE := {"low": 60.0, "medium": 90.0, "high": 130.0}
+
+
+static func view_distance() -> float:
+	return VIEW_DISTANCE.get(String(Settings.get_value("quality")), 90.0)
 
 
 static func _override(name: String, parent: Node, pos: Vector3, rot_y: float) -> Node3D:
@@ -18,7 +24,15 @@ static func _override(name: String, parent: Node, pos: Vector3, rot_y: float) ->
 	return null
 
 
-## Caixa estática com colisão.
+static func _root(parent: Node, pos: Vector3, rot_y: float) -> Node3D:
+	var r := Node3D.new()
+	parent.add_child(r)
+	r.position = pos
+	r.rotation.y = rot_y
+	return r
+
+
+## Caixa com colisão (opcional). Retorna o nó raiz.
 static func box(parent: Node, size: Vector3, pos: Vector3, mat: String, rot_y := 0.0, collide := true) -> Node3D:
 	var root: Node3D = StaticBody3D.new() if collide else Node3D.new()
 	if collide:
@@ -41,118 +55,166 @@ static func box(parent: Node, size: Vector3, pos: Vector3, mat: String, rot_y :=
 	return root
 
 
-## Distância máxima de desenho de objetos pequenos, por perfil de qualidade (seção 26).
-const VIEW_DISTANCE := {"low": 55.0, "medium": 80.0, "high": 120.0}
-
-
-static func view_distance() -> float:
-	return VIEW_DISTANCE.get(String(Settings.get_value("quality")), 80.0)
-
-
 static func mesh(parent: Node, m: Mesh, pos: Vector3, mat: String, far_cull := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
+	mi.material_override = Materials.get_mat(mat)
 	if far_cull:
 		mi.visibility_range_end = view_distance()
 		mi.visibility_range_end_margin = 5.0
-	mi.material_override = Materials.get_mat(mat)
 	parent.add_child(mi)
 	mi.position = pos
 	return mi
 
 
-static func tree(parent: Node, pos: Vector3, s := 1.0) -> Node3D:
-	var o := _override("tree", parent, pos, 0.0)
-	if o:
-		return o
-	var body := StaticBody3D.new()
-	body.collision_layer = WORLD_LAYER
-	parent.add_child(body)
-	body.position = pos
-	var cs := CollisionShape3D.new()
-	var cyl := CylinderShape3D.new()
-	cyl.radius = 0.3 * s
-	cyl.height = 3.0 * s
-	cs.shape = cyl
-	cs.position.y = 1.5 * s
-	body.add_child(cs)
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.2 * s
-	trunk.bottom_radius = 0.32 * s
-	trunk.height = 3.0 * s
-	trunk.radial_segments = 6
-	mesh(body, trunk, Vector3(0, 1.5 * s, 0), "bark", true)
-	for i in 3:
-		var crown := SphereMesh.new()
-		var r := (1.5 - i * 0.35) * s
-		crown.radius = r
-		crown.height = r * 1.6
-		crown.radial_segments = 7
-		crown.rings = 3
-		mesh(body, crown, Vector3(0, (3.0 + i * 0.9) * s, 0), "leaves", true)
-	return body
-
-
-static func rock(parent: Node, pos: Vector3, s := 1.0) -> Node3D:
-	var body := StaticBody3D.new()
-	body.collision_layer = WORLD_LAYER
-	parent.add_child(body)
-	body.position = pos
-	var cs := CollisionShape3D.new()
-	var sp := SphereShape3D.new()
-	sp.radius = 0.8 * s
-	cs.shape = sp
-	cs.position.y = 0.3 * s
-	body.add_child(cs)
-	var m := SphereMesh.new()
-	m.radius = 0.9 * s
-	m.height = 1.2 * s
-	m.radial_segments = 5
-	m.rings = 2
-	mesh(body, m, Vector3(0, 0.3 * s, 0), "rock", true)
-	return body
-
-
-## Casa acessível: porta, janelas, interior e laje no telhado (acessível pela escada).
-static func house(parent: Node, pos: Vector3, rot_y := 0.0, w := 10.0, d := 8.0, h := 3.2) -> Node3D:
-	var root := Node3D.new()
+static func cylinder(parent: Node, r: float, h: float, pos: Vector3, mat: String, collide := true, segments := 10) -> Node3D:
+	var root: Node3D = StaticBody3D.new() if collide else Node3D.new()
+	if collide:
+		root.collision_layer = WORLD_LAYER
+		var cs := CollisionShape3D.new()
+		var shape := CylinderShape3D.new()
+		shape.radius = r
+		shape.height = h
+		cs.shape = shape
+		root.add_child(cs)
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = h
+	cm.radial_segments = segments
+	var mi := MeshInstance3D.new()
+	mi.mesh = cm
+	mi.material_override = Materials.get_mat(mat)
+	root.add_child(mi)
 	parent.add_child(root)
 	root.position = pos
-	root.rotation.y = rot_y
-	var t := 0.3
-	var door := 1.8
-	# fundo e laterais
-	box(root, Vector3(w, h, t), Vector3(0, h / 2, -d / 2), "brick")
-	box(root, Vector3(t, h, d), Vector3(-w / 2, h / 2, 0), "brick")
-	# lateral direita com janela
-	box(root, Vector3(t, h, d * 0.3), Vector3(w / 2, h / 2, -d * 0.35), "brick")
-	box(root, Vector3(t, h, d * 0.3), Vector3(w / 2, h / 2, d * 0.35), "brick")
-	box(root, Vector3(t, 1.0, d * 0.4), Vector3(w / 2, 0.5, 0), "brick")
-	box(root, Vector3(t, 0.8, d * 0.4), Vector3(w / 2, h - 0.4, 0), "brick")
-	# frente com porta centralizada
-	var side_w := (w - door) / 2.0
-	box(root, Vector3(side_w, h, t), Vector3(-(door + side_w) / 2.0, h / 2, d / 2), "brick")
-	box(root, Vector3(side_w, h, t), Vector3((door + side_w) / 2.0, h / 2, d / 2), "brick")
-	box(root, Vector3(door, h - 2.3, t), Vector3(0, 2.3 + (h - 2.3) / 2.0, d / 2), "brick")
-	# piso e laje
-	box(root, Vector3(w, 0.1, d), Vector3(0, 0.05, 0), "wood")
-	box(root, Vector3(w + 0.4, 0.25, d + 0.4), Vector3(0, h + 0.125, 0), "concrete")
-	# parapeito do telhado
-	box(root, Vector3(w + 0.4, 0.5, 0.2), Vector3(0, h + 0.5, -(d + 0.2) / 2), "concrete")
-	box(root, Vector3(w + 0.4, 0.5, 0.2), Vector3(0, h + 0.5, (d + 0.2) / 2), "concrete")
-	box(root, Vector3(0.2, 0.5, d + 0.4), Vector3(-(w + 0.2) / 2, h + 0.5, 0), "concrete")
-	# interior simples
-	box(root, Vector3(2.0, 0.8, 1.0), Vector3(-2.5, 0.4, -2.5), "wood")
-	box(root, Vector3(0.5, 2.0, 2.5), Vector3(-w / 2 + 0.5, 1.0, 1.5), "wood")
 	return root
 
 
-## Escada de mão com área de escalada. normal = direção para fora da parede.
+## Telhado de duas águas com beiral (duas placas inclinadas + oitões triangulares).
+static func gable_roof(parent: Node3D, w: float, d: float, base_y: float, rise: float, roof_mat: String, gable_mat: String) -> void:
+	var half := w / 2.0 + 0.35
+	var slope := Vector2(half, rise).length()
+	var ang := atan2(rise, half)
+	for side in [-1, 1]:
+		var plate := box(parent, Vector3(slope + 0.1, 0.16, d + 0.7), Vector3(side * half / 2.0, base_y + rise / 2.0, 0), roof_mat, 0.0, false)
+		plate.rotation.z = -side * ang
+	var prism := PrismMesh.new()
+	prism.size = Vector3(w, rise, 0.2)
+	for z in [-d / 2.0 + 0.1, d / 2.0 - 0.1]:
+		mesh(parent, prism, Vector3(0, base_y + rise / 2.0, z), gable_mat)
+	# cumeeira
+	box(parent, Vector3(0.25, 0.25, d + 0.75), Vector3(0, base_y + rise + 0.02, 0), roof_mat, 0.0, false)
+
+
+static func _window(parent: Node3D, pos: Vector3, rot_y: float, lit := false) -> void:
+	var r := _root(parent, pos, rot_y)
+	box(r, Vector3(1.1, 1.0, 0.08), Vector3.ZERO, "trim", 0.0, false)
+	var g := box(r, Vector3(0.9, 0.8, 0.1), Vector3(0, 0, 0.02), "window_glow" if lit else "glass", 0.0, false)
+	g.add_to_group("night_windows" if lit else "windows")
+	box(r, Vector3(0.06, 0.8, 0.12), Vector3(0, 0, 0.04), "trim", 0.0, false)
+	box(r, Vector3(1.2, 0.08, 0.2), Vector3(0, -0.52, 0.06), "trim", 0.0, false)
+
+
+## Casa com telhado de duas águas, janelas, porta e (opcional) interior acessível.
+## A porta fica no lado +Z local. Retorna o nó raiz.
+static func house(parent: Node, pos: Vector3, rot_y := 0.0, w := 8.0, d := 7.0, h := 3.0,
+		wall := "wood_white", roof := "roof_gray", accessible := false) -> Node3D:
+	var o := _override("house", parent, pos, rot_y)
+	if o:
+		return o
+	var root := _root(parent, pos, rot_y)
+	var t := 0.25
+	var door := 1.5
+	box(root, Vector3(w + 0.4, 0.3, d + 0.4), Vector3(0, 0.15, 0), "concrete")  # base
+	box(root, Vector3(w, h, t), Vector3(0, h / 2 + 0.3, -d / 2), wall)
+	box(root, Vector3(t, h, d), Vector3(-w / 2, h / 2 + 0.3, 0), wall)
+	box(root, Vector3(t, h, d), Vector3(w / 2, h / 2 + 0.3, 0), wall)
+	var side_w := (w - door) / 2.0
+	box(root, Vector3(side_w, h, t), Vector3(-(door + side_w) / 2.0, h / 2 + 0.3, d / 2), wall)
+	box(root, Vector3(side_w, h, t), Vector3((door + side_w) / 2.0, h / 2 + 0.3, d / 2), wall)
+	box(root, Vector3(door, h - 2.2, t), Vector3(0, 2.5 + (h - 2.2) / 2.0, d / 2), wall)
+	if not accessible:
+		box(root, Vector3(door, 2.2, 0.12), Vector3(0, 1.4, d / 2 + 0.02), "wood")
+	box(root, Vector3(door + 0.3, 0.15, 0.2), Vector3(0, 2.55, d / 2 + 0.12), "trim", 0.0, false)
+	# janelas (decorativas)
+	for x in [-w / 3.0, w / 3.0]:
+		_window(root, Vector3(x, 1.9, d / 2 + 0.14), 0.0)
+		_window(root, Vector3(x, 1.9, -d / 2 - 0.14), PI)
+	_window(root, Vector3(w / 2 + 0.14, 1.9, 0), PI / 2)
+	_window(root, Vector3(-w / 2 - 0.14, 1.9, 0), -PI / 2)
+	gable_roof(root, w + t, d + t, h + 0.3, w * 0.38, roof, wall)
+	box(root, Vector3(0.7, 1.4, 0.7), Vector3(w * 0.25, h + 0.3 + w * 0.3, -d * 0.2), "brick", 0.0, false)  # chaminé
+	# degrau / alpendre
+	box(root, Vector3(door + 1.2, 0.18, 1.0), Vector3(0, 0.09, d / 2 + 0.6), "wood")
+	if accessible:
+		box(root, Vector3(w - 0.6, 0.06, d - 0.6), Vector3(0, 0.33, 0), "wood", 0.0, false)  # piso
+		box(root, Vector3(1.6, 0.8, 0.8), Vector3(-w / 2 + 1.2, 0.7, -d / 2 + 0.8), "wood")  # mesa
+		box(root, Vector3(0.5, 1.8, 2.0), Vector3(w / 2 - 0.6, 1.2, -d / 2 + 1.4), "wood")  # estante
+	return root
+
+
+## Celeiro vermelho com portão grande e acabamento branco.
+static func barn(parent: Node, pos: Vector3, rot_y := 0.0, w := 11.0, d := 14.0, h := 4.5) -> Node3D:
+	var root := _root(parent, pos, rot_y)
+	var t := 0.3
+	box(root, Vector3(w, h, t), Vector3(0, h / 2, -d / 2), "wood_red")
+	box(root, Vector3(t, h, d), Vector3(-w / 2, h / 2, 0), "wood_red")
+	box(root, Vector3(t, h, d), Vector3(w / 2, h / 2, 0), "wood_red")
+	var gate := 4.0
+	var sw := (w - gate) / 2.0
+	box(root, Vector3(sw, h, t), Vector3(-(gate + sw) / 2.0, h / 2, d / 2), "wood_red")
+	box(root, Vector3(sw, h, t), Vector3((gate + sw) / 2.0, h / 2, d / 2), "wood_red")
+	box(root, Vector3(gate, h - 3.4, t), Vector3(0, 3.4 + (h - 3.4) / 2.0, d / 2), "wood_red")
+	# portão aberto (duas folhas) com X branco
+	for s in [-1, 1]:
+		var leaf := box(root, Vector3(gate / 2, 3.3, 0.12), Vector3(s * (gate / 2 + gate / 4 + 0.1), 1.65, d / 2 + 0.2), "wood_red")
+		box(leaf, Vector3(gate / 2 - 0.1, 0.15, 0.14), Vector3(0, 0, 0.02), "trim", 0.0, false).rotation.z = 0.8
+		box(leaf, Vector3(gate / 2 - 0.1, 0.15, 0.14), Vector3(0, 0, 0.02), "trim", 0.0, false).rotation.z = -0.8
+	for x in [-w / 2, w / 2]:
+		box(root, Vector3(0.2, h, 0.2), Vector3(x, h / 2, d / 2 + 0.05), "trim", 0.0, false)
+	gable_roof(root, w + t, d + t, h, w * 0.5, "roof_gray", "wood_red")
+	box(root, Vector3(1.6, 1.4, 0.1), Vector3(0, h + 1.2, d / 2 + 0.05), "wood", 0.0, false)  # porta do palheiro
+	return root
+
+
+static func tent(parent: Node, pos: Vector3, rot_y := 0.0, w := 3.0, d := 3.6, h := 2.2) -> Node3D:
+	var root := _root(parent, pos, rot_y)
+	var prism := PrismMesh.new()
+	prism.size = Vector3(w, h, d)
+	mesh(root, prism, Vector3(0, h / 2, 0), "canvas")
+	var body := StaticBody3D.new()
+	body.collision_layer = WORLD_LAYER
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(w * 0.7, h * 0.7, d)
+	cs.shape = bs
+	cs.position.y = h * 0.35
+	body.add_child(cs)
+	root.add_child(body)
+	return root
+
+
+## Muro de paliçada entre dois pontos (com colisão).
+static func palisade(parent: Node, from: Vector3, to: Vector3, height := 3.2) -> void:
+	var dir := to - from
+	var length := dir.length()
+	var mid := (from + to) / 2.0
+	var rot := atan2(dir.x, dir.z) + PI / 2
+	box(parent, Vector3(length, height, 0.5), mid + Vector3(0, height / 2, 0), "palisade", rot)
+	# pontas
+	var prism := PrismMesh.new()
+	prism.size = Vector3(0.5, 0.5, 0.5)
+	var n := int(length / 1.0)
+	var r := _root(parent, mid, rot)
+	for i in n:
+		var p := mesh(r, prism, Vector3(-length / 2 + 0.5 + i, height + 0.25, 0), "palisade", true)
+		p.rotation.y = 0.0
+
+
+## Escada com área de escalada. normal = direção para fora da parede.
 static func ladder(parent: Node, pos: Vector3, height: float, normal: Vector3) -> ClimbArea:
-	var root := Node3D.new()
-	parent.add_child(root)
-	root.position = pos
-	root.rotation.y = atan2(normal.x, normal.z)
+	var root := _root(parent, pos, atan2(normal.x, normal.z))
 	for x in [-0.35, 0.35]:
 		box(root, Vector3(0.08, height, 0.08), Vector3(x, height / 2, 0.1), "wood", 0.0, false)
 	var y := 0.3
@@ -171,15 +233,90 @@ static func ladder(parent: Node, pos: Vector3, height: float, normal: Vector3) -
 	return area
 
 
-## Contêiner com lateral escalável (sem escada: demonstra escalada em muro).
-static func container(parent: Node, pos: Vector3, rot_y := 0.0) -> ClimbArea:
-	var root := Node3D.new()
-	parent.add_child(root)
-	root.position = pos
-	root.rotation.y = rot_y
-	box(root, Vector3(6.0, 2.6, 2.4), Vector3(0, 1.3, 0), "rust")
-	for i in 7:
-		box(root, Vector3(0.1, 2.5, 2.45), Vector3(-2.7 + i * 0.9, 1.3, 0), "rust", 0.0, false)
+## Torre de vigia com plataforma acessível por escada. Retorna a área da escada.
+static func watchtower(parent: Node, pos: Vector3, height := 4.0) -> ClimbArea:
+	var root := _root(parent, pos, 0.0)
+	for x in [-1.4, 1.4]:
+		for z in [-1.4, 1.4]:
+			box(root, Vector3(0.25, height + 2.2, 0.25), Vector3(x, (height + 2.2) / 2, z), "wood")
+	box(root, Vector3(3.4, 0.25, 3.4), Vector3(0, height - 0.12, 0), "wood")
+	for s in [[Vector3(3.4, 0.9, 0.12), Vector3(0, height + 0.45, -1.65)], [Vector3(0.12, 0.9, 3.4), Vector3(-1.65, height + 0.45, 0)],
+			[Vector3(0.12, 0.9, 3.4), Vector3(1.65, height + 0.45, 0)]]:
+		box(root, s[0], s[1], "wood")
+	var prism := PrismMesh.new()
+	prism.size = Vector3(4.0, 1.2, 4.0)
+	mesh(root, prism, Vector3(0, height + 2.8, 0), "roof_green")
+	return ladder(root, Vector3(0, 0, 1.75), height + 0.05, Vector3.BACK)
+
+
+static func water_tower(parent: Node, pos: Vector3, height := 6.0) -> ClimbArea:
+	var root := _root(parent, pos, 0.0)
+	for x in [-1.3, 1.3]:
+		for z in [-1.3, 1.3]:
+			box(root, Vector3(0.22, height, 0.22), Vector3(x, height / 2, z), "rust")
+	box(root, Vector3(3.2, 0.2, 3.2), Vector3(0, height, 0), "wood")
+	cylinder(root, 1.6, 2.6, Vector3(0, height + 1.4, 0), "rust", true, 12)
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.1
+	cone.bottom_radius = 1.8
+	cone.height = 0.9
+	cone.radial_segments = 12
+	mesh(root, cone, Vector3(0, height + 3.1, 0), "metal")
+	return ladder(root, Vector3(0, 0, 1.6), height + 0.05, Vector3.BACK)
+
+
+static func silo(parent: Node, pos: Vector3, r := 2.2, h := 9.0) -> void:
+	cylinder(parent, r, h, pos + Vector3(0, h / 2, 0), "metal", true, 14)
+	var dome := SphereMesh.new()
+	dome.radius = r
+	dome.height = r * 1.2
+	dome.is_hemisphere = true
+	dome.radial_segments = 14
+	dome.rings = 4
+	mesh(parent, dome, pos + Vector3(0, h, 0), "rust")
+
+
+static func hay_bale(parent: Node, pos: Vector3, rot_y := 0.0) -> void:
+	var r := _root(parent, pos, rot_y)
+	var c := cylinder(r, 0.7, 1.3, Vector3(0, 0.7, 0), "hay", true, 10)
+	c.rotation.z = PI / 2
+
+
+static func barrel(parent: Node, pos: Vector3, mat := "rust") -> void:
+	cylinder(parent, 0.35, 1.0, pos + Vector3(0, 0.5, 0), mat, true, 8)
+
+
+static func crate(parent: Node, pos: Vector3, s := 0.9, rot_y := 0.0) -> void:
+	box(parent, Vector3(s, s, s), pos + Vector3(0, s / 2, 0), "wood", rot_y)
+
+
+## Rocha de baixo polígono, achatada, com textura de pedra.
+static func rock(parent: Node, pos: Vector3, s := 1.0) -> Node3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = WORLD_LAYER
+	parent.add_child(body)
+	body.position = pos
+	body.rotation.y = randf() * TAU
+	var cs := CollisionShape3D.new()
+	var sp := SphereShape3D.new()
+	sp.radius = 0.75 * s
+	cs.shape = sp
+	cs.position.y = 0.15 * s
+	body.add_child(cs)
+	var m := SphereMesh.new()
+	m.radius = 0.95 * s
+	m.height = 1.1 * s
+	m.radial_segments = 7
+	m.rings = 4
+	var mi := mesh(body, m, Vector3(0, 0.2 * s, 0), "rock", true)
+	mi.scale = Vector3(1.0, 0.7, 0.85)
+	return body
+
+
+static func container(parent: Node, pos: Vector3, rot_y := 0.0, mat := "rust") -> ClimbArea:
+	var root := _root(parent, pos, rot_y)
+	box(root, Vector3(6.0, 2.6, 2.4), Vector3(0, 1.3, 0), mat)
+	box(root, Vector3(6.1, 0.12, 2.5), Vector3(0, 2.62, 0), "metal", 0.0, false)
 	var area := ClimbArea.new()
 	area.climb_normal = Vector3.BACK
 	var cs := CollisionShape3D.new()
@@ -196,22 +333,27 @@ static func car_wreck(parent: Node, pos: Vector3, rot_y: float, color := "car_re
 	var o := _override("car_wreck", parent, pos, rot_y)
 	if o:
 		return o
-	var root := Node3D.new()
-	parent.add_child(root)
-	root.position = pos
-	root.rotation.y = rot_y
-	box(root, Vector3(1.9, 0.8, 4.2), Vector3(0, 0.6, 0), color)
-	box(root, Vector3(1.7, 0.6, 2.0), Vector3(0, 1.3, -0.3), "glass")
-	for x in [-0.9, 0.9]:
-		for z in [-1.3, 1.3]:
+	var root := _root(parent, pos, rot_y)
+	# carroceria, capô mais baixo, cabine estreita com vidros, para-choques, rodas
+	box(root, Vector3(1.9, 0.55, 4.3), Vector3(0, 0.62, 0), color)
+	box(root, Vector3(1.86, 0.12, 1.3), Vector3(0, 0.95, 1.4), color, 0.0, false)
+	box(root, Vector3(1.66, 0.6, 2.1), Vector3(0, 1.2, -0.35), color, 0.0, false)
+	box(root, Vector3(1.7, 0.42, 1.9), Vector3(0, 1.22, -0.35), "glass", 0.0, false)
+	box(root, Vector3(1.6, 0.08, 2.0), Vector3(0, 1.53, -0.35), color, 0.0, false)
+	for z in [2.18, -2.18]:
+		box(root, Vector3(2.0, 0.22, 0.14), Vector3(0, 0.45, z), "metal", 0.0, false)
+	for x in [-0.7, 0.7]:
+		box(root, Vector3(0.32, 0.16, 0.05), Vector3(x, 0.72, 2.17), "lamp_glow", 0.0, false)
+	for x in [-0.92, 0.92]:
+		for z in [-1.35, 1.35]:
 			var wheel := CylinderMesh.new()
-			wheel.top_radius = 0.35
-			wheel.bottom_radius = 0.35
-			wheel.height = 0.25
-			wheel.radial_segments = 8
-			var mi := mesh(root, wheel, Vector3(x, 0.3, z), "asphalt")
+			wheel.top_radius = 0.36
+			wheel.bottom_radius = 0.36
+			wheel.height = 0.26
+			wheel.radial_segments = 12
+			var mi := mesh(root, wheel, Vector3(x, 0.36, z), "tire")
 			mi.rotation.z = PI / 2
-	root.rotation.z = 0.04  # levemente tombado (destruído)
+	root.rotation.z = randf_range(-0.04, 0.04)
 	return root
 
 
@@ -220,12 +362,26 @@ static func fence(parent: Node, from: Vector3, to: Vector3) -> void:
 	var length := dir.length()
 	var mid := (from + to) / 2.0
 	var rot := atan2(dir.x, dir.z) + PI / 2
-	box(parent, Vector3(length, 0.1, 0.08), mid + Vector3(0, 0.9, 0), "wood", rot, false)
-	box(parent, Vector3(length, 0.1, 0.08), mid + Vector3(0, 0.45, 0), "wood", rot, false)
+	box(parent, Vector3(length, 0.12, 0.07), mid + Vector3(0, 0.95, 0), "wood", rot, false)
+	box(parent, Vector3(length, 0.12, 0.07), mid + Vector3(0, 0.5, 0), "wood", rot, false)
 	box(parent, Vector3(length, 1.1, 0.12), mid + Vector3(0, 0.55, 0), "wood", rot).get_child(1).visible = false
-	var n := int(length / 2.0) + 1
+	var n := int(length / 2.2) + 1
 	for i in n + 1:
-		box(parent, Vector3(0.12, 1.2, 0.12), from + dir * (float(i) / n) + Vector3(0, 0.6, 0), "wood", 0.0, false)
+		box(parent, Vector3(0.14, 1.25, 0.14), from + dir * (float(i) / n) + Vector3(0, 0.62, 0), "wood", 0.0, false)
+
+
+static func bridge(parent: Node, from: Vector3, to: Vector3, width := 8.0) -> void:
+	var dir := to - from
+	var length := dir.length()
+	var mid := (from + to) / 2.0
+	var rot := atan2(dir.x, dir.z)
+	box(parent, Vector3(width, 0.5, length), mid + Vector3(0, -0.25, 0), "wood", rot)
+	var r := _root(parent, mid, rot)
+	for s in [-1, 1]:
+		box(r, Vector3(0.2, 1.0, length), Vector3(s * (width / 2 - 0.1), 0.5, 0), "wood")
+		var n := int(length / 3.0)
+		for i in n + 1:
+			box(r, Vector3(0.3, 1.2, 0.3), Vector3(s * (width / 2 - 0.1), 0.6, -length / 2 + i * length / n), "wood", 0.0, false)
 
 
 static func street_lamp(parent: Node, pos: Vector3) -> OmniLight3D:
@@ -243,19 +399,19 @@ static func street_lamp(parent: Node, pos: Vector3) -> OmniLight3D:
 	return l
 
 
-## Item coletável com visual (caixa de madeira ou item flutuante colorido).
-static func pickup(parent: Node, pos: Vector3, items: Dictionary, crate := false, respawn := 0.0, id := "") -> Pickup:
+## Item coletável com visual (caixa para vasculhar ou item flutuante).
+static func pickup(parent: Node, pos: Vector3, items: Dictionary, crate_visual := false, respawn := 0.0, id := "") -> Pickup:
 	var p := Pickup.new()
 	p.items = items
 	p.respawn_time = respawn
 	p.pickup_id = id
-	p.prompt_key = "PROMPT_SEARCH" if crate else "PROMPT_PICKUP"
+	p.prompt_key = "PROMPT_SEARCH" if crate_visual else "PROMPT_PICKUP"
 	parent.add_child(p)
 	p.position = pos
 	var vis := Node3D.new()
 	p.add_child(vis)
 	p.visual_root = vis
-	if crate:
+	if crate_visual:
 		box(vis, Vector3(0.9, 0.6, 0.6), Vector3(0, 0.3, 0), "wood", 0.0, false)
 		box(vis, Vector3(0.95, 0.08, 0.65), Vector3(0, 0.62, 0), "metal", 0.0, false)
 	else:

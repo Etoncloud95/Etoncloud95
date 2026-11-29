@@ -8,7 +8,7 @@ const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
 const SELECT_SCENE := "res://scenes/ui/character_select.tscn"
 const WORLD_SCENE := "res://scenes/world/demo_region.tscn"
 
-var selected_character: String = "rafa"
+var selected_character: String = "marcos"
 var mode: String = MODE_NORMAL
 
 

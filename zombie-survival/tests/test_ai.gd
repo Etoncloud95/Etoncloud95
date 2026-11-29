@@ -1,7 +1,7 @@
 ## Integração: máquina de estados dos zumbis, percepção, ataque, especiais, spawn, pool e LOD.
 extends TestSuite
 
-const OPEN := Vector3(-60, 0.2, -5)
+const OPEN := Vector3(-72, 0.2, 18)  # RegionDemo.TEST_MEADOW
 
 
 func before_each() -> void:
@@ -78,8 +78,8 @@ func test_loses_sight_then_searches_then_patrols() -> void:
 	face(z, p.global_position)
 	await wait_seconds(0.4)
 	check_eq(z.state_name(), "CHASE", "começou a perseguir")
-	# jogador some (vai para longe, atrás da casa)
-	place(p, Vector3(-12, 0.2, -1.0))
+	# jogador some (vai para longe, fora do alcance de visão)
+	place(p, Vector3(8, 0.2, 60))
 	var states := {}
 	for i in int((Config.enemy("walker").lose_sight_time + 25.0) * 60):
 		await get_tree().physics_frame
@@ -92,7 +92,7 @@ func test_loses_sight_then_searches_then_patrols() -> void:
 
 func test_patrol_moves_around_home() -> void:
 	var z := world.spawner.spawn("walker", OPEN + Vector3(10, 0, 0), true)
-	place(world.player, Vector3(-75, 0.2, 60))
+	place(world.player, Vector3(8, 0.2, 70))
 	var start := z.global_position
 	var max_d := 0.0
 	for i in 60 * 8:
@@ -103,16 +103,17 @@ func test_patrol_moves_around_home() -> void:
 
 
 func test_navigation_goes_around_obstacle() -> void:
-	# zumbi atrás da casa, jogador na frente: precisa contornar as paredes
+	# zumbi atrás da casa do subúrbio (e da cerca), jogador na frente: precisa contornar
 	var p := world.player
-	place(p, Vector3(-12, 0.2, 14))
-	var z := world.spawner.spawn("runner", Vector3(-12, 0.2, -1), true)
+	var r: Rect2 = world.region.suburb_house_rect
+	place(p, Vector3(r.get_center().x, 0.2, r.end.y + 4.0))
+	var z := world.spawner.spawn("runner", Vector3(r.get_center().x, 0.2, r.position.y - 6.0), true)
 	z._last_seen_pos = p.global_position
 	z._go_to(p.global_position)
 	z._set_state(Zombie.State.CHASE)
 	z._since_seen = -999.0  # não desiste durante o teste
 	var reached := false
-	for i in 60 * 12:
+	for i in 60 * 14:
 		await get_tree().physics_frame
 		z._since_seen = -999.0
 		if z.global_position.distance_to(p.global_position) < 3.0:

@@ -2,7 +2,7 @@
 ## corrupção e backup, funcionamento offline.
 extends TestSuite
 
-const OPEN := Vector3(-60, 0.2, -5)
+const OPEN := Vector3(-72, 0.2, 18)  # RegionDemo.TEST_MEADOW
 
 
 func before_each() -> void:
@@ -28,7 +28,7 @@ func _wipe() -> void:
 func _reopen() -> void:
 	# simula fechar e reabrir: descarta o mundo e a sessão, carrega do disco
 	await free_world()
-	Session.new_game("rafa", "normal")
+	Session.new_game("marcos", "normal")
 	var info := SaveSystem.load_game()
 	check(info.ok, "carregou (%s)" % info.error)
 	world = load("res://scenes/world/demo_region.tscn").instantiate()
@@ -40,7 +40,7 @@ func _reopen() -> void:
 
 
 func test_full_progress_persists_after_reopen() -> void:
-	Session.new_game("theo", "normal")
+	Session.new_game("toro", "normal")
 	world = load("res://scenes/world/demo_region.tscn").instantiate()
 	world.autosave = false
 	world.dynamic_spawns = false
@@ -57,11 +57,11 @@ func test_full_progress_persists_after_reopen() -> void:
 	p.inventory.set_weapon_level("knife", 2)
 	Session.progression.add_xp(500)
 	Session.progression.add_coins(77)
-	Session.world_state.discover("house")
+	Session.world_state.discover("base_segura")
 	world.missions.start("horde_station")
 	world.missions._abort_horde("MSG_FAIL_CORE")
 	world.missions.complete("explore_village")
-	Session.world_state.unlock_region("east_outskirts")
+	Session.world_state.unlock_region("industrial")
 	place(p, OPEN + Vector3(3, 0, 2))
 	p.health.apply_damage(37)
 	p.energy.consume(20)
@@ -84,7 +84,7 @@ func test_full_progress_persists_after_reopen() -> void:
 	check(SaveSystem.save_game("manual"), "salvamento manual")
 	await _reopen()
 	p = world.player
-	check_eq(p.character_id, "theo", "personagem")
+	check_eq(p.character_id, "toro", "personagem")
 	check(p.global_position.distance_to(pos) < 0.6, "posição")
 	check_near(p.health.current, hp, 0.5, "vida")
 	check_near(p.energy.current, en, 2.0, "energia")
@@ -97,8 +97,8 @@ func test_full_progress_persists_after_reopen() -> void:
 	check_eq(world.region.base.storage.count("cloth"), stored, "armazém da base")
 	check_eq(world.missions.state("explore_village"), "completed", "missão concluída")
 	check_eq(world.missions.state("horde_station"), "available", "missão pendente")
-	check(Session.world_state.is_region_unlocked("east_outskirts"), "região desbloqueada")
-	check(Session.world_state.is_discovered("house"), "local descoberto")
+	check(Session.world_state.is_region_unlocked("industrial"), "região desbloqueada")
+	check(Session.world_state.is_discovered("base_segura"), "local descoberto")
 	check_near(world.day_night.hour, 21.5, 0.2, "horário")
 	if crate_taken:
 		for pk in get_tree().get_nodes_in_group("pickups"):
@@ -150,7 +150,7 @@ func test_autosave_on_key_events() -> void:
 
 
 func test_corrupted_save_falls_back_to_backup_and_is_preserved() -> void:
-	Session.new_game("rafa", "normal")
+	Session.new_game("marcos", "normal")
 	Session.progression.add_coins(11)
 	check(SaveSystem.save_game("a"), "save 1")
 	Session.progression.add_coins(22)
@@ -158,7 +158,7 @@ func test_corrupted_save_falls_back_to_backup_and_is_preserved() -> void:
 	var f := FileAccess.open(SaveSystem.path(), FileAccess.WRITE)
 	f.store_string("{\"format\":\"zs-save\",\"version\":1,\"checksum\":\"x\",\"da")  # gravação interrompida
 	f.close()
-	Session.new_game("rafa", "normal")
+	Session.new_game("marcos", "normal")
 	var info := SaveSystem.load_game()
 	check(info.ok and info.from_backup, "carregou do backup")
 	check_eq(Session.progression.coins, 11, "progresso do backup restaurado")
@@ -170,10 +170,10 @@ func test_corrupted_save_falls_back_to_backup_and_is_preserved() -> void:
 
 
 func test_checksum_detects_tampering() -> void:
-	Session.new_game("rafa", "normal")
+	Session.new_game("marcos", "normal")
 	SaveSystem.save_game("a")
 	var text := FileAccess.get_file_as_string(SaveSystem.path())
-	text = text.replace("rafa", "nina")
+	text = text.replace("marcos", "clara")
 	var f := FileAccess.open(SaveSystem.path(), FileAccess.WRITE)
 	f.store_string(text)
 	f.close()
@@ -183,7 +183,7 @@ func test_checksum_detects_tampering() -> void:
 
 
 func test_newer_version_refused_without_touching_file() -> void:
-	Session.new_game("rafa", "normal")
+	Session.new_game("marcos", "normal")
 	SaveSystem.save_game("a")
 	var env: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path()))
 	env.version = SaveSystem.VERSION + 1
@@ -197,7 +197,7 @@ func test_newer_version_refused_without_touching_file() -> void:
 
 
 func test_migration_from_older_version() -> void:
-	Session.new_game("rafa", "normal")
+	Session.new_game("marcos", "normal")
 	Session.progression.add_coins(5)
 	SaveSystem.save_game("a")
 	var env: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path()))
@@ -217,7 +217,7 @@ func test_migration_from_older_version() -> void:
 
 
 func test_new_game_archives_previous_save() -> void:
-	Session.new_game("rafa", "normal")
+	Session.new_game("marcos", "normal")
 	SaveSystem.save_game("a")
 	SaveSystem.archive_current()
 	check(FileAccess.file_exists(SaveSystem.path() + ".old"), "save anterior arquivado (.old), não apagado")

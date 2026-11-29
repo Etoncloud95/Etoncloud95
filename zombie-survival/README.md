@@ -1,10 +1,13 @@
-# Vila da Última Luz (título provisório)
+# Apocalipse Zumbi: Última Luz (título provisório)
 
 Jogo mobile de sobrevivência zumbi em terceira pessoa: mundo 3D, personagens pixelados 2.5D, exploração,
 combate arcade, base, missões, hordas, progressão e funcionamento 100% offline.
-Android primeiro; projeto preparado para iOS. **Arte e áudio atuais são provisórios.**
+Android primeiro; projeto preparado para iOS. Personagens e mapa definidos pela arte de referência
+(`assets/reference/`); cenário e áudio ainda **provisórios**.
 
-![dia](docs/screenshots/dia.png)
+![seleção](docs/screenshots/selecao.png)
+![base](docs/screenshots/dia.png)
+![subúrbio](docs/screenshots/suburbio.png)
 
 ## Versão do Godot
 
@@ -66,13 +69,26 @@ O APK não pede permissão de internet (o CI verifica isso).
 - **iOS:** preset `iOS` pronto (bundle `com.etoncloud95.lastlightvillage`). Exportar exige **macOS +
   Xcode + conta Apple Developer** (preencha o Team ID). O renderizador GL Compatibility funciona no iOS.
 
+## Arte (pixel art 2.5D)
+
+```bash
+python3 -I tools/extract_sprites.py          # recorta os sprites da arte de referência
+python3 -I tools/build_character_sheets.py   # gera as folhas de animação
+python3 -I tools/generate_environment_art.py # texturas e vegetação provisórias
+python3 -I tools/fix_imports.py              # importação pixel perfect (após godot --import)
+```
+
 ## Organização dos recursos
 
 ```
 zombie-survival/
   data/           balanceamento e regras (JSON): edite aqui, não no código
   localization/   strings.csv (chave, en, pt_BR)
-  assets/         arte e áudio FINAIS (hoje vazio; tudo é gerado em código)
+  assets/
+    reference/    arte de referência do usuário (personagens, mapa do mundo)
+    sprites/      sprites recortados, folhas de animação (sheets/) e vegetação (environment/)
+    textures/     texturas pixel art de 64 px do cenário
+    ui/           mapa do mundo ilustrado
     models/       <nome>.tscn substitui o objeto provisório de mesmo nome (tree, car_wreck…)
     materials/    <id>.tres substitui o material provisório (grass, brick, wood…)
     sounds/       <id>.ogg/.wav substitui o som sintetizado (shot_pistol, step, zombie_growl…)

@@ -70,6 +70,7 @@ func _ready() -> void:
 	spawner.player = player
 	spawner.container = zombies
 	spawner.enabled = dynamic_spawns
+	spawner.bounds = AABB(Vector3(-92, -10, -118), Vector3(188, 40, 210))  # Planície Central
 	add_child(spawner)
 	if spawn_fixed:
 		for fz in region.fixed_zombies:
@@ -103,7 +104,31 @@ func _ready() -> void:
 		hud.name = "HUD"
 		add_child(hud)
 		hud.bind(self)
+	_add_vignette()
 	Audio.play_music("music_day")
+
+
+## Vinheta de tela (moldura escura suave), reforça o clima e o "diorama".
+func _add_vignette() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 1
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+void fragment() {
+	vec2 d = UV - vec2(0.5);
+	float v = smoothstep(0.42, 0.85, length(d * vec2(1.25, 1.0)));
+	COLOR = vec4(0.02, 0.02, 0.05, v * 0.55);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	rect.material = m
+	layer.add_child(rect)
+	add_child(layer)
 
 
 func _exit_tree() -> void:
@@ -217,6 +242,14 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	# visual pixel art 2.5D: brilho suave em luzes e leve correção de cor
+	env.glow_enabled = Settings.get_value("quality") != "low"
+	env.glow_intensity = 0.5
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 0.9
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.06
 	env.fog_sky_affect = 0.4
 	env.fog_enabled = true
 	env.fog_density = 0.008
@@ -250,7 +283,8 @@ func _bake_navmesh() -> void:
 	nm.agent_max_slope = 35.0
 	nm.cell_size = 0.25
 	nm.cell_height = 0.25
-	nm.filter_baking_aabb = AABB(Vector3(-RegionDemo.HALF, -3, -RegionDemo.HALF), Vector3(RegionDemo.HALF * 2, 10, RegionDemo.HALF * 2))
+	var b := RegionDemo.BOUNDS
+	nm.filter_baking_aabb = AABB(Vector3(b.position.x, -4, b.position.y), Vector3(b.size.x, 14, b.size.y))
 	nav_region.navigation_mesh = nm
 	nav_region.bake_navigation_mesh(false)
 

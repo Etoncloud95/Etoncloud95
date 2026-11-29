@@ -1,24 +1,98 @@
 {
   "_comment": "Missões do MVP (seção 19). type: explore | combat | horde.",
   "explore_village": {
-    "type": "explore", "name_key": "MIS_EXPLORE", "desc_key": "MIS_EXPLORE_DESC", "auto_start": true,
-    "objectives": {"discover": ["house", "station", "pond", "container_yard"]},
-    "rewards": {"xp": 120, "coins": 30, "items": {"water_bottle": 2, "food_can": 1}}
+    "type": "explore",
+    "name_key": "MIS_EXPLORE",
+    "desc_key": "MIS_EXPLORE_DESC",
+    "auto_start": true,
+    "objectives": {
+      "discover": [
+        "fazenda_oeste",
+        "fazenda_leste",
+        "suburbio_oeste",
+        "suburbio_leste"
+      ]
+    },
+    "rewards": {
+      "xp": 120,
+      "coins": 30,
+      "items": {
+        "water_bottle": 2,
+        "food_can": 1
+      }
+    }
   },
   "hunt_colossus": {
-    "type": "combat", "name_key": "MIS_COLOSSUS", "desc_key": "MIS_COLOSSUS_DESC", "auto_start": false, "requires_base": true,
-    "objectives": {"kill": {"colossus": 1, "any": 8}},
-    "rewards": {"xp": 400, "coins": 120, "items": {"ammo_rifle": 12, "medkit": 2}, "unlock_region": "east_outskirts"}
+    "type": "combat",
+    "name_key": "MIS_COLOSSUS",
+    "desc_key": "MIS_COLOSSUS_DESC",
+    "auto_start": false,
+    "requires_base": true,
+    "objectives": {
+      "kill": {
+        "colossus": 1,
+        "any": 8
+      }
+    },
+    "rewards": {
+      "xp": 400,
+      "coins": 120,
+      "items": {
+        "ammo_rifle": 12,
+        "medkit": 2
+      },
+      "unlock_region": "industrial"
+    }
   },
   "horde_station": {
-    "type": "horde", "name_key": "MIS_HORDE", "desc_key": "MIS_HORDE_DESC", "auto_start": false, "requires_base": true,
-    "base": "station", "prep_time": 45.0, "difficulty": "medium",
+    "type": "horde",
+    "name_key": "MIS_HORDE",
+    "desc_key": "MIS_HORDE_DESC",
+    "auto_start": false,
+    "requires_base": true,
+    "base": "safe_base",
+    "prep_time": 45.0,
+    "difficulty": "medium",
     "waves": [
-      {"count": 6, "types": {"walker": 4, "runner": 2}, "interval": 0.6},
-      {"count": 9, "types": {"walker": 5, "runner": 3, "brute": 1}, "interval": 0.5},
-      {"count": 12, "types": {"walker": 6, "runner": 4, "brute": 1, "screamer": 1}, "interval": 0.4}
+      {
+        "count": 6,
+        "types": {
+          "walker": 4,
+          "runner": 2
+        },
+        "interval": 0.6
+      },
+      {
+        "count": 9,
+        "types": {
+          "walker": 5,
+          "runner": 3,
+          "brute": 1
+        },
+        "interval": 0.5
+      },
+      {
+        "count": 12,
+        "types": {
+          "walker": 6,
+          "runner": 4,
+          "brute": 1,
+          "screamer": 1
+        },
+        "interval": 0.4
+      }
     ],
-    "wave_break": 12.0, "spawn_radius": 30.0, "core_health": 400,
-    "rewards": {"xp": 350, "coins": 150, "items": {"shotgun": 1, "ammo_shells": 18, "medkit": 1}}
+    "wave_break": 12.0,
+    "spawn_radius": 30.0,
+    "core_health": 400,
+    "rewards": {
+      "xp": 350,
+      "coins": 150,
+      "items": {
+        "shotgun": 1,
+        "ammo_shells": 18,
+        "medkit": 1
+      }
+    }
   }
 }

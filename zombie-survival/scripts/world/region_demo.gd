@@ -1,152 +1,544 @@
-## Monta a região demonstrativa (MVP: "Vila Abandonada", provisória).
-## Toda a geometria é estática, filha de `nav_region` para gerar a navmesh.
+## Região explorável do MVP: "Planície Central", no layout do mapa do mundo
+## (assets/reference/mapa_do_mundo.jpg): Base Segura no centro, fazendas a
+## noroeste/nordeste, subúrbios a sudoeste/sudeste, rios a oeste e ao sul, canal a
+## leste, floresta de pinheiros ao norte, lago com Zona de Horda a nordeste e o
+## Complexo Industrial (bloqueado) do outro lado da ponte sul.
+## Norte = -Z. Toda a geometria estática fica sob `nav_region` (navmesh).
 class_name RegionDemo
 extends RefCounted
 
-const HALF := 85.0
-const POND := Rect2(18.0, 12.0, 16.0, 16.0)  # x, z, largura, profundidade
-const POND_FLOOR := -2.2
-const WATER_Y := -0.35
+const HALF := 125.0
+## Área jogável (x, z, largura, profundidade) — inclui o Complexo Industrial.
+const BOUNDS := Rect2(-112, -122, 225, 268)
+const WATER_Y := -0.8
+const RIVER_W := 102.0   # x do rio oeste
+const RIVER_S := 100.0   # z do rio sul
+const CHANNEL_E := 104.0  # x do canal leste
+const LAKE := Vector2(78, -92)
+const LAKE_R := 18.0
+const MAIN_ROAD_Z := 18.0
+const NS_ROAD_X := 8.0
+const BASE_RECT := Rect2(-12, -28, 40, 36)
+const INDUSTRIAL := Rect2(-30, 110, 80, 34)
+## Campo aberto e plano usado pelos testes automatizados (sem objetos).
+const TEST_MEADOW := Rect2(-94, -6, 56, 38)
 
-## Pontos de interesse expostos para o mundo (spawn do jogador, zumbis fixos etc.).
-var player_spawn := Vector3(0, 0.2, 26)
+var player_spawn := Vector3(8, 0.2, 26)
 var fixed_zombies: Array = []  # [tipo, posição]
 var lamps: Array[OmniLight3D] = []
-var water: WaterArea
-var ladder_area: ClimbArea
+var water: WaterArea  # lago (natação)
+var ladder_area: ClimbArea  # torre de vigia da base
 var container_area: ClimbArea
 var base: Base
-var barricade: Barricade
-var boss_spawn := Vector3(58, 0.2, 54)
-## Locais descobríveis: id -> posição (para o mapa)
+var barricade: Barricade  # Complexo Industrial
+var boss_spawn := Vector3(86, 0.2, -68)
 var pois: Dictionary = {}
-## Formas para o minimapa/mapa: {"rect": Rect2 (x,z), "color"} ou {"dot": Vector2, "radius", "color"}
 var map_shapes: Array = []
+var locked_areas: Array = []  # [{"region": id, "rect": Rect2}]
+var safehouse_rect := Rect2()  # casa acessível da base (x, z, w, d)
+var suburb_house_rect := Rect2()  # casa acessível do subúrbio oeste
+var terrain: Terrain
+var vegetation: Vegetation
+var _occupied: Array[Rect2] = []
+var _rng := RandomNumberGenerator.new()
 
 
-func _map_rect(x: float, z: float, w: float, d: float, color: String) -> void:
-	map_shapes.append({"rect": Rect2(x, z, w, d), "color": Color(color)})
+# ------------------------------------------------------------------ relevo
+
+func _river_dist(x: float, z: float) -> float:
+	var d := INF
+	if z < RIVER_S + 8.0:
+		d = minf(d, absf(x + RIVER_W))
+		d = minf(d, absf(x - CHANNEL_E))
+	if x > -RIVER_W - 8.0:
+		d = minf(d, absf(z - RIVER_S))
+	return d
+
+
+func height_at(x: float, z: float) -> float:
+	var h := 0.0
+	var rd := _river_dist(x, z)
+	if rd < 12.0:
+		h = -3.0 * (1.0 - smoothstep(6.5, 12.0, rd))
+		# cabeceiras das pontes: margem plana até o vão do rio
+		var on_bridge := (absf(z - MAIN_ROAD_Z) < 5.5 and (absf(x + RIVER_W) < 14.0 or absf(x - CHANNEL_E) < 14.0)) \
+			or (absf(x - NS_ROAD_X) < 5.5 and absf(z - RIVER_S) < 14.0)
+		if on_bridge and rd > 6.0:
+			h = 0.0
+	var ld := Vector2(x, z).distance_to(LAKE)
+	if ld < LAKE_R:
+		h = minf(h, -3.0 * (1.0 - smoothstep(7.0, LAKE_R, ld)))
+	elif z < -86.0 and rd > 14.0:
+		# colinas suaves na floresta do norte
+		var k := smoothstep(-86.0, -118.0, z)
+		h += k * (1.2 + 1.3 * sin(x * 0.07 + 1.3) * cos(z * 0.11))
+	return h
+
+
+func color_at(x: float, z: float, h: float) -> Color:
+	var dirt := 0.0
+	var sand := 0.0
+	var dark := 0.0
+	var rd := _river_dist(x, z)
+	var ld := Vector2(x, z).distance_to(LAKE)
+	if rd < 13.0 or ld < LAKE_R + 1.5:
+		sand = 1.0 - smoothstep(9.0, 13.5, minf(rd, ld - LAKE_R + 11.0))
+	# estradas de terra das fazendas e caminho até o lago
+	var dd := minf(_seg_dist(Vector2(x, z), Vector2(-72, -48), Vector2(72, -48)), _seg_dist(Vector2(x, z), Vector2(62, -48), Vector2(74, -74)))
+	dirt = maxf(dirt, 1.0 - smoothstep(2.0, 3.5, dd))
+	if BASE_RECT.grow(-0.5).has_point(Vector2(x, z)):
+		dirt = 0.85
+	for f in [Rect2(-80, -60, 18, 22), Rect2(64, -58, 18, 18)]:
+		if f.has_point(Vector2(x, z)):
+			dirt = 1.0
+	if INDUSTRIAL.has_point(Vector2(x, z)):
+		dirt = 0.7
+	if z < -82.0:
+		dark = smoothstep(-82.0, -92.0, z)
+	dark = maxf(dark, 0.5 + 0.5 * sin(x * 0.13 + z * 0.05) * sin(z * 0.11 - x * 0.03) - 0.35)
+	return Color(dirt, sand, clampf(dark, 0.0, 1.0))
+
+
+static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+# ------------------------------------------------------------------ construção
+
+func build(nav_region: Node3D) -> void:
+	_rng.seed = 2026
+	terrain = Terrain.new()
+	terrain.name = "Terrain"
+	terrain.rect = Rect2(-140, -150, 290, 310)
+	terrain.height_fn = height_at
+	terrain.color_fn = color_at
+	nav_region.add_child(terrain)
+	terrain.build()
+	vegetation = Vegetation.new()
+	vegetation.name = "Vegetation"
+	vegetation.view_distance = PropFactory.view_distance()
+	_map_base_shapes()
+	_water(nav_region)
+	_roads(nav_region)
+	_safe_base(nav_region)
+	_farms(nav_region)
+	_suburbs(nav_region)
+	_lake_arena(nav_region)
+	_industrial(nav_region)
+	_bridges_and_barricades(nav_region)
+	_bounds(nav_region)
+	_scatter_vegetation()
+	nav_region.add_child(vegetation)
+	vegetation.build()
+	_backdrop(nav_region)
+
+	_poi(nav_region, "base_segura", Vector3(8, 1, -10), 16.0)
+	_poi(nav_region, "fazenda_oeste", Vector3(-58, 1, -60), 13.0)
+	_poi(nav_region, "fazenda_leste", Vector3(60, 1, -60), 13.0)
+	_poi(nav_region, "suburbio_oeste", Vector3(-55, 1, 52), 14.0)
+	_poi(nav_region, "suburbio_leste", Vector3(55, 1, 52), 14.0)
+	_poi(nav_region, "lago_horda", Vector3(82, 1, -76), 13.0)
+	_poi(nav_region, "complexo_industrial", Vector3(10, 1, 126), 14.0)
+
+	fixed_zombies.append(["walker", Vector3(-52, 0.2, 44)])
+	fixed_zombies.append(["walker", Vector3(-58, 0.2, 60)])
+	fixed_zombies.append(["walker", Vector3(52, 0.2, 46)])
+	fixed_zombies.append(["runner", Vector3(40, 0.2, 18)])
+	fixed_zombies.append(["brute", Vector3(-52, 0.2, -52)])
+	fixed_zombies.append(["screamer", Vector3(55, 0.2, -52)])
+	fixed_zombies.append(["colossus", boss_spawn])
+
+
+func _occupy(r: Rect2) -> void:
+	_occupied.append(r)
+
+
+func _map_rect(r: Rect2, color: String) -> void:
+	map_shapes.append({"rect": r, "color": Color(color)})
 
 
 func _map_dot(p: Vector3, radius: float, color: String) -> void:
 	map_shapes.append({"dot": Vector2(p.x, p.z), "radius": radius, "color": Color(color)})
-const EAST := Rect2(66.0, -44.0, 18.0, 28.0)  # área bloqueada (x, z, largura, profundidade)
 
 
-func build(nav_region: Node3D) -> void:
-	_map_rect(-HALF, -HALF, HALF * 2, HALF * 2, "#4e7a35")
-	_map_rect(-HALF, -9, HALF * 2, 8, "#55555a")
-	_map_rect(POND.position.x, POND.position.y, POND.size.x, POND.size.y, "#3f7fb3")
-	_map_rect(-17, 2, 10, 8, "#a5523a")
-	_map_rect(3, 0.8, 6, 2.4, "#8a4b2a")
-	_map_rect(26, -31, 12, 10, "#9c9a93")
-	_map_rect(EAST.position.x, EAST.position.y, EAST.size.x, EAST.size.y, "#7d7a70")
-	_map_rect(50, 50, 16, 16, "#6b6b5f")
-	_ground(nav_region)
-	_road(nav_region)
-	_pond(nav_region)
+func _map_base_shapes() -> void:
+	_map_rect(Rect2(-150, -160, 300, 320), "#4e7a35")
+	_map_rect(Rect2(-150, -160, 300, 38), "#2f5a2a")  # floresta norte
+	_map_rect(Rect2(-RIVER_W - 7, -160, 14, 268), "#3f7fb3")
+	_map_rect(Rect2(CHANNEL_E - 7, -160, 60, 268), "#3f7fb3")
+	_map_rect(Rect2(-RIVER_W - 7, RIVER_S - 7, 260, 14), "#3f7fb3")
+	_map_rect(Rect2(LAKE.x - 11, LAKE.y - 11, 22, 22), "#3f7fb3")
 
-	# Casa acessível (porta para o sul) + escada até a laje
-	PropFactory.house(nav_region, Vector3(-12, 0, 6))
-	ladder_area = PropFactory.ladder(nav_region, Vector3(-6.85, 0, 8.8), 3.35, Vector3.RIGHT)
-	PropFactory.pickup(nav_region, Vector3(-14.5, 0.1, 4.0), {"shotgun": 1, "ammo_shells": 12}, true, 0.0, "house_crate")
-	PropFactory.pickup(nav_region, Vector3(-9.5, 0.1, 3.0), {"bandage": 2}, false, 240.0, "house_bandage")
-	PropFactory.pickup(nav_region, Vector3(-12, 3.4, 4.5), {"medkit": 1, "ammo_pistol": 12}, true, 0.0, "roof_crate")
 
-	# Contêiner escalável com o machado em cima (recompensa por escalar)
-	container_area = PropFactory.container(nav_region, Vector3(6, 0, 2))
-	PropFactory.pickup(nav_region, Vector3(6, 2.65, 2), {"axe": 1}, false, 0.0, "container_axe")
+func _water(parent: Node3D) -> void:
+	# superfícies (visual) e volumes de natação
+	var spans := [
+		[Vector3(-RIVER_W, 0, -20), Vector3(14, 0, 260)],
+		[Vector3(CHANNEL_E + 20, 0, -20), Vector3(56, 0, 260)],
+		[Vector3(20, 0, RIVER_S), Vector3(260, 0, 14)],
+		[Vector3(LAKE.x, 0, LAKE.y), Vector3(28, 0, 28)],
+	]
+	for s in spans:
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(s[1].x, s[1].z)
+		var mi := MeshInstance3D.new()
+		mi.mesh = plane
+		mi.material_override = Materials.get_mat("water")
+		parent.add_child(mi)
+		mi.position = s[0] + Vector3(0, WATER_Y, 0)
+		var area := WaterArea.new()
+		area.surface_y = WATER_Y
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(s[1].x, 3.0, s[1].z)
+		cs.shape = shape
+		area.add_child(cs)
+		parent.add_child(area)
+		area.position = s[0] + Vector3(0, WATER_Y - 1.5, 0)
+		if s[0].x == LAKE.x:
+			water = area
 
-	# Posto abandonado com carros destruídos para vasculhar
-	var canopy := Vector3(32, 0, -26)
-	for p in [Vector3(-5, 0, -4), Vector3(5, 0, -4), Vector3(-5, 0, 4), Vector3(5, 0, 4)]:
-		PropFactory.box(nav_region, Vector3(0.4, 4.0, 0.4), canopy + p + Vector3(0, 2, 0), "metal")
-	PropFactory.box(nav_region, Vector3(12, 0.3, 10), canopy + Vector3(0, 4.15, 0), "car_red")
-	PropFactory.box(nav_region, Vector3(1.2, 1.6, 0.8), canopy + Vector3(-1.5, 0.8, 0), "metal")
-	PropFactory.box(nav_region, Vector3(1.2, 1.6, 0.8), canopy + Vector3(1.5, 0.8, 0), "metal")
-	PropFactory.car_wreck(nav_region, canopy + Vector3(-3.5, 0, 6.5), 0.3, "car_red")
-	PropFactory.car_wreck(nav_region, Vector3(-20, 0, -12), 1.4, "car_blue")
-	PropFactory.car_wreck(nav_region, Vector3(14, 0, -9), -1.2, "car_red")
-	PropFactory.pickup(nav_region, canopy + Vector3(-1.8, 0.1, 8.3), {"scrap": 4, "ammo_pistol": 10}, true, 300.0, "station_car")
-	PropFactory.pickup(nav_region, Vector3(-20, 0.1, -9.6), {"scrap": 3, "gunpowder": 2}, true, 300.0, "blue_car")
-	PropFactory.pickup(nav_region, Vector3(14, 0.1, -6.8), {"scrap": 2, "cloth": 3}, true, 300.0, "red_car")
-	PropFactory.pickup(nav_region, Vector3(-16.5, 0.1, 9.0), {"cloth": 2, "chemicals": 1}, false, 400.0, "house_cloth")
-	PropFactory.pickup(nav_region, canopy + Vector3(0, 0.1, 0), {"food_can": 2, "water_bottle": 2}, true, 180.0, "station_food")
 
-	# Rifle protegido pelo chefe no canto distante (área iluminada)
-	PropFactory.pickup(nav_region, Vector3(58, 0.1, 58), {"rifle": 1, "ammo_rifle": 16}, false, 0.0, "boss_rifle")
-	for p in [Vector3(52, 0, 52), Vector3(64, 0, 52), Vector3(52, 0, 64), Vector3(64, 0, 64)]:
-		PropFactory.rock(nav_region, p, 1.6)
-	fixed_zombies.append(["colossus", boss_spawn])
+## Estrada asfaltada (faixa com UV ao longo do comprimento para a linha central).
+func _road(parent: Node3D, from: Vector2, to: Vector2, width: float, lines := true) -> void:
+	var dir := (to - from)
+	var length := dir.length()
+	var side := Vector2(-dir.y, dir.x).normalized() * width / 2.0
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var corners := [from - side, from + side, to + side, to - side]
+	var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, length / 4.0), Vector2(0, length / 4.0)]
+	st.set_normal(Vector3.UP)
+	for i in [0, 1, 2, 0, 2, 3]:
+		st.set_uv(uvs[i])
+		st.add_vertex(Vector3(corners[i].x, 0.03, corners[i].y))
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = Materials.texture("road" if lines else "asphalt")
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	m.roughness = 1.0
+	mi.material_override = m
+	parent.add_child(mi)
+	var r := Rect2(minf(from.x, to.x), minf(from.y, to.y), absf(dir.x), absf(dir.y)).grow(width / 2.0 + 1.0)
+	_occupy(r)
+	_map_rect(r.grow(-1.0), "#55555a")
 
-	# Base ativável no posto (gerador sob a cobertura)
+
+func _roads(parent: Node3D) -> void:
+	_road(parent, Vector2(-RIVER_W + 9, MAIN_ROAD_Z), Vector2(CHANNEL_E - 9, MAIN_ROAD_Z), 8.0)
+	_road(parent, Vector2(NS_ROAD_X, 9), Vector2(NS_ROAD_X, RIVER_S - 9), 8.0)
+	_road(parent, Vector2(NS_ROAD_X, -48), Vector2(NS_ROAD_X, -29), 7.0)
+	_road(parent, Vector2(-55, MAIN_ROAD_Z + 4), Vector2(-55, 74), 6.0, false)
+	_road(parent, Vector2(55, MAIN_ROAD_Z + 4), Vector2(55, 74), 6.0, false)
+	_map_rect(Rect2(-72, -50, 144, 4), "#8a6d4f")
+	# carros abandonados (congestionamento perto do cruzamento e das pontes)
+	var cars := [[Vector3(-22, 0, 16), 1.5, "car_red", "car_a", {"scrap": 4, "ammo_pistol": 10}],
+		[Vector3(-14, 0, 21), 1.7, "car_white", "", {}], [Vector3(24, 0, 20.5), -1.6, "car_blue", "car_b", {"scrap": 3, "gunpowder": 2}],
+		[Vector3(34, 0, 15), 1.45, "car_red", "", {}], [Vector3(11, 0, 40), 0.1, "car_white", "car_c", {"scrap": 2, "cloth": 3}],
+		[Vector3(5, 0, 62), -0.2, "car_blue", "", {}], [Vector3(80, 0, 20), 1.6, "car_white", "", {}],
+		[Vector3(86, 0, 15.5), 1.4, "car_red", "", {}]]
+	for c in cars:
+		PropFactory.car_wreck(parent, c[0], c[1], c[2])
+		_occupy(Rect2(c[0].x - 3, c[0].z - 3, 6, 6))
+		_map_dot(c[0], 1.5, "#8a2d22")
+		if c[3] != "":
+			var p: Vector3 = c[0] + Vector3(2.2, 0.1, 0).rotated(Vector3.UP, c[1])
+			PropFactory.pickup(parent, p, c[4], true, 300.0, c[3])
+	for x in [-30.0, -8.0, 26.0, 48.0, 72.0]:
+		lamps.append(PropFactory.street_lamp(parent, Vector3(x, 0, MAIN_ROAD_Z - 5.2)))
+
+
+func _safe_base(parent: Node3D) -> void:
+	var r := BASE_RECT
+	_occupy(r.grow(1.5))
+	_map_rect(r, "#8a6d4f")
+	var x0 := r.position.x
+	var x1 := r.end.x
+	var z0 := r.position.y
+	var z1 := r.end.y
+	var g := 3.5  # meia largura dos portões
+	PropFactory.palisade(parent, Vector3(x0, 0, z1), Vector3(NS_ROAD_X - g, 0, z1))
+	PropFactory.palisade(parent, Vector3(NS_ROAD_X + g, 0, z1), Vector3(x1, 0, z1))
+	PropFactory.palisade(parent, Vector3(x0, 0, z0), Vector3(NS_ROAD_X - g, 0, z0))
+	PropFactory.palisade(parent, Vector3(NS_ROAD_X + g, 0, z0), Vector3(x1, 0, z0))
+	PropFactory.palisade(parent, Vector3(x0, 0, z0), Vector3(x0, 0, z1))
+	PropFactory.palisade(parent, Vector3(x1, 0, z0), Vector3(x1, 0, z1))
+	# casa segura (acessível, telhado verde) com a porta para o pátio (sul)
+	var hp := Vector3(-3, 0, -19)
+	PropFactory.house(parent, hp, 0.0, 9.0, 7.0, 3.0, "wood", "roof_green", true)
+	safehouse_rect = Rect2(hp.x - 4.5, hp.z - 3.5, 9.0, 7.0)
+	_map_rect(safehouse_rect, "#376343")
+	PropFactory.pickup(parent, hp + Vector3(-2.5, 0.35, -1.5), {"medkit": 1, "ammo_pistol": 12}, true, 0.0, "base_crate")
+	PropFactory.tent(parent, Vector3(18, 0, -19), 0.3)
+	PropFactory.tent(parent, Vector3(21, 0, -9), -0.2)
+	PropFactory.tent(parent, Vector3(-6, 0, -4), 1.5)
+	for p in [Vector3(14, 0, -2), Vector3(15, 0, -3.2), Vector3(-9, 0, -12)]:
+		PropFactory.crate(parent, p, 0.9, randf())
+	PropFactory.barrel(parent, Vector3(16.5, 0, -1.5))
+	PropFactory.pickup(parent, Vector3(13, 0.1, -12), {"food_can": 2, "water_bottle": 2}, true, 180.0, "base_food")
+	ladder_area = PropFactory.watchtower(parent, Vector3(24, 0, -24))
+	# fogueira
+	var fire := OmniLight3D.new()
+	fire.light_color = Color(1.0, 0.6, 0.25)
+	fire.light_energy = 1.6
+	fire.omni_range = 8.0
+	parent.add_child(fire)
+	fire.position = Vector3(4, 0.6, -12)
+	PropFactory.rock(parent, Vector3(4, 0, -12), 0.4)
+	# gerador = núcleo da Base Segura
 	base = Base.new()
-	base.base_id = "station"
-	nav_region.add_child(base)
-	base.position = canopy + Vector3(0, 0, -3.2)
+	base.base_id = "safe_base"
+	parent.add_child(base)
+	base.position = Vector3(NS_ROAD_X + 5, 0, -6)
+	for x in [NS_ROAD_X - g - 0.6, NS_ROAD_X + g + 0.6]:
+		lamps.append(PropFactory.street_lamp(parent, Vector3(x, 0, z1 + 1.2)))
 
-	# Área leste bloqueada (desbloqueada pela missão de combate)
-	_east_area(nav_region)
 
-	# Locais descobríveis
-	_poi(nav_region, "house", Vector3(-12, 1, 6), 8.0)
-	_poi(nav_region, "station", canopy, 9.0)
-	_poi(nav_region, "pond", Vector3(POND.get_center().x, 0, POND.get_center().y), 11.0)
-	_poi(nav_region, "container_yard", Vector3(6, 1, 2), 6.0)
-	_poi(nav_region, "boss_arena", Vector3(58, 1, 58), 10.0)
-	_poi(nav_region, "east_cache", Vector3(EAST.get_center().x, 1, EAST.get_center().y), 7.0)
+func _farms(parent: Node3D) -> void:
+	# Fazenda oeste
+	PropFactory.barn(parent, Vector3(-58, 0, -70), 0.0)
+	PropFactory.house(parent, Vector3(-40, 0, -64), -PI / 2, 8.0, 7.0, 3.0, "wood_white", "roof_gray")
+	PropFactory.water_tower(parent, Vector3(-46, 0, -78))
+	_occupy(Rect2(-66, -80, 34, 24))
+	_map_rect(Rect2(-63.5, -77, 11, 14), "#8a2f25")
+	_map_rect(Rect2(-44, -68, 8, 8), "#c4bfb1")
+	PropFactory.pickup(parent, Vector3(-58, 0.1, -66), {"gunpowder": 3, "scrap": 2}, true, 400.0, "barn_west")
+	for p in [Vector3(-52, 0, -58), Vector3(-50, 0, -60), Vector3(-66, 0, -58)]:
+		PropFactory.hay_bale(parent, p, randf() * TAU)
+	_field(parent, Rect2(-80, -60, 18, 22))
+	# Fazenda leste
+	PropFactory.barn(parent, Vector3(60, 0, -70), 0.0)
+	PropFactory.house(parent, Vector3(44, 0, -62), PI / 2, 8.0, 7.0, 3.0, "wood_white", "roof_red")
+	PropFactory.silo(parent, Vector3(70, 0, -66))
+	_occupy(Rect2(38, -80, 38, 24))
+	_map_rect(Rect2(54.5, -77, 11, 14), "#8a2f25")
+	PropFactory.pickup(parent, Vector3(60, 0.1, -66), {"food_can": 2, "water_bottle": 1, "chemicals": 2}, true, 400.0, "barn_east")
+	for p in [Vector3(52, 0, -56), Vector3(50.5, 0, -57.5)]:
+		PropFactory.hay_bale(parent, p, randf() * TAU)
+	_field(parent, Rect2(64, -58, 18, 18))
 
-	# Cercas e postes
-	PropFactory.fence(nav_region, Vector3(-20, 0, 14), Vector3(-4, 0, 14))
-	PropFactory.fence(nav_region, Vector3(-20, 0, -2), Vector3(-20, 0, 14))
-	for x in [-30.0, -10.0, 10.0, 30.0, 50.0]:
-		lamps.append(PropFactory.street_lamp(nav_region, Vector3(x, 0, -10.2)))
 
-	# Vegetação e rochas (posições determinísticas)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 42
-	var placed := 0
-	while placed < 70:
-		var p := Vector3(rng.randf_range(-HALF + 5, HALF - 5), 0, rng.randf_range(-HALF + 5, HALF - 5))
-		if _blocked(p):
-			continue
-		if rng.randf() < 0.8:
-			PropFactory.tree(nav_region, p, rng.randf_range(0.8, 1.3))
-			_map_dot(p, 1.6, "#2f5f27")
+func _field(parent: Node3D, r: Rect2) -> void:
+	_occupy(r.grow(1.0))
+	_map_rect(r, "#8a6d4f")
+	var z := r.position.y + 1.0
+	while z < r.end.y - 0.5:
+		var x := r.position.x + 0.8
+		while x < r.end.x - 0.5:
+			if _rng.randf() < 0.8:
+				vegetation.add("crop", Vector3(x + _rng.randf_range(-0.2, 0.2), 0, z), 1.3, 0.0, _rng.randf_range(0.85, 1.1))
+			x += 1.2
+		z += 2.4
+	PropFactory.fence(parent, Vector3(r.position.x, 0, r.position.y), Vector3(r.end.x, 0, r.position.y))
+	PropFactory.fence(parent, Vector3(r.position.x, 0, r.end.y), Vector3(r.end.x, 0, r.end.y))
+
+
+func _suburbs(parent: Node3D) -> void:
+	var walls := ["wood_white", "brick", "wood", "wood_white"]
+	var roofs := ["roof_gray", "roof_red", "roof_green", "roof_red"]
+	var i := 0
+	for sx: float in [-55.0, 55.0]:
+		for z: float in [38.0, 52.0, 66.0]:
+			for side: int in [-1, 1]:
+				var hx: float = sx + side * 10.0
+				var pos := Vector3(hx, 0, z)
+				var accessible: bool = sx < 0 and z == 52.0 and side == 1
+				# porta virada para a rua do subúrbio
+				PropFactory.house(parent, pos, -side * PI / 2, 8.0, 7.0, 3.0, walls[i % 4], roofs[(i + 1) % 4], accessible)
+				_occupy(Rect2(hx - 5, z - 5, 10, 10))
+				_map_rect(Rect2(hx - 3.5, z - 4, 7, 8), "#a5523a")
+				if accessible:
+					suburb_house_rect = Rect2(hx - 3.5, z - 4, 7, 8)
+					PropFactory.pickup(parent, pos + Vector3(1.5, 0.35, -2.0), {"shotgun": 1, "ammo_shells": 12}, true, 0.0, "house_crate")
+					PropFactory.pickup(parent, pos + Vector3(-1.0, 0.35, 1.5), {"bandage": 2}, false, 240.0, "house_bandage")
+					PropFactory.pickup(parent, pos + Vector3(1.5, 0.35, 2.0), {"cloth": 2, "chemicals": 1}, false, 400.0, "house_cloth")
+				# cerca do quintal
+				PropFactory.fence(parent, Vector3(hx - side * 4.5, 0, z - 6), Vector3(hx + side * 4.5, 0, z - 6))
+				i += 1
+	# pátio de contêineres a leste do subúrbio leste
+	container_area = PropFactory.container(parent, Vector3(80, 0, 34))
+	PropFactory.container(parent, Vector3(80, 0, 40), 0.0, "metal")
+	_occupy(Rect2(75, 30, 12, 14))
+	_map_rect(Rect2(77, 32.8, 6, 8.4), "#8a4b2a")
+	PropFactory.pickup(parent, Vector3(80, 2.65, 34), {"axe": 1}, false, 0.0, "container_axe")
+
+
+func _lake_arena(parent: Node3D) -> void:
+	for a in 7:
+		var ang := a * TAU / 7.0
+		PropFactory.rock(parent, boss_spawn + Vector3(cos(ang), 0, sin(ang)) * 9.0, 1.4)
+	PropFactory.pickup(parent, boss_spawn + Vector3(-3, 0, 2), {"rifle": 1, "ammo_rifle": 16}, false, 0.0, "boss_rifle")
+	_occupy(Rect2(boss_spawn.x - 10, boss_spawn.z - 10, 20, 20))
+	_occupy(Rect2(LAKE.x - LAKE_R, LAKE.y - LAKE_R, LAKE_R * 2, LAKE_R * 2))
+
+
+func _industrial(parent: Node3D) -> void:
+	var c := Vector3(INDUSTRIAL.get_center().x, 0, INDUSTRIAL.get_center().y)
+	PropFactory.house(parent, c + Vector3(-12, 0, 6), 0.0, 18.0, 11.0, 6.0, "brick", "roof_gray")
+	PropFactory.cylinder(parent, 1.2, 18.0, c + Vector3(-20, 9, 2), "brick")
+	PropFactory.container(parent, c + Vector3(14, 0, -4), 0.4)
+	PropFactory.container(parent, c + Vector3(16, 0, 4), -0.2, "metal")
+	for p in [Vector3(4, 0, -6), Vector3(5, 0, -4.8), Vector3(22, 0, 10)]:
+		PropFactory.barrel(parent, c + p)
+	PropFactory.pickup(parent, c + Vector3(2, 0.1, -2), {"ammo_rifle": 12, "ammo_shells": 12}, true, 0.0, "ind_ammo")
+	PropFactory.pickup(parent, c + Vector3(6, 0.1, 4), {"medkit": 2, "chemicals": 3}, true, 0.0, "ind_med")
+	PropFactory.pickup(parent, c + Vector3(-2, 0.1, 10), {"scrap": 8, "gunpowder": 4, "cloth": 4}, true, 600.0, "ind_materials")
+	_occupy(INDUSTRIAL)
+	_map_rect(Rect2(c.x - 21, c.z + 0.5, 18, 11), "#984433")
+	locked_areas.append({"region": "industrial", "rect": INDUSTRIAL})
+
+
+func _barricade(parent: Node3D, region_id: String, pos: Vector3, along_x: bool, approach: Vector3) -> Barricade:
+	var b := Barricade.new()
+	b.region_id = region_id
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(8.4, 3.0, 0.6) if along_x else Vector3(0.6, 3.0, 8.4)
+	cs.shape = bs
+	cs.position.y = 1.5
+	b.add_child(cs)
+	for i in 3:
+		var plank := PropFactory.box(b, Vector3(9.0, 0.35, 0.3) if along_x else Vector3(0.3, 0.35, 9.0), Vector3(0, 0.5 + i * 0.9, 0), "barricade", 0.0, false)
+		if along_x:
+			plank.rotation.z = 0.12 * (1 if i % 2 else -1)
 		else:
-			PropFactory.rock(nav_region, p, rng.randf_range(0.6, 1.4))
-			_map_dot(p, 1.0, "#7a7a74")
+			plank.rotation.x = 0.12 * (1 if i % 2 else -1)
+	parent.add_child(b)
+	b.position = pos
+	InteractProxy.attach(b, 2.5, approach + Vector3(0, 1, 0))
+	return b
+
+
+func _bridges_and_barricades(parent: Node3D) -> void:
+	PropFactory.bridge(parent, Vector3(-RIVER_W - 9, 0, MAIN_ROAD_Z), Vector3(-RIVER_W + 9, 0, MAIN_ROAD_Z))
+	PropFactory.bridge(parent, Vector3(CHANNEL_E - 9, 0, MAIN_ROAD_Z), Vector3(CHANNEL_E + 9, 0, MAIN_ROAD_Z))
+	PropFactory.bridge(parent, Vector3(NS_ROAD_X, 0, RIVER_S - 9), Vector3(NS_ROAD_X, 0, RIVER_S + 9))
+	barricade = _barricade(parent, "industrial", Vector3(NS_ROAD_X, 0, RIVER_S + 8.5), true, Vector3(0, 0, -1.6))
+	_barricade(parent, "quarantine", Vector3(-RIVER_W - 8.5, 0, MAIN_ROAD_Z), false, Vector3(1.6, 0, 0))
+	_barricade(parent, "city", Vector3(CHANNEL_E + 8.5, 0, MAIN_ROAD_Z), false, Vector3(-1.6, 0, 0))
+	_map_dot(Vector3(NS_ROAD_X, 0, RIVER_S), 3.0, "#9b7149")
+	_map_dot(Vector3(-RIVER_W, 0, MAIN_ROAD_Z), 3.0, "#9b7149")
+	_map_dot(Vector3(CHANNEL_E, 0, MAIN_ROAD_Z), 3.0, "#9b7149")
+
+
+## Muros invisíveis: margens distantes dos rios (impede contornar as barricadas
+## nadando) e limite norte da floresta.
+func _bounds(parent: Node3D) -> void:
+	var walls := [
+		[Vector3(-RIVER_W - 8.0, 3, -20), Vector3(1, 8, 260)],
+		[Vector3(CHANNEL_E + 8.0, 3, -20), Vector3(1, 8, 260)],
+		[Vector3(-35, 3, RIVER_S + 8.0), Vector3(130, 8, 1)],
+		[Vector3(70, 3, RIVER_S + 8.0), Vector3(116, 8, 1)],
+		[Vector3(0, 3, -122), Vector3(240, 10, 1)],
+		[Vector3(INDUSTRIAL.position.x, 3, INDUSTRIAL.get_center().y), Vector3(1, 8, INDUSTRIAL.size.y + 4)],
+		[Vector3(INDUSTRIAL.end.x, 3, INDUSTRIAL.get_center().y), Vector3(1, 8, INDUSTRIAL.size.y + 4)],
+		[Vector3(INDUSTRIAL.get_center().x, 3, INDUSTRIAL.end.y), Vector3(INDUSTRIAL.size.x, 8, 1)],
+	]
+	for w in walls:
+		var b := PropFactory.box(parent, w[1], w[0], "rock")
+		b.get_child(1).visible = false
+
+
+func _free(p: Vector3, margin := 0.0) -> bool:
+	var q := Vector2(p.x, p.z)
+	if not BOUNDS.has_point(q) or TEST_MEADOW.has_point(q):
+		return false
+	if height_at(p.x, p.z) < -0.4 or _river_dist(p.x, p.z) < 12.5 + margin:
+		return false
+	if INDUSTRIAL.grow(2.0).has_point(q):
+		return false
+	for r in _occupied:
+		if r.grow(margin).has_point(q):
+			return false
+	return q.distance_to(Vector2(player_spawn.x, player_spawn.z)) > 5.0
+
+
+func _scatter_vegetation() -> void:
+	# floresta de pinheiros ao norte (densa)
+	var z := -121.0
+	while z < -84.0:
+		var x := -RIVER_W + 10.0
+		while x < CHANNEL_E - 10.0:
+			var p := Vector3(x + _rng.randf_range(-2.0, 2.0), 0, z + _rng.randf_range(-2.0, 2.0))
+			if _free(p, 1.0) and Vector2(p.x, p.z).distance_to(LAKE) > LAKE_R + 3.0:
+				p.y = height_at(p.x, p.z)
+				vegetation.add("pine_snow" if z < -112.0 and _rng.randf() < 0.4 else ("pine_a" if _rng.randf() < 0.6 else "pine_b"), p, _rng.randf_range(6.0, 8.5), 0.35)
+				_map_dot(p, 1.6, "#1f4229")
+			x += _rng.randf_range(4.5, 7.0)
+		z += _rng.randf_range(4.5, 6.5)
+	# margens dos rios: pinheiros e árvores secas
+	for i in 160:
+		var t := _rng.randf()
+		var p: Vector3
+		match i % 3:
+			0: p = Vector3(-RIVER_W + 14.0 + _rng.randf_range(0, 6), 0, lerpf(-80, 90, t))
+			1: p = Vector3(lerpf(-90, 95, t), 0, RIVER_S - 14.0 - _rng.randf_range(0, 6))
+			_: p = Vector3(CHANNEL_E - 14.0 - _rng.randf_range(0, 6), 0, lerpf(-80, 90, t))
+		if _free(p, 1.0):
+			var sprite := "tree_dead" if p.z > 70 and _rng.randf() < 0.5 else ("pine_a" if _rng.randf() < 0.5 else "tree_round")
+			vegetation.add(sprite, p, _rng.randf_range(5.5, 7.5), 0.3)
+			_map_dot(p, 1.4, "#2f5a2a")
+	# árvores espalhadas pela planície
+	var placed := 0
+	var tries := 0
+	while placed < 90 and tries < 3000:
+		tries += 1
+		var p := Vector3(_rng.randf_range(-90, 95), 0, _rng.randf_range(-82, 90))
+		if not _free(p, 2.0):
+			continue
+		var sprite := "tree_round" if _rng.randf() < 0.65 else ("tree_autumn" if _rng.randf() < 0.5 else "pine_b")
+		vegetation.add(sprite, p, _rng.randf_range(5.0, 7.0), 0.3)
+		_map_dot(p, 1.5, "#2f5a2a")
 		placed += 1
+	# arbustos e rochas
+	for i in 140:
+		var p := Vector3(_rng.randf_range(-90, 95), 0, _rng.randf_range(-118, 90))
+		if _free(p, 0.5):
+			p.y = height_at(p.x, p.z)
+			if _rng.randf() < 0.8:
+				vegetation.add("bush", p, _rng.randf_range(0.9, 1.4))
+			else:
+				PropFactory.rock(terrain, p, _rng.randf_range(0.5, 1.1))
+	# tufos de grama (densidade por qualidade)
+	var tufts: int = {"low": 700, "medium": 1500, "high": 2600}.get(String(Settings.get_value("quality")), 1500)
+	for i in tufts:
+		var p := Vector3(_rng.randf_range(-92, 96), 0, _rng.randf_range(-118, 92))
+		if _free(p, -0.5):
+			p.y = height_at(p.x, p.z)
+			vegetation.add(["tuft_a", "tuft_b", "tuft_flowers"][i % 3], p, _rng.randf_range(0.35, 0.55))
 
-	# Zumbis posicionados
-	fixed_zombies.append(["walker", Vector3(-12, 0.2, 18)])
-	fixed_zombies.append(["walker", Vector3(-3, 0.2, -2)])
-	fixed_zombies.append(["runner", Vector3(20, 0.2, -8)])
-	fixed_zombies.append(["brute", Vector3(34, 0.2, -18)])
-	fixed_zombies.append(["screamer", Vector3(26, 0.2, -30)])
 
-	# Limites do mapa
-	for s in [[Vector3(0, 3, -HALF), Vector3(HALF * 2, 6, 1)], [Vector3(0, 3, HALF), Vector3(HALF * 2, 6, 1)],
-			[Vector3(-HALF, 3, 0), Vector3(1, 6, HALF * 2)], [Vector3(HALF, 3, 0), Vector3(1, 6, HALF * 2)]]:
-		PropFactory.box(nav_region, s[1], s[0], "rock").get_child(1).visible = false
-
-
-func _blocked(p: Vector3) -> bool:
-	if absf(p.z + 5.0) < 7.0:  # estrada
-		return true
-	if POND.grow(4.0).has_point(Vector2(p.x, p.z)):
-		return true
-	if Rect2(-22, -4, 34, 24).has_point(Vector2(p.x, p.z)):  # casa, contêiner, cerca
-		return true
-	if Rect2(22, -36, 22, 24).has_point(Vector2(p.x, p.z)):  # posto
-		return true
-	if Rect2(48, 48, 22, 22).has_point(Vector2(p.x, p.z)):  # arena do chefe
-		return true
-	if EAST.grow(4.0).has_point(Vector2(p.x, p.z)):  # área bloqueada
-		return true
-	if p.distance_to(player_spawn) < 6.0:
-		return true
-	return false
+## Cenário distante (fora da área jogável): montanhas geladas ao norte, cânion a
+## oeste e a silhueta da Cidade Arruinada a leste, como no mapa do mundo.
+func _backdrop(parent: Node3D) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 7
+	for i in 14:
+		var x := -260.0 + i * 40.0 + r.randf_range(-10, 10)
+		var h := r.randf_range(45, 85)
+		var p := Vector3(x, -2, -230 - r.randf_range(0, 60))
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = h * 0.9
+		cone.height = h
+		cone.radial_segments = 6
+		PropFactory.mesh(parent, cone, p + Vector3(0, h / 2, 0), "mountain")
+		var cap := CylinderMesh.new()
+		cap.top_radius = 0.0
+		cap.bottom_radius = h * 0.32
+		cap.height = h * 0.36
+		cap.radial_segments = 6
+		PropFactory.mesh(parent, cap, p + Vector3(0, h * 0.82, 0), "snow")
+	for i in 12:
+		var bw := r.randf_range(10, 22)
+		var bh := r.randf_range(18, 60)
+		PropFactory.box(parent, Vector3(bw, bh, bw), Vector3(190 + r.randf_range(0, 70), bh / 2 - 1, -70 + i * 14 + r.randf_range(-4, 4)), "concrete", r.randf(), false)
+	for i in 8:
+		var h := r.randf_range(14, 30)
+		PropFactory.box(parent, Vector3(30, h, 26), Vector3(-200 - r.randf_range(0, 40), h / 2 - 2, -60 + i * 26), "sand", r.randf(), false)
 
 
 func _poi(parent: Node3D, id: String, pos: Vector3, radius: float) -> void:
@@ -156,92 +548,3 @@ func _poi(parent: Node3D, id: String, pos: Vector3, radius: float) -> void:
 	parent.add_child(p)
 	p.position = pos
 	pois[id] = pos
-
-
-## Pátio murado a leste com entrada barricada e suprimentos dentro.
-func _east_area(parent: Node3D) -> void:
-	var x0 := EAST.position.x
-	var x1 := EAST.end.x
-	var z0 := EAST.position.y
-	var z1 := EAST.end.y
-	var h := 3.0
-	var gate_z := EAST.get_center().y
-	var gw := 4.0
-	PropFactory.box(parent, Vector3(x1 - x0, h, 0.5), Vector3((x0 + x1) / 2, h / 2, z0), "concrete")
-	PropFactory.box(parent, Vector3(x1 - x0, h, 0.5), Vector3((x0 + x1) / 2, h / 2, z1), "concrete")
-	PropFactory.box(parent, Vector3(0.5, h, (gate_z - gw / 2) - z0), Vector3(x0, h / 2, (z0 + gate_z - gw / 2) / 2), "concrete")
-	PropFactory.box(parent, Vector3(0.5, h, z1 - (gate_z + gw / 2)), Vector3(x0, h / 2, (z1 + gate_z + gw / 2) / 2), "concrete")
-	barricade = Barricade.new()
-	barricade.region_id = "east_outskirts"
-	var cs := CollisionShape3D.new()
-	var bs := BoxShape3D.new()
-	bs.size = Vector3(0.6, h, gw)
-	cs.shape = bs
-	cs.position.y = h / 2
-	barricade.add_child(cs)
-	for i in 3:
-		var plank := PropFactory.box(barricade, Vector3(0.3, 0.35, gw + 0.6), Vector3(0, 0.5 + i * 0.9, 0), "barricade", 0.0, false)
-		plank.rotation.x = 0.15 * (1 if i % 2 else -1)
-	parent.add_child(barricade)
-	barricade.position = Vector3(x0, 0, gate_z)
-	InteractProxy.attach(barricade, 2.5, Vector3(-1.5, 1.0, 0))
-	var c := Vector3(EAST.get_center().x, 0.1, EAST.get_center().y)
-	PropFactory.pickup(parent, c + Vector3(-2, 0, -3), {"ammo_rifle": 12, "ammo_shells": 12}, true, 0.0, "east_ammo")
-	PropFactory.pickup(parent, c + Vector3(2, 0, -3), {"medkit": 2, "chemicals": 3}, true, 0.0, "east_med")
-	PropFactory.pickup(parent, c + Vector3(0, 0, 4), {"scrap": 8, "gunpowder": 4, "cloth": 4}, true, 600.0, "east_materials")
-	PropFactory.car_wreck(parent, c + Vector3(4, 0, 6), 0.5, "car_blue")
-
-
-## Chão de grama com um buraco para o lago.
-func _ground(parent: Node3D) -> void:
-	var x0 := -HALF - 5
-	var x1 := HALF + 5
-	var px0 := POND.position.x
-	var px1 := POND.end.x
-	var pz0 := POND.position.y
-	var pz1 := POND.end.y
-	var th := 1.0
-	var y := -th / 2.0
-	# faixas: norte, sul, oeste, leste do lago
-	_slab(parent, x0, x1, x0, pz0, y, th, "grass")
-	_slab(parent, x0, x1, pz1, x1, y, th, "grass")
-	_slab(parent, x0, px0, pz0, pz1, y, th, "grass")
-	_slab(parent, px1, x1, pz0, pz1, y, th, "grass")
-
-
-func _slab(parent: Node3D, xa: float, xb: float, za: float, zb: float, y: float, th: float, mat: String) -> void:
-	PropFactory.box(parent, Vector3(xb - xa, th, zb - za), Vector3((xa + xb) / 2.0, y, (za + zb) / 2.0), mat)
-
-
-func _road(parent: Node3D) -> void:
-	PropFactory.box(parent, Vector3(HALF * 2, 0.04, 8), Vector3(0, 0.02, -5), "asphalt")
-	for x in range(-80, 81, 8):
-		PropFactory.box(parent, Vector3(3, 0.05, 0.25), Vector3(x, 0.03, -5), "sand", 0.0, false)
-
-
-func _pond(parent: Node3D) -> void:
-	var c := Vector3(POND.get_center().x, 0, POND.get_center().y)
-	# fundo e paredes do lago
-	PropFactory.box(parent, Vector3(POND.size.x, 0.5, POND.size.y), c + Vector3(0, POND_FLOOR - 0.25, 0), "sand")
-	PropFactory.box(parent, Vector3(POND.size.x, -POND_FLOOR, 0.5), c + Vector3(0, POND_FLOOR / 2, -POND.size.y / 2 - 0.25), "dirt")
-	PropFactory.box(parent, Vector3(POND.size.x, -POND_FLOOR, 0.5), c + Vector3(0, POND_FLOOR / 2, POND.size.y / 2 + 0.25), "dirt")
-	PropFactory.box(parent, Vector3(0.5, -POND_FLOOR, POND.size.y), c + Vector3(-POND.size.x / 2 - 0.25, POND_FLOOR / 2, 0), "dirt")
-	PropFactory.box(parent, Vector3(0.5, -POND_FLOOR, POND.size.y), c + Vector3(POND.size.x / 2 + 0.25, POND_FLOOR / 2, 0), "dirt")
-	# rampa (praia) no lado sul para entrar e sair da água
-	var ramp_len := 7.0
-	var ang := atan2(-POND_FLOOR, ramp_len)
-	var ramp := PropFactory.box(parent, Vector3(5, 0.3, ramp_len / cos(ang)), c + Vector3(-4, POND_FLOOR / 2 - 0.1, POND.size.y / 2 - ramp_len / 2), "sand")
-	ramp.rotation.x = -ang  # extremidade sul sobe até o nível do chão
-	# água
-	water = WaterArea.new()
-	water.surface_y = WATER_Y
-	var cs := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(POND.size.x, WATER_Y - POND_FLOOR, POND.size.y)
-	cs.shape = shape
-	water.add_child(cs)
-	parent.add_child(water)
-	water.position = c + Vector3(0, (WATER_Y + POND_FLOOR) / 2.0, 0)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(POND.size.x, POND.size.y)
-	PropFactory.mesh(parent, plane, c + Vector3(0, WATER_Y, 0), "water")

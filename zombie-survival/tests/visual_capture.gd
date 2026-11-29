@@ -1,8 +1,9 @@
 ## Gera capturas de tela para validação visual (requer display: xvfb-run).
-## Uso: godot --path . res://scenes/tests/visual_capture.tscn -- <pasta_saida>
+## Uso: godot --path . res://scenes/tests/visual_capture.tscn -- <pasta_saida> [rápido]
 extends Node
 
 var out_dir := "user://captures"
+var w: GameWorld
 
 
 func _ready() -> void:
@@ -11,7 +12,9 @@ func _ready() -> void:
 		out_dir = args[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	Settings.values.language = "pt_BR"
+	Settings.values.quality = "high"
 	Settings.apply()
+	SaveSystem.slot = "capture"
 	await _menus()
 	await _world()
 	get_tree().quit()
@@ -20,8 +23,7 @@ func _ready() -> void:
 func _shot(name: String, frames := 8) -> void:
 	for i in frames:
 		await get_tree().process_frame
-	var img := get_viewport().get_texture().get_image()
-	img.save_png(out_dir.path_join(name + ".png"))
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join(name + ".png"))
 	print("captura: ", name)
 
 
@@ -36,112 +38,84 @@ func _menus() -> void:
 	c.queue_free()
 
 
+func _cam(pos: Vector3, yaw: float, hour: float) -> void:
+	var p := w.player
+	p.global_position = pos
+	p.rotation.y = yaw
+	p.visual.facing = -p.global_transform.basis.z
+	w.camera_rig.yaw = yaw
+	w.camera_rig._manual_hold = 999.0
+	w.camera_rig.global_position = pos + Vector3.UP * 2.2
+	w.day_night.set_hour(hour)
+	Events.night_state_changed.emit(w.day_night.is_night())
+
+
+func _zombie(type: String, pos: Vector3, look_at: Vector3) -> Zombie:
+	var z := w.spawner.spawn(type, pos, true)
+	z.set_physics_process(false)
+	var d := look_at - pos
+	z.rotation.y = atan2(-d.x, -d.z)
+	z.visual.facing = -z.global_transform.basis.z
+	z.visual.play("walk")
+	return z
+
+
 func _world() -> void:
-	Game.selected_character = "rafa"
-	var w: GameWorld = load("res://scenes/world/demo_region.tscn").instantiate()
+	Session.new_game("marcos", "normal")
+	w = load("res://scenes/world/demo_region.tscn").instantiate()
 	w.dynamic_spawns = false
+	w.spawn_fixed = false
+	w.autosave = false
 	add_child(w)
 	await get_tree().process_frame
 	w.day_night.paused = true
-	var p := w.player
-	# cena demonstrativa: personagem, zumbi, ambiente externo, estrutura acessível
-	p.global_position = Vector3(-8, 0.1, 22)
-	p.rotation.y = 0.0
-	var z := w.spawner.spawn("walker", Vector3(-6.5, 0.1, 15.5), true)
-	z.set_physics_process(false)
-	z.rotation.y = PI
-	var z2 := w.spawner.spawn("brute", Vector3(-11, 0.1, 15), true)
-	z2.set_physics_process(false)
-	z2.rotation.y = PI * 0.8
-	w.camera_rig.yaw = 0.0
-	w.camera_rig.global_position = p.global_position + Vector3.UP * 2.4
-	w.day_night.set_hour(10.0)
-	await _shot("03_dia_casa", 20)
-	w.day_night.set_hour(17.8)
-	await _shot("04_entardecer", 8)
-	w.day_night.set_hour(22.0)
-	Events.night_state_changed.emit(true)
-	await _shot("05_noite", 8)
-	# lado: zumbis e personagem de perfil / frente
-	w.day_night.set_hour(11.0)
-	Events.night_state_changed.emit(false)
-	p.global_position = Vector3(2, 0.1, 12)
-	p.rotation.y = -PI / 2
-	var z3 := w.spawner.spawn("runner", Vector3(5, 0.1, 9), true)
-	z3.set_physics_process(false)
-	var z4 := w.spawner.spawn("screamer", Vector3(-1, 0.1, 8), true)
-	z4.set_physics_process(false)
-	z4.rotation.y = PI / 2
-	w.camera_rig.yaw = 0.35
-	w.camera_rig.global_position = p.global_position + Vector3.UP * 2.4
-	await _shot("06_contêiner_zumbis", 20)
-	# lago e chefe
-	p.global_position = Vector3(22, 0.1, 34)
-	w.camera_rig.yaw = 0.3
-	w.camera_rig.global_position = p.global_position + Vector3.UP * 2.4
-	await _shot("07_lago", 20)
-	p.global_position = Vector3(58, 0.1, 44)
-	w.camera_rig.yaw = PI
-	w.camera_rig.global_position = p.global_position + Vector3.UP * 2.4
-	await _shot("08_chefe", 20)
-	# combate: disparo com traçante e marcador de alvo, ao entardecer
-	w.day_night.set_hour(18.3)
-	p.global_position = Vector3(-60, 0.1, -5)
-	p.rotation.y = 0.0
-	var target := w.spawner.spawn("runner", Vector3(-59, 0.1, -12), true)
-	target.set_physics_process(false)
-	face_to(target, p.global_position)
-	w.camera_rig.yaw = 0.0
-	w.camera_rig.global_position = p.global_position + Vector3.UP * 2.4
-	for i in 15:
+	# 1) chegando à Base Segura pela estrada (dia)
+	_cam(Vector3(8, 0.1, 22), 0.0, 10.0)
+	_zombie("walker", Vector3(4, 0.1, 15), Vector3(8, 0, 22))
+	_zombie("runner", Vector3(13, 0.1, 13), Vector3(8, 0, 22))
+	await _shot("03_base_dia", 30)
+	# 2) dentro da base
+	_cam(Vector3(8, 0.1, 2), 0.25, 15.5)
+	await _shot("04_base_interior", 20)
+	# 3) fazenda oeste
+	_cam(Vector3(-46, 0.1, -44), 0.5, 9.0)
+	_zombie("brute", Vector3(-52, 0.1, -54), Vector3(-46, 0, -44))
+	await _shot("05_fazenda", 25)
+	# 4) subúrbio
+	_cam(Vector3(-55, 0.1, 30), PI, 17.6)
+	_zombie("walker", Vector3(-53, 0.1, 40), Vector3(-55, 0, 30))
+	_zombie("screamer", Vector3(-58, 0.1, 44), Vector3(-55, 0, 30))
+	await _shot("06_suburbio_entardecer", 25)
+	# 5) floresta e lago (zona de horda) com o Brutamontes
+	_cam(Vector3(84, 0.1, -60), 0.3, 12.0)
+	_zombie("colossus", Vector3(76, 0.1, -72), Vector3(84, 0, -60))
+	await _shot("07_lago_brutamontes", 30)
+	# 6) noite na estrada
+	_cam(Vector3(-8, 0.1, 22), 0.6, 22.0)
+	_zombie("walker", Vector3(-12, 0.1, 13), Vector3(-8, 0, 22))
+	_zombie("brute", Vector3(-4, 0.1, 12), Vector3(-8, 0, 22))
+	await _shot("08_noite", 25)
+	# 7) personagens jogáveis lado a lado
+	for id in ["clara", "toro"]:
+		var npc := PixelCharacter.new()
+		w.add_child(npc)
+		npc.setup(Config.characters[id].sheet)
+		npc.global_position = Vector3(-70 + (1.6 if id == "clara" else -1.6), 0, 18)
+		npc.facing = Vector3(0, 0, 1)
+	_cam(Vector3(-70, 0.1, 18), PI, 11.0)
+	w.player.visual.facing = Vector3(0, 0, 1)
+	w.camera_rig.global_position = Vector3(-70, 2.2, 18)
+	await _shot("09_personagens", 25)
+	# 8) combate
+	_cam(Vector3(-70, 0.1, 18), 0.0, 13.0)
+	var target := _zombie("walker", Vector3(-69, 0.1, 11), Vector3(-70, 0, 18))
+	for i in 10:
 		await get_tree().process_frame
-	p.weapons.try_attack()
-	await _shot("09_combate", 1)
-	w.hud.open_inventory()
-	await _shot("10_inventario", 6)
-	w.hud.close_overlay()
-	# base, mapa, missões, morte e recuperação
-	w.autosave = false
-	p.inventory.add("scrap", 12)
-	p.inventory.add("cloth", 4)
-	p.inventory.add("gunpowder", 2)
-	Session.progression.add_coins(60)
-	Session.progression.add_xp(150)
-	w.region.base.activate(p)
-	Session.world_state.discover("house")
-	Session.world_state.discover("station")
-	w.day_night.set_hour(15.0)
-	p.global_position = w.region.base.global_position + Vector3(2, 0.1, 6)
-	w.camera_rig.yaw = 0.0
-	w.camera_rig.global_position = p.global_position + Vector3.UP * 2.4
-	await _shot("11_hud_base", 20)
-	w.hud.open_base(w.region.base)
-	await _shot("12_base_loja", 6)
-	var bp: BasePanel = w.hud._overlay
-	bp.tabs.current_tab = 2
-	await _shot("13_base_oficina", 4)
-	w.hud.close_overlay()
-	w.hud.open_map()
-	await _shot("14_mapa", 6)
-	w.hud.close_overlay()
-	w.hud.open_missions()
-	await _shot("15_missoes", 6)
-	w.hud.close_overlay()
-	p.global_position = Vector3(-40, 0.1, 20)
-	p.take_damage(99999)
-	await get_tree().create_timer(2.0).timeout
-	await _shot("16_morte", 4)
-	w.respawn_player()
-	var dep: Node = get_tree().get_nodes_in_group("deposits")[0]
-	p.global_position = dep.global_position + Vector3(0, 0.1, 5)
-	w.camera_rig.yaw = 0.0
-	w.camera_rig.global_position = p.global_position + Vector3.UP * 2.4
-	await _shot("17_deposito", 20)
-	w.hud.open_recovery(dep)
-	await _shot("18_recuperacao", 6)
-
-
-func face_to(n: Node3D, pos: Vector3) -> void:
-	var d := pos - n.global_position
-	n.rotation.y = atan2(-d.x, -d.z)
-	n.visual.facing = -n.global_transform.basis.z
+	w.player.weapons.try_attack()
+	await _shot("10_combate", 1)
+	target.take_damage(1)
+	# 9) mapa
+	if w.hud:
+		w.hud.open_map()
+		await _shot("11_mapa", 8)
+		w.hud.close_overlay()

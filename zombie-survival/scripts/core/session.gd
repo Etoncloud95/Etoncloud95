@@ -4,7 +4,7 @@ extends Node
 
 signal reset_done
 
-var character := "rafa"
+var character := "marcos"
 var mode := "normal"
 var progression: Progression
 var world_state: WorldState
@@ -14,7 +14,7 @@ var play_time := 0.0
 
 
 func _ready() -> void:
-	new_game("rafa", "normal")
+	new_game("marcos", "normal")
 
 
 func new_game(char_id: String, game_mode: String) -> void:
@@ -41,7 +41,7 @@ func to_dict() -> Dictionary:
 
 
 func from_dict(d: Dictionary) -> void:
-	character = String(d.get("character", "rafa"))
+	character = String(d.get("character", "marcos"))
 	if not Config.characters.has(character):
 		character = Config.characters.keys()[0]
 	mode = String(d.get("mode", "normal"))

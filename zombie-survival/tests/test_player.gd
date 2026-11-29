@@ -1,7 +1,7 @@
 ## Integração: movimento, câmera, energia, escalada, natação, interação, consumíveis, morte.
 extends TestSuite
 
-const OPEN := Vector3(-60, 0.2, -5)  # trecho aberto da estrada (sem obstáculos)
+const OPEN := Vector3(-72, 0.2, 18)  # RegionDemo.TEST_MEADOW  # trecho aberto da estrada (sem obstáculos)
 
 
 func before_each() -> void:
@@ -65,14 +65,15 @@ func test_camera_auto_rotates_behind_player() -> void:
 
 func test_camera_does_not_pass_through_walls() -> void:
 	var p := _player()
-	# de costas para a parede norte da casa (z=2), olhando para o sul, por dentro
-	place(p, Vector3(-12, 0.2, 3.2), PI)
+	var r: Rect2 = world.region.safehouse_rect
+	# dentro da casa segura, de costas para a parede norte, olhando para o sul
+	place(p, Vector3(r.get_center().x, 0.6, r.position.y + 1.3), PI)
 	world.camera_rig.attach(p)
 	world.camera_rig.yaw = PI
 	world.camera_rig._manual_hold = 99.0
 	await wait_physics(30)
 	var cam := world.camera_rig.camera.global_position
-	check(cam.z > 2.15, "câmera não atravessou a parede (z=%.2f)" % cam.z)
+	check(cam.z > r.position.y + 0.1, "câmera não atravessou a parede (z=%.2f, parede %.2f)" % [cam.z, r.position.y])
 	var dist := cam.distance_to(p.global_position + Vector3.UP * Config.b("camera.height"))
 	check(dist < float(Config.b("camera.distance")) - 1.0, "braço de câmera encurtou (%.2f)" % dist)
 
@@ -154,9 +155,9 @@ func test_swimming() -> void:
 func test_exit_water_by_ramp() -> void:
 	var p := _player()
 	var c := world.region.water.global_position
-	place(p, Vector3(c.x - 4, 0.5, c.z + 3))
+	place(p, Vector3(c.x - 3, 0.5, c.z))
 	await wait_seconds(1.0)
-	world.camera_rig.yaw = PI  # câmera olhando para +Z (rampa ao sul)
+	world.camera_rig.yaw = PI / 2  # câmera olhando para -X (margem oeste, rasa)
 	world.camera_rig._manual_hold = 99.0
 	p.input_override = {"move": Vector2(0, -1)}
 	for i in 600:

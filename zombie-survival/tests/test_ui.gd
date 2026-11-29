@@ -22,7 +22,7 @@ func test_title_and_character_select_build() -> void:
 
 
 func test_character_choice_reaches_player() -> void:
-	Session.new_game("nina", "normal")
+	Session.new_game("clara", "normal")
 	world = load("res://scenes/world/demo_region.tscn").instantiate()
 	world.autosave = false
 	world.with_ui = false
@@ -30,7 +30,7 @@ func test_character_choice_reaches_player() -> void:
 	world.spawn_fixed = false
 	add_child(world)
 	await wait_physics(2)
-	check_eq(world.player.character_id, "nina", "personagem escolhido é o jogado")
+	check_eq(world.player.character_id, "clara", "personagem escolhido é o jogado")
 
 
 func test_hud_updates_and_touch_buttons() -> void:

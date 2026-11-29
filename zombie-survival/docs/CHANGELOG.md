@@ -1,5 +1,24 @@
 # Histórico de alterações
 
+## [0.4.0] — 2026-11-29 · Direção de arte pixel art 2.5D e mundo do mapa
+### Mudado (pedido do usuário: "não quero estilo Minecraft")
+- **Personagens da arte de referência** (`assets/reference/personagens.jpg`): Marcos (O Sobrevivente),
+  Clara (A Atiradora), Toro (O Combatente); Zumbi Comum, Zumbi Veloz e **O Brutamontes (chefe)**.
+  Folhas de animação geradas por `tools/build_character_sheets.py` (8 animações × 3 vistas).
+- **Cenário sem blocos:** terreno contínuo com relevo suave (rios, lago, colinas) e transições pontilhadas;
+  texturas pintadas de 64 px; vegetação em sprites pixel art (pinheiros, árvores, arbustos, grama, plantação)
+  com MultiMesh; casas com telhado de duas águas, celeiros, paliçada, torre de vigia, caixa d'água, silo,
+  pontes, carros; água animada; montanhas e cidade ao fundo; brilho, correção de cor e vinheta.
+- **Mundo no layout do mapa do usuário** (`assets/reference/mapa_do_mundo.jpg`): Planície Central com Base
+  Segura Inicial (paliçada), fazendas abandonadas, subúrbios desertos, rios e canal com pontes, floresta de
+  pinheiros, lago da Zona de Horda (chefe), Complexo Industrial bloqueado; Quarentena Militar e Cidade
+  Arruinada bloqueadas como regiões futuras. O **mapa completo usa a ilustração**.
+- Câmera mais alta ("diorama"), luz suave no personagem à noite, vegetação some perto da câmera.
+### Corrigido
+- Navegação: atualização síncrona do mapa/região de navegação (com o mapa maior, o navmesh ainda não estava
+  disponível quando os zumbis surgiam); zumbis reaproveitados do pool recalculam o caminho; detecção de "preso".
+- Desempenho: colisão do terreno com caixas mescladas nas áreas planas (1,8 ms com 30 zumbis perseguindo).
+
 ## [0.3.0] — 2026-11-29 · Etapas 3 a 8
 ### Adicionado
 - **Morte e recuperação:** `DeathSystem` com regras por modalidade (`data/rules_*.json`); divisão

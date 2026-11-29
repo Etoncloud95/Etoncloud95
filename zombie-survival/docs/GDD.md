@@ -1,4 +1,4 @@
-# GDD: Vila da Última Luz (título provisório)
+# GDD: Apocalipse Zumbi: Última Luz (título provisório)
 
 Documento de design do jogo. Ele reflete o que está **implementado**; o que ainda depende de decisão está em
 [`PENDING_DECISIONS.md`](PENDING_DECISIONS.md). Os números ficam em `data/*.json`, não aqui.
@@ -24,12 +24,19 @@ morrer (modo normal) → metade dos itens fica num ponto de recuperação → vo
 
 ## 3. Personagens
 
-- Três sobreviventes disponíveis desde o início, escolhidos numa tela própria: Rafa, Nina e Theo.
-- **Atributos idênticos por enquanto** (D-01), configuráveis por multiplicadores em `characters.json`.
-- Cada um tem visual próprio (paleta) e todas as animações: parado, andar, correr, atacar, dano, morte,
-  escalar e nadar, em 3 vistas.
-- Movimento em 360° relativo à câmera, além de corrida, escalada (escadas, laterais de contêiner),
-  natação (lagos), esquiva e interação.
+Arte definida pelo usuário em `assets/reference/personagens.jpg`.
+
+| Personagem | Título | Visual |
+|---|---|---|
+| **Marcos** | O Sobrevivente | jaqueta vermelha, mochila, taco de beisebol |
+| **Clara** | A Atiradora | jaqueta verde, boné, besta e aljava |
+| **Toro** | O Combatente | máscara de solda, regata, chaves inglesas |
+
+- Os três estão disponíveis desde o início e são escolhidos numa tela própria.
+- **Atributos idênticos por enquanto** (D-01); os títulos sugerem papéis para um balanceamento futuro.
+- Animações: parado, andar, correr, atacar, dano, morte, escalar e nadar, em 3 vistas (frente, costas, lado).
+- Movimento em 360° relativo à câmera, além de corrida, escalada (torre de vigia, caixa d'água, contêineres),
+  natação (rios e lago), esquiva e interação.
 
 ## 4. Câmera e controles
 
@@ -63,32 +70,43 @@ morrer (modo normal) → metade dos itens fica num ponto de recuperação → vo
 
 ## 7. Inimigos
 
-| Tipo | Papel |
-|---|---|
-| Andarilho | comum, equilibrado |
-| Corredor | comum, rápido e frágil |
-| Brutamontes | comum, lento, resistente, dano alto |
-| Gritador (especial) | ao ver o jogador, grita e atrai os zumbis próximos |
-| Colosso (chefe) | muita vida, faz investidas; guarda o rifle no campo nordeste |
+| Tipo | Papel | Arte |
+|---|---|---|
+| Zumbi Comum | comum, equilibrado | referência |
+| Zumbi Veloz | comum, rápido e frágil | referência |
+| Zumbi Robusto | comum, lento, resistente | variação do Comum (D-28) |
+| Gritador (especial) | ao ver o jogador, grita e atrai os zumbis próximos | variação do Comum (D-28) |
+| **O Brutamontes** (chefe) | muita vida, faz investidas; ronda o lago da Zona de Horda | referência |
 
-- A IA é uma máquina de estados: patrulha → investiga ruído → persegue → ataca → procura (ao perder o
-  jogador de vista) → volta a patrulhar. Na horda, ataca o gerador.
-- Percepção: visão (alcance, cone e paredes bloqueiam; reduzida à noite) e audição (raio × sensibilidade).
-- Surgimento dinâmico: ~10 zumbis de dia e ~22 à noite (limite máximo de 40), longe e fora da visão da
-  câmera, nunca dentro da zona segura da base. Zumbis mortos são reaproveitados (pool) e os distantes têm
-  a IA reduzida.
+- A IA é uma máquina de estados: patrulha → investiga ruído → persegue → ataca → procura → volta a
+  patrulhar. Na horda, ataca o gerador da base. Navega pelo navmesh (contorna muros e entra pelos portões).
+- Percepção: visão (alcance, cone e paredes bloqueiam; reduzida à noite) e audição.
+- Surgimento dinâmico: ~10 zumbis de dia e ~22 à noite (limite de 40), fora da visão da câmera e nunca
+  dentro da zona segura da base. Há pool de objetos e LOD de IA.
 
 ## 8. Mundo
 
-- Região da **Vila**: casa de tijolos com interior e telhado acessível por escada, pátio de contêineres
-  (escalável), lago com rampa, estrada, posto de gasolina (a base), carros destruídos para vasculhar e o
-  campo do Colosso.
-- **Arredores do Leste:** pátio murado, bloqueado por uma barricada até concluir a missão do Colosso.
-- Seis locais descobríveis, que dão XP na primeira visita. Itens limitados ou renováveis (reaparecem
-  depois de um tempo).
-- Ciclo de dia e noite (12 min por dia). Muda a luz, o céu e a neblina; à noite há mais zumbis, eles
-  enxergam menos, a lanterna e os postes acendem e a música muda.
-- Veículos: só destroços para vasculhar (não há veículos dirigíveis no MVP).
+Layout do **mapa do usuário** (`assets/reference/mapa_do_mundo.jpg`). A região explorável do MVP é a
+**Planície Central**:
+
+- **Base Segura Inicial** no centro: paliçada com portões ao norte e ao sul, casa segura acessível, barracas,
+  torre de vigia (com escada), fogueira e o gerador, que é o núcleo da base.
+- **Estradas** leste-oeste e norte-sul se cruzando ao sul da base, com carros abandonados (congestionamento).
+- **Fazendas Abandonadas** a noroeste e a nordeste: celeiros, casas, caixa d'água (escalável), silo,
+  plantações, feno.
+- **Subúrbios Desertos** a sudoeste e a sudeste: ruas com casas de telhado de duas águas (uma acessível) e o
+  pátio de contêineres (escalável).
+- **Rio** a oeste e ao sul e **canal** a leste, todos nadáveis, com **pontes**.
+- **Floresta de pinheiros** ao norte (com colinas e neve no extremo norte) e **lago** a nordeste, que é a
+  **Zona de Horda** onde ronda o Brutamontes.
+- **Complexo Industrial**, do outro lado da ponte sul: bloqueado por barricada até concluir a missão do
+  Brutamontes.
+- **Zona de Quarentena Militar** (ponte oeste) e **Cidade Arruinada** (ponte leste): bloqueadas como
+  regiões futuras.
+- **Cenário distante:** Montanhas Gélidas ao norte, cânion a oeste e o horizonte da cidade a leste.
+
+Ciclo de dia e noite como antes. À noite os postes, a lanterna e uma luz suave ao redor do personagem
+acendem.
 
 ## 9. Inventário, morte e recuperação
 
@@ -103,7 +121,7 @@ morrer (modo normal) → metade dos itens fica num ponto de recuperação → vo
 
 ## 10. Base
 
-- O **Abrigo do Posto** é ativado com recursos (sucata e tecido). Depois disso funciona como zona segura e
+- A **Base Segura Inicial** é ativada com recursos (sucata e tecido). Depois disso funciona como zona segura e
   ponto de renascimento, e aparece no mapa.
 - Serviços:
   - armazém (guardar e retirar itens);
@@ -123,9 +141,9 @@ morrer (modo normal) → metade dos itens fica num ponto de recuperação → vo
 
 | Missão | Tipo | Objetivo | Recompensa |
 |---|---|---|---|
-| Reconhecimento da Vila | exploração (começa ativa) | descobrir 4 locais | XP, moedas, água e comida |
-| Caçada ao Colosso | combate (requer base) | abater o Colosso + 8 zumbis | XP, moedas, munição, kits e **desbloqueio dos Arredores do Leste** |
-| Defenda o Abrigo | horda (requer base) | aviso claro, 45 s de preparação e 3 ondas atacando o gerador | XP, moedas, escopeta, munição e kit |
+| Reconhecimento da Planície | exploração (começa ativa) | descobrir as 2 fazendas e os 2 subúrbios | XP, moedas, água e comida |
+| Caçada ao Brutamontes | combate (requer base) | abater o Brutamontes + 8 zumbis | XP, moedas, munição, kits e **desbloqueio do Complexo Industrial** |
+| Defenda a Base Segura | horda (requer base) | aviso claro, 45 s de preparação e 3 ondas atacando o gerador | XP, moedas, escopeta, munição e kit |
 
 As hordas só acontecem nessa missão, nunca como ondas constantes no mundo. O personagem e os
 equipamentos são os mesmos do mundo normal.
@@ -150,6 +168,14 @@ Salvamento automático (a cada 60 s, em eventos importantes e quando o app vai p
 
 ## 16. Direção de arte
 
-Personagens pixelados (sprites com contorno escuro) dentro de cenários 3D low-poly com texturas
-pixeladas de 16×16; estética cartunesca com cores saturadas; noite azulada com luz quente de lanternas
-e postes. **Toda a arte atual é provisória**, feita para validar o estilo.
+**Pixel art 2.5D** (no estilo dos jogos "HD-2D"; **não** é voxel nem blocos):
+
+- **Personagens:** sprites pixel art detalhados (folhas geradas da arte de referência) como billboards
+  dentro de um mundo 3D.
+- **Cenário:** relevo suave contínuo; texturas pintadas de 64 px com pontilhado; construções com telhados
+  inclinados, beirais, janelas, portas e alpendres.
+- **Vegetação:** sprites pixel art (pinheiros, árvores frondosas e secas, arbustos, grama, plantação).
+- **Luz e câmera:** brilho suave, leve aumento de saturação, vinheta e câmera elevada em "diorama".
+- **Provisório:** as texturas e a vegetação são geradas por `tools/generate_environment_art.py`, e as
+  folhas de animação são derivadas da arte de referência. Tudo pode ser trocado por arte final sem mudar o
+  código.

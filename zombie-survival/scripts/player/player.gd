@@ -15,7 +15,7 @@ const LAYER_ENEMIES := 4
 const LAYER_INTERACT := 8
 const LAYER_AREAS := 16
 
-var character_id := "rafa"
+var character_id := "marcos"
 var character_def: Dictionary = {}
 var move_state: int = MoveState.GROUND
 var camera_rig: Node3D  # FollowCamera (opcional)
@@ -92,7 +92,7 @@ func _ready() -> void:
 
 	visual = PixelCharacter.new()
 	add_child(visual)
-	visual.setup(character_def.get("palette", {}), "human")
+	visual.setup(character_def.get("sheet", character_id))
 
 	health = HealthComponent.new()
 	health.name = "Health"
@@ -139,7 +139,18 @@ func _ready() -> void:
 	flashlight.light_color = Color(1.0, 0.95, 0.8)
 	flashlight.visible = false
 	add_child(flashlight)
-	Events.night_state_changed.connect(func(n): flashlight.visible = n)
+	# luz suave ao redor do personagem à noite (legibilidade do sprite)
+	var aura := OmniLight3D.new()
+	aura.position = Vector3(0, 1.6, 1.2)
+	aura.omni_range = 4.5
+	aura.light_energy = 0.7
+	aura.light_color = Color(1.0, 0.92, 0.8)
+	aura.shadow_enabled = false
+	aura.visible = false
+	add_child(aura)
+	Events.night_state_changed.connect(func(n):
+		flashlight.visible = n
+		aura.visible = n)
 
 
 # ------------------------------------------------------------------ entrada
