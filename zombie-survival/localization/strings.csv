@@ -1,0 +1,113 @@
+keys,en,pt_BR
+GAME_TITLE,Last Light Village,Vila da Última Luz
+GAME_SUBTITLE,Survive. Explore. Get stronger.,Sobreviva. Explore. Fique mais forte.
+BUILD_NOTE,Prototype build — provisional art and audio,Versão protótipo — arte e áudio provisórios
+BTN_PLAY,Play,Jogar
+BTN_SETTINGS,Settings,Configurações
+BTN_QUIT,Quit,Sair
+BTN_SURVIVE_MODE,Survive Mode,Modo Sobreviva
+SURVIVE_SOON,Coming in a future update,Em uma atualização futura
+BTN_BACK,Back,Voltar
+BTN_CLOSE,Close,Fechar
+BTN_SELECT,Select,Escolher
+BTN_RESUME,Resume,Continuar
+BTN_QUIT_TITLE,Main menu,Menu principal
+BTN_RESTART,Try again,Tentar de novo
+BTN_EQUIP,Equip,Equipar
+BTN_USE,Use,Usar
+BTN_ATTACK,ATTACK,ATACAR
+BTN_AIM,AIM,MIRA
+BTN_RUN,RUN,CORRER
+BTN_DODGE,DODGE,ESQUIVA
+BTN_INTERACT,USE,USAR
+BTN_RELOAD,RLD,RECAR
+BTN_SWITCH,SWAP,TROCA
+BTN_SKILL,SKILL,HABIL.
+BTN_PAUSE,II,II
+BTN_INVENTORY,BAG,MOCHILA
+SELECT_TITLE,Choose your survivor,Escolha seu sobrevivente
+SELECT_STATS_TBD,Attributes: identical for now (balance not yet defined),Atributos: iguais por enquanto (balanceamento ainda não definido)
+CHAR_RAFA,Rafa,Rafa
+CHAR_RAFA_DESC,Mechanic who knows every street of the village.,Mecânico que conhece cada rua da vila.
+CHAR_NINA,Nina,Nina
+CHAR_NINA_DESC,"Paramedic, calm under pressure.","Socorrista, calma sob pressão."
+CHAR_THEO,Theo,Theo
+CHAR_THEO_DESC,Former scout used to long trails.,Ex-escoteiro acostumado a longas trilhas.
+SETTINGS_TITLE,Settings,Configurações
+SET_LANGUAGE,Language,Idioma
+LANG_AUTO,Automatic,Automático
+LANG_PT_BR,Português,Português
+LANG_EN,English,English
+SET_MUSIC,Music volume,Volume da música
+SET_SFX,Effects volume,Volume dos efeitos
+SET_CAMERA_SENS,Camera sensitivity,Sensibilidade da câmera
+SET_AIM_SENS,Aim adjust sensitivity,Sensibilidade do ajuste de mira
+SET_AUTO_AIM,Aim assist,Assistência de mira
+SET_CONTROLS_SCALE,Button size,Tamanho dos botões
+SET_CONTROLS_OPACITY,Button opacity,Opacidade dos botões
+SET_RUN_TOGGLE,Run button toggles,Botão de correr alterna
+SET_QUALITY,Graphics quality,Qualidade gráfica
+QUALITY_LOW,Low,Baixa
+QUALITY_MEDIUM,Medium,Média
+QUALITY_HIGH,High,Alta
+PAUSE_TITLE,Paused,Pausado
+DEATH_TITLE,You died,Você morreu
+DEATH_TEMP_NOTE,(Item loss and recovery: next development stage),(Perda e recuperação de itens: próxima etapa de desenvolvimento)
+HUD_DAY,DAY,DIA
+HUD_NIGHT,NIGHT,NOITE
+INV_TITLE,Inventory,Inventário
+INV_WEAPONS,Weapons,Armas
+INV_ITEMS,Items,Itens
+INV_EMPTY,No items,Nenhum item
+INV_LEVEL,Lv %d,Nv %d
+INV_FIREARM_STATS,Damage: %d x%d  |  Magazine: %d  |  Ammo: %s,Dano: %d x%d  |  Carregador: %d  |  Munição: %s
+INV_MELEE_STATS,Damage: %d  |  Level %d of %d,Dano: %d  |  Nível %d de %d
+PROMPT_PICKUP,Pick up,Pegar
+PROMPT_SEARCH,Search,Vasculhar
+MSG_NO_AMMO,No ammo!,Sem munição!
+MSG_NO_ENERGY,Not enough energy,Energia insuficiente
+MSG_ALREADY_FULL,Already full,Já está cheio
+MSG_USED,Used: %s,Usado: %s
+MSG_PICKED,+%s x%d,+%s x%d
+MSG_GOT_WEAPON,New weapon: %s,Nova arma: %s
+MSG_NIGHT_FALLS,Night falls... more of them are coming out.,A noite caiu... mais deles estão saindo.
+MSG_DAY_BREAKS,The sun is rising.,O sol está nascendo.
+MSG_SCREAM,A Screamer is calling the horde!,Um Gritador está chamando a horda!
+MSG_SKILL_LOCKED,Skills unlock as you level up (next stage),Habilidades são desbloqueadas ao subir de nível (próxima etapa)
+WPN_PISTOL,Pistol,Pistola
+WPN_PISTOL_DESC,"Reliable sidearm. Quick shots, small magazine.","Arma confiável. Disparos rápidos, carregador pequeno."
+WPN_SHOTGUN,Shotgun,Escopeta
+WPN_SHOTGUN_DESC,Devastating up close. Loud — attracts zombies.,Devastadora de perto. Barulhenta — atrai zumbis.
+WPN_RIFLE,Rifle,Rifle
+WPN_RIFLE_DESC,High damage at long range. Slow to fire.,Muito dano a longa distância. Disparo lento.
+WPN_KNIFE,Knife,Faca
+WPN_KNIFE_DESC,Silent and fast. Can be upgraded.,Silenciosa e rápida. Pode ser melhorada.
+WPN_AXE,Axe,Machado
+WPN_AXE_DESC,Heavy swings that hit several enemies. Can be upgraded.,Golpes pesados que atingem vários inimigos. Pode ser melhorado.
+ITEM_AMMO_PISTOL,Pistol ammo,Munição de pistola
+ITEM_AMMO_PISTOL_DESC,9mm rounds for the pistol.,Balas 9mm para a pistola.
+ITEM_AMMO_SHELLS,Shotgun shells,Cartuchos de escopeta
+ITEM_AMMO_SHELLS_DESC,Shells for the shotgun.,Cartuchos para a escopeta.
+ITEM_AMMO_RIFLE,Rifle ammo,Munição de rifle
+ITEM_AMMO_RIFLE_DESC,Heavy rounds for the rifle.,Balas pesadas para o rifle.
+ITEM_BANDAGE,Bandage,Bandagem
+ITEM_BANDAGE_DESC,Restores a little health.,Recupera um pouco de vida.
+ITEM_MEDKIT,Medkit,Kit médico
+ITEM_MEDKIT_DESC,Restores a lot of health.,Recupera muita vida.
+ITEM_FOOD_CAN,Canned food,Comida enlatada
+ITEM_FOOD_CAN_DESC,Restores energy and a little health.,Recupera energia e um pouco de vida.
+ITEM_WATER,Water bottle,Garrafa de água
+ITEM_WATER_DESC,Restores energy.,Recupera energia.
+ITEM_SCRAP,Scrap metal,Sucata
+ITEM_SCRAP_DESC,Used to upgrade melee weapons and craft.,Usada para melhorar armas corpo a corpo e fabricar.
+ITEM_CLOTH,Cloth,Tecido
+ITEM_CLOTH_DESC,Crafting material for bandages.,Material para fabricar bandagens.
+ITEM_GUNPOWDER,Gunpowder,Pólvora
+ITEM_GUNPOWDER_DESC,Crafting material for ammunition.,Material para fabricar munição.
+ITEM_CHEMICALS,Chemicals,Químicos
+ITEM_CHEMICALS_DESC,Crafting material for medicine.,Material para fabricar remédios.
+ZMB_WALKER,Walker,Andarilho
+ZMB_RUNNER,Runner,Corredor
+ZMB_BRUTE,Brute,Brutamontes
+ZMB_SCREAMER,Screamer,Gritador
+ZMB_COLOSSUS,Colossus,Colosso

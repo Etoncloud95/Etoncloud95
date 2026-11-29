@@ -1,0 +1,18 @@
+{
+  "ammo_pistol":  {"type": "ammo", "name_key": "ITEM_AMMO_PISTOL", "desc_key": "ITEM_AMMO_PISTOL_DESC", "color": "#d8b24a"},
+  "ammo_shells":  {"type": "ammo", "name_key": "ITEM_AMMO_SHELLS", "desc_key": "ITEM_AMMO_SHELLS_DESC", "color": "#c0392b"},
+  "ammo_rifle":   {"type": "ammo", "name_key": "ITEM_AMMO_RIFLE",  "desc_key": "ITEM_AMMO_RIFLE_DESC",  "color": "#b5a36a"},
+  "bandage":      {"type": "consumable", "name_key": "ITEM_BANDAGE", "desc_key": "ITEM_BANDAGE_DESC", "color": "#f2f2f2"},
+  "medkit":       {"type": "consumable", "name_key": "ITEM_MEDKIT",  "desc_key": "ITEM_MEDKIT_DESC",  "color": "#e74c3c"},
+  "food_can":     {"type": "consumable", "name_key": "ITEM_FOOD_CAN", "desc_key": "ITEM_FOOD_CAN_DESC", "color": "#e67e22"},
+  "water_bottle": {"type": "consumable", "name_key": "ITEM_WATER", "desc_key": "ITEM_WATER_DESC", "color": "#3498db"},
+  "scrap":        {"type": "material", "name_key": "ITEM_SCRAP", "desc_key": "ITEM_SCRAP_DESC", "color": "#95a5a6"},
+  "cloth":        {"type": "material", "name_key": "ITEM_CLOTH", "desc_key": "ITEM_CLOTH_DESC", "color": "#d2b48c"},
+  "gunpowder":    {"type": "material", "name_key": "ITEM_GUNPOWDER", "desc_key": "ITEM_GUNPOWDER_DESC", "color": "#444444"},
+  "chemicals":    {"type": "material", "name_key": "ITEM_CHEMICALS", "desc_key": "ITEM_CHEMICALS_DESC", "color": "#9b59b6"},
+  "pistol":  {"type": "weapon", "weapon": "pistol"},
+  "shotgun": {"type": "weapon", "weapon": "shotgun"},
+  "rifle":   {"type": "weapon", "weapon": "rifle"},
+  "knife":   {"type": "weapon", "weapon": "knife"},
+  "axe":     {"type": "weapon", "weapon": "axe"}
+}

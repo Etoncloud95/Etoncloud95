@@ -1,0 +1,118 @@
+## Integração de interface: telas, HUD, controles de toque, inventário, pausa, morte.
+extends TestSuite
+
+
+func after_each() -> void:
+	await free_world()
+
+
+func test_title_and_character_select_build() -> void:
+	for path in ["res://scenes/ui/title_screen.tscn", "res://scenes/ui/character_select.tscn"]:
+		var s: Control = load(path).instantiate()
+		add_child(s)
+		await get_tree().process_frame
+		check(s.get_child_count() > 0, "tela construída: " + path)
+		s.queue_free()
+	var sel: Control = load("res://scenes/ui/character_select.tscn").instantiate()
+	add_child(sel)
+	await get_tree().process_frame
+	var buttons := sel.find_children("*", "Button", true, false)
+	check_eq(buttons.size(), 4, "três botões 'Escolher' + Voltar")
+	sel.queue_free()
+
+
+func test_character_choice_reaches_player() -> void:
+	Game.selected_character = "nina"
+	world = load("res://scenes/world/demo_region.tscn").instantiate()
+	world.with_ui = false
+	world.dynamic_spawns = false
+	world.spawn_fixed = false
+	add_child(world)
+	await wait_physics(2)
+	check_eq(world.player.character_id, "nina", "personagem escolhido é o jogado")
+
+
+func test_hud_updates_and_touch_buttons() -> void:
+	await make_world(true)
+	var hud: Hud = world.hud
+	check(hud.touch.visible, "controles de toque visíveis")
+	world.player.health.apply_damage(30)
+	await get_tree().process_frame
+	check(hud._health_text.text.begins_with("70"), "barra de vida atualizada (%s)" % hud._health_text.text)
+	check(hud._ammo_label.text.begins_with("12"), "munição exibida (%s)" % hud._ammo_label.text)
+	# Toque no botão ATACAR. Obs.: no modo headless o Godot não entrega eventos de
+	# toque injetados à janela, então chamamos o mesmo tratador que _input() usa.
+	var tc := hud.touch
+	var b: Array = TouchControls.BUTTONS[0]
+	tc._touch(3, tc.button_center(b), true)
+	await get_tree().process_frame
+	check(Input.is_action_pressed("attack"), "botão de toque ATACAR pressiona a ação")
+	tc._touch(3, tc.button_center(b), false)
+	check(not Input.is_action_pressed("attack"), "soltar o botão libera a ação")
+	# joystick flutuante (metade esquerda)
+	var base := Vector2(200, tc.get_viewport_rect().size.y - 200)
+	tc._touch(4, base, true)
+	tc._drag(4, base + Vector2(0, -120), Vector2(0, -120))
+	check(Input.get_action_strength("move_forward") > 0.8, "joystick move para frente")
+	tc._touch(4, base, false)
+	check(Input.get_action_strength("move_forward") == 0.0, "soltar joystick para")
+	# arrasto à direita gira a câmera
+	var yaw0 := world.camera_rig.yaw
+	tc._touch(5, Vector2(tc.get_viewport_rect().size.x * 0.6, 200), true)
+	tc._drag(5, Vector2(tc.get_viewport_rect().size.x * 0.6 + 80, 200), Vector2(80, 0))
+	tc._touch(5, Vector2.ZERO, false)
+	check(absf(world.camera_rig.yaw - yaw0) > 0.1, "arrasto à direita gira a câmera")
+	# habilidade bloqueada não aciona a ação
+	var skill: Array = TouchControls.BUTTONS[7]
+	tc._touch(6, tc.button_center(skill), true)
+	check(not Input.is_action_pressed("skill"), "habilidade bloqueada não dispara")
+	tc._touch(6, tc.button_center(skill), false)
+
+
+func test_inventory_pause_and_settings_menus() -> void:
+	await make_world(true)
+	var hud: Hud = world.hud
+	hud.open_inventory()
+	await get_tree().process_frame
+	check(get_tree().paused, "inventário pausa o jogo")
+	var inv: InventoryPanel = hud._overlay
+	check(inv._list.get_child_count() >= 4, "itens listados")
+	inv._show("bandage")
+	check(inv._desc.text != "", "descrição exibida")
+	world.player.health.apply_damage(30)
+	var hp := world.player.health.current
+	(inv._actions.get_child(0) as Button).pressed.emit()
+	check(world.player.health.current > hp, "botão Usar consome bandagem")
+	inv._show("knife")
+	await get_tree().process_frame
+	var equip := inv._actions.get_child(inv._actions.get_child_count() - 1) as Button
+	equip.pressed.emit()
+	check_eq(world.player.weapons.current_id(), "knife", "botão Equipar troca arma")
+	hud.close_overlay()
+	check(not get_tree().paused, "fechar despausa")
+	hud.open_pause()
+	check(get_tree().paused, "pausa")
+	hud.open_settings()
+	await get_tree().process_frame
+	check(hud._overlay is SettingsPanel, "painel de configurações abre")
+	var old_lang: String = Settings.get_value("language")
+	Settings.set_value("language", "en")
+	check_eq(tr("BTN_PLAY"), "Play", "idioma alterado para inglês")
+	Settings.set_value("language", old_lang)
+	hud.close_overlay()
+
+
+func test_interaction_prompt_and_death_screen() -> void:
+	await make_world(true)
+	var hud: Hud = world.hud
+	var crate: Pickup
+	for n in get_tree().get_nodes_in_group("pickups"):
+		if n.pickup_id == "house_crate":
+			crate = n
+	place(world.player, crate.global_position + Vector3(1.0, 0.1, 0))
+	await wait_physics(5)
+	check(hud._prompt.text.contains(tr("PROMPT_SEARCH")), "aviso de interação (%s)" % hud._prompt.text)
+	world.player.take_damage(9999)
+	await wait_seconds(2.0)
+	check(hud._death != null, "tela de morte exibida")
+	check(not hud.touch.visible, "controles ocultos na morte")

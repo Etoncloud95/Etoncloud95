@@ -1,0 +1,76 @@
+## Item coletável/saqueável no mundo (seção 13). Interação simples com feedback.
+## respawn_time > 0: reaparece depois desse tempo (recursos renováveis);
+## respawn_time <= 0: recurso limitado (some de vez).
+class_name Pickup
+extends Area3D
+
+signal collected(pickup: Pickup)
+
+@export var items: Dictionary = {}
+@export var respawn_time := 0.0
+@export var prompt_key := "PROMPT_PICKUP"
+## Identificador estável para o salvamento (estado de coleta).
+@export var pickup_id := ""
+
+var available := true
+var visual_root: Node3D
+var _respawn_left := 0.0
+var _bob_t := 0.0
+
+
+func _ready() -> void:
+	collision_layer = 8
+	collision_mask = 0
+	monitorable = true
+	var s := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.6
+	s.shape = sphere
+	s.position.y = 0.4
+	add_child(s)
+	add_to_group("pickups")
+
+
+func can_interact(_who: Node) -> bool:
+	return available
+
+
+func get_prompt() -> String:
+	var names: PackedStringArray = []
+	for id in items:
+		names.append("%s x%d" % [tr(Config.item_name_key(id)), items[id]])
+	return tr(prompt_key) + ": " + ", ".join(names)
+
+
+func interact(who: Node) -> void:
+	if not available or who.get("inventory") == null:
+		return
+	var inv: Inventory = who.inventory
+	for id in items:
+		inv.add(id, int(items[id]))
+		Events.item_picked.emit(id, int(items[id]))
+		if Config.item(id).get("type") == "weapon":
+			Events.message("MSG_GOT_WEAPON", [tr(Config.item_name_key(id))])
+		else:
+			Events.message("MSG_PICKED", [tr(Config.item_name_key(id)), items[id]])
+	if who.get("weapons"):
+		who.weapons._emit_ammo()
+	Audio.play("pickup", global_position)
+	available = false
+	if visual_root:
+		visual_root.visible = false
+	_respawn_left = respawn_time
+	collected.emit(self)
+
+
+func _process(delta: float) -> void:
+	if available and visual_root and visual_root.has_meta("bob"):
+		_bob_t += delta
+		visual_root.position.y = 0.15 + sin(_bob_t * 2.5) * 0.08
+		visual_root.rotation.y += delta * 1.2
+	if not available and respawn_time > 0.0:
+		_respawn_left -= delta
+		if _respawn_left <= 0.0:
+			available = true
+			if visual_root:
+				visual_root.visible = true

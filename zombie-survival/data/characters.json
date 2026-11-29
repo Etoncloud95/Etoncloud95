@@ -1,0 +1,9 @@
+{
+  "_comment": "Atributos ainda não definidos pelo design: todos os multiplicadores = 1.0 (ver docs/DECISIONS.md D-01).",
+  "rafa": {"name_key": "CHAR_RAFA", "desc_key": "CHAR_RAFA_DESC", "health_mult": 1.0, "energy_mult": 1.0, "speed_mult": 1.0, "damage_mult": 1.0, "accuracy_mult": 1.0,
+    "palette": {"skin": "#c98e62", "hair": "#2b1b12", "shirt": "#d9772b", "pants": "#3b4a6b", "shoes": "#2a2a2a", "accent": "#f2d16b"}},
+  "nina": {"name_key": "CHAR_NINA", "desc_key": "CHAR_NINA_DESC", "health_mult": 1.0, "energy_mult": 1.0, "speed_mult": 1.0, "damage_mult": 1.0, "accuracy_mult": 1.0,
+    "palette": {"skin": "#8a5a3c", "hair": "#141018", "shirt": "#2f9e8f", "pants": "#4b3a2f", "shoes": "#1e1e1e", "accent": "#e8e8e8"}},
+  "theo": {"name_key": "CHAR_THEO", "desc_key": "CHAR_THEO_DESC", "health_mult": 1.0, "energy_mult": 1.0, "speed_mult": 1.0, "damage_mult": 1.0, "accuracy_mult": 1.0,
+    "palette": {"skin": "#f0c8a0", "hair": "#d9b44a", "shirt": "#5b6b3a", "pants": "#2f2f38", "shoes": "#4a3020", "accent": "#a33b3b"}}
+}

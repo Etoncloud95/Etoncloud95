@@ -1,0 +1,15 @@
+{
+  "_comment": "hearing_mult multiplica o raio do ruído. vision_angle_deg = campo de visão total.",
+  "walker":  {"name_key": "ZMB_WALKER",  "category": "common",  "health": 60,  "damage": 10, "patrol_speed": 1.1, "chase_speed": 2.7, "vision_range": 15.0, "vision_angle_deg": 120.0, "close_awareness": 3.0, "hearing_mult": 1.0, "attack_range": 1.5, "attack_interval": 1.3, "attack_windup": 0.35, "lose_sight_time": 4.0, "scale": 1.0, "xp": 10, "coins": 2,
+    "palette": {"skin": "#7d9a5c", "hair": "#3a3326", "shirt": "#6b5440", "pants": "#3f4752", "shoes": "#2b2622", "accent": "#7a1f1f"}},
+  "runner":  {"name_key": "ZMB_RUNNER",  "category": "common",  "health": 40,  "damage": 8,  "patrol_speed": 1.4, "chase_speed": 5.2, "vision_range": 18.0, "vision_angle_deg": 140.0, "close_awareness": 3.5, "hearing_mult": 1.3, "attack_range": 1.4, "attack_interval": 0.8, "attack_windup": 0.2, "lose_sight_time": 5.0, "scale": 0.95, "xp": 15, "coins": 3,
+    "palette": {"skin": "#b8bfa0", "hair": "#1d1d1d", "shirt": "#a8322d", "pants": "#2c3340", "shoes": "#1b1b1b", "accent": "#5a1010"}},
+  "brute":   {"name_key": "ZMB_BRUTE",   "category": "common",  "health": 170, "damage": 22, "patrol_speed": 0.9, "chase_speed": 2.1, "vision_range": 13.0, "vision_angle_deg": 110.0, "close_awareness": 3.0, "hearing_mult": 0.8, "attack_range": 1.9, "attack_interval": 1.8, "attack_windup": 0.55, "lose_sight_time": 3.5, "scale": 1.4, "bulky": true, "xp": 30, "coins": 6,
+    "palette": {"skin": "#5f7a4a", "hair": "#2a2a2a", "shirt": "#8a8a7a", "pants": "#4a3b2b", "shoes": "#222222", "accent": "#6b1414"}},
+  "screamer":{"name_key": "ZMB_SCREAMER","category": "special", "health": 55,  "damage": 6,  "patrol_speed": 1.0, "chase_speed": 2.4, "vision_range": 20.0, "vision_angle_deg": 160.0, "close_awareness": 4.0, "hearing_mult": 1.5, "attack_range": 1.4, "attack_interval": 1.2, "attack_windup": 0.3, "lose_sight_time": 6.0, "scale": 1.05, "xp": 25, "coins": 5,
+    "scream_radius": 32.0, "scream_cooldown": 10.0, "keep_distance": 6.0,
+    "palette": {"skin": "#9c8fb0", "hair": "#cfcfcf", "shirt": "#3d2f4f", "pants": "#2b2433", "shoes": "#1a1a1a", "accent": "#8a1a3a"}},
+  "colossus":{"name_key": "ZMB_COLOSSUS","category": "boss",    "health": 900, "damage": 30, "patrol_speed": 1.0, "chase_speed": 2.5, "vision_range": 22.0, "vision_angle_deg": 160.0, "close_awareness": 5.0, "hearing_mult": 1.0, "attack_range": 2.8, "attack_interval": 1.6, "attack_windup": 0.6, "lose_sight_time": 8.0, "scale": 2.2, "bulky": true, "xp": 300, "coins": 80,
+    "charge_speed": 10.0, "charge_time": 1.1, "charge_cooldown": 7.0, "charge_damage": 35, "charge_min_dist": 5.0, "charge_max_dist": 16.0,
+    "palette": {"skin": "#8b8f86", "hair": "#111111", "shirt": "#4b5160", "pants": "#30343c", "shoes": "#151515", "accent": "#c23a1a"}}
+}

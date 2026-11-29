@@ -1,0 +1,240 @@
+## Integração: movimento, câmera, energia, escalada, natação, interação, consumíveis, morte.
+extends TestSuite
+
+const OPEN := Vector3(-60, 0.2, -5)  # trecho aberto da estrada (sem obstáculos)
+
+
+func before_each() -> void:
+	await make_world()
+
+
+func after_each() -> void:
+	await free_world()
+
+
+func _player() -> Player:
+	return world.player
+
+
+func test_moves_relative_to_camera() -> void:
+	var p := _player()
+	place(p, OPEN)
+	world.camera_rig.yaw = PI / 2  # câmera olhando para -X
+	world.camera_rig._manual_hold = 99.0  # congela o giro automático para medir
+	await wait_physics(5)
+	var start := p.global_position
+	p.input_override = {"move": Vector2(0, -1)}  # joystick para frente
+	await wait_seconds(1.0)
+	var moved := p.global_position - start
+	check(moved.x < -3.0, "andou para a frente da câmera (-X): %s" % moved)
+	check(absf(moved.z) < 0.5, "sem desvio lateral: %s" % moved)
+	check_near(Vector2(p.velocity.x, p.velocity.z).length(), Config.b("player.walk_speed"), 0.3, "velocidade de caminhada")
+
+
+func test_360_movement_and_facing() -> void:
+	var p := _player()
+	place(p, OPEN)
+	world.camera_rig._manual_hold = 99.0
+	for v in [Vector2(1, 0), Vector2(-0.7, 0.7), Vector2(0, 1)]:
+		p.input_override = {"move": v}
+		await wait_seconds(0.6)
+		var dir := Vector2(p.velocity.x, p.velocity.z).normalized()
+		var want := Vector2(v.x, v.y).rotated(-world.camera_rig.yaw).normalized()
+		check(dir.dot(want) > 0.95, "direção %s seguida (%s vs %s)" % [v, dir, want])
+		var fwd := -p.global_transform.basis.z
+		check(Vector2(fwd.x, fwd.z).dot(want) > 0.9, "personagem vira para a direção do movimento %s" % v)
+
+
+func test_camera_auto_rotates_behind_player() -> void:
+	var p := _player()
+	place(p, OPEN)
+	world.camera_rig.yaw = 0.0
+	# vira para a direita e depois segue em frente: a câmera deve se realinhar atrás
+	p.input_override = {"move": Vector2(1, 0)}
+	await wait_seconds(0.6)
+	p.input_override = {"move": Vector2(0, -1)}
+	await wait_seconds(2.5)
+	check(absf(angle_difference(world.camera_rig.yaw, 0.0)) > deg_to_rad(20.0), "câmera girou sozinha com o movimento")
+	var cam := world.camera_rig.camera.global_position
+	var behind := (cam - p.global_position)
+	behind.y = 0.0
+	var fwd := -p.global_transform.basis.z
+	check(behind.normalized().dot(Vector3(fwd.x, 0, fwd.z).normalized()) < -0.7, "câmera atrás do personagem")
+	check(cam.y > p.global_position.y + 1.0, "câmera acima do personagem")
+
+
+func test_camera_does_not_pass_through_walls() -> void:
+	var p := _player()
+	# de costas para a parede norte da casa (z=2), olhando para o sul, por dentro
+	place(p, Vector3(-12, 0.2, 3.2), PI)
+	world.camera_rig.attach(p)
+	world.camera_rig.yaw = PI
+	world.camera_rig._manual_hold = 99.0
+	await wait_physics(30)
+	var cam := world.camera_rig.camera.global_position
+	check(cam.z > 2.15, "câmera não atravessou a parede (z=%.2f)" % cam.z)
+	var dist := cam.distance_to(p.global_position + Vector3.UP * Config.b("camera.height"))
+	check(dist < float(Config.b("camera.distance")) - 1.0, "braço de câmera encurtou (%.2f)" % dist)
+
+
+func test_run_uses_energy_and_regenerates() -> void:
+	var p := _player()
+	place(p, OPEN)
+	p.input_override = {"move": Vector2(0, -1), "run": true}
+	await wait_seconds(1.0)
+	check_near(Vector2(p.velocity.x, p.velocity.z).length(), Config.b("player.run_speed"), 0.4, "velocidade de corrida")
+	var spent := p.energy.current
+	check(spent < 95.0, "corrida gasta energia (%.1f)" % spent)
+	p.input_override = {"move": Vector2.ZERO}
+	await wait_seconds(Config.b("player.energy_regen_delay") + 1.0)
+	check(p.energy.current > spent, "energia recupera ao parar")
+	# sem energia não corre
+	p.energy.current = 0.0
+	p.input_override = {"move": Vector2(0, -1), "run": true}
+	await wait_seconds(0.5)
+	check(Vector2(p.velocity.x, p.velocity.z).length() < Config.b("player.walk_speed") + 0.3, "sem energia volta a andar")
+
+
+func test_climb_ladder_to_roof() -> void:
+	var p := _player()
+	var ladder := world.region.ladder_area
+	var n := ladder.get_climb_normal()
+	place(p, ladder.global_position + n * 0.7 + Vector3(0, 0.1, 0))
+	world.camera_rig.yaw = atan2(n.x, n.z)  # câmera de frente para a parede
+	world.camera_rig._manual_hold = 99.0
+	p.input_override = {"move": Vector2(0, -1)}
+	var climbed := false
+	for i in 300:
+		await get_tree().physics_frame
+		if p.move_state == Player.MoveState.CLIMB:
+			climbed = true
+		if p.global_position.y > 3.3 and p.move_state == Player.MoveState.GROUND and p.is_on_floor():
+			break
+	check(climbed, "entrou no estado de escalada")
+	check(p.global_position.y > 3.3, "chegou ao telhado (y=%.2f)" % p.global_position.y)
+	check(p.move_state == Player.MoveState.GROUND, "terminou em pé no telhado")
+
+
+func test_climb_container_wall() -> void:
+	var p := _player()
+	var area := world.region.container_area
+	var n := area.get_climb_normal()
+	place(p, area.global_position + n * 0.3 + Vector3(0, 0.1, 0))
+	world.camera_rig.yaw = atan2(n.x, n.z)
+	world.camera_rig._manual_hold = 99.0
+	p.input_override = {"move": Vector2(0, -1)}
+	for i in 300:
+		await get_tree().physics_frame
+		if p.global_position.y > 2.5 and p.is_on_floor():
+			break
+	check(p.global_position.y > 2.5, "subiu no contêiner (y=%.2f)" % p.global_position.y)
+
+
+func test_swimming() -> void:
+	var p := _player()
+	var w := world.region.water
+	place(p, Vector3(w.global_position.x, 0.5, w.global_position.z))
+	p.input_override = {"move": Vector2.ZERO}
+	await wait_seconds(2.0)
+	check_eq(p.move_state, Player.MoveState.SWIM, "estado de natação")
+	check_near(p.global_position.y, w.surface_y - Config.b("player.swim_chest_depth"), 0.3, "flutua na superfície")
+	var e0 := p.energy.current
+	p.input_override = {"move": Vector2(1, 0)}
+	await wait_seconds(1.0)
+	check(p.energy.current < e0, "nadar gasta energia")
+	check_near(Vector2(p.velocity.x, p.velocity.z).length(), Config.b("player.swim_speed"), 0.4, "velocidade de nado")
+	# sem energia, parado na água: afoga lentamente
+	p.energy.current = 0.0
+	p.input_override = {"move": Vector2.ZERO}
+	var hp := p.health.current
+	await wait_seconds(1.0)
+	check(p.health.current < hp, "sem energia na água perde vida")
+
+
+func test_exit_water_by_ramp() -> void:
+	var p := _player()
+	var c := world.region.water.global_position
+	place(p, Vector3(c.x - 4, 0.5, c.z + 3))
+	await wait_seconds(1.0)
+	world.camera_rig.yaw = PI  # câmera olhando para +Z (rampa ao sul)
+	world.camera_rig._manual_hold = 99.0
+	p.input_override = {"move": Vector2(0, -1)}
+	for i in 600:
+		await get_tree().physics_frame
+		if p.global_position.y > -0.1 and p.move_state == Player.MoveState.GROUND:
+			break
+	check_eq(p.move_state, Player.MoveState.GROUND, "saiu da água pela rampa")
+	check(p.global_position.y > -0.2, "voltou ao nível do chão (y=%.2f)" % p.global_position.y)
+
+
+func test_dodge_is_invulnerable_and_costs_energy() -> void:
+	var p := _player()
+	place(p, OPEN)
+	await wait_physics(3)
+	p.input_override = {"move": Vector2(0, -1), "dodge_just": true}
+	await wait_physics(2)
+	p.input_override = {"move": Vector2(0, -1)}
+	check(p.health.invulnerable, "invulnerável durante a esquiva")
+	check(p.energy.current <= 100.0 - Config.b("player.dodge_energy") + 1.0, "esquiva gasta energia")
+	check_eq(p.take_damage(50), 0.0, "sem dano durante esquiva")
+	await wait_seconds(0.5)
+	check(not p.health.invulnerable, "invulnerabilidade termina")
+
+
+func test_interact_with_pickup() -> void:
+	var p := _player()
+	var crate: Pickup = null
+	for n in get_tree().get_nodes_in_group("pickups"):
+		if n.pickup_id == "house_crate":
+			crate = n
+	check(crate != null, "caixa da casa existe")
+	place(p, crate.global_position + Vector3(1.0, 0.1, 0))
+	await wait_physics(5)
+	check(p.get_interaction_target() == crate, "caixa detectada para interação")
+	p.input_override = {"interact_just": true}
+	await wait_physics(1)
+	p.input_override = {}
+	check(p.inventory.has_weapon("shotgun"), "coletou a escopeta")
+	check_eq(p.inventory.count("ammo_shells"), 12, "coletou cartuchos")
+	check(not crate.available, "caixa esvaziada (recurso limitado)")
+	await wait_physics(2)
+	check(p.get_interaction_target() != crate, "caixa vazia não é mais interagível")
+
+
+func test_respawning_resource() -> void:
+	var p := _player()
+	var bandage: Pickup = null
+	for n in get_tree().get_nodes_in_group("pickups"):
+		if n.pickup_id == "house_bandage":
+			bandage = n
+	bandage.respawn_time = 1.0
+	bandage.interact(p)
+	check(not bandage.available, "coletado")
+	await wait_seconds(1.3)
+	check(bandage.available, "recurso renovável reapareceu")
+
+
+func test_consumables() -> void:
+	var p := _player()
+	p.health.apply_damage(40)
+	var hp := p.health.current
+	check(p.use_consumable("bandage"), "usou bandagem")
+	check_eq(p.health.current, hp + Config.b("consumables.bandage.heal"), "bandagem cura")
+	p.energy.consume(60)
+	var en := p.energy.current
+	check(p.use_consumable("water_bottle"), "bebeu água")
+	check(p.energy.current > en, "água recupera energia")
+	p.health.heal(999)
+	p.energy.restore(999)
+	check(not p.use_consumable("bandage"), "não usa com vida cheia")
+
+
+func test_player_death() -> void:
+	var p := _player()
+	var died := [false]
+	p.died.connect(func(): died[0] = true)
+	p.take_damage(9999)
+	await wait_physics(2)
+	check(died[0], "sinal de morte")
+	check_eq(p.move_state, Player.MoveState.DEAD, "estado morto")
+	check_eq(p.visual.state, "death", "animação de morte")

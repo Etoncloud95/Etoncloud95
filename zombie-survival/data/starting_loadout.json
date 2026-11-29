@@ -1,0 +1,6 @@
+{
+  "_comment": "Equipamento inicial provisório (D-05). Demais armas são encontradas no mundo.",
+  "weapons": ["knife", "pistol"],
+  "equipped": "pistol",
+  "items": {"ammo_pistol": 24, "bandage": 2, "water_bottle": 1}
+}

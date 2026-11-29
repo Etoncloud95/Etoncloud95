@@ -1,0 +1,8 @@
+{
+  "_comment": "Armas de fogo do mesmo tipo têm SEMPRE os mesmos atributos (sem raridade/aleatoriedade). Só corpo a corpo tem melhorias.",
+  "pistol":  {"kind": "firearm", "name_key": "WPN_PISTOL",  "desc_key": "WPN_PISTOL_DESC",  "damage": 22, "pellets": 1, "spread_deg": 0.0, "fire_interval": 0.32, "magazine": 12, "reload_time": 1.2, "range": 30.0, "ammo": "ammo_pistol", "noise_radius": 26.0, "sfx": "shot_pistol"},
+  "shotgun": {"kind": "firearm", "name_key": "WPN_SHOTGUN", "desc_key": "WPN_SHOTGUN_DESC", "damage": 13, "pellets": 7, "spread_deg": 14.0, "fire_interval": 0.85, "magazine": 6, "reload_time": 2.0, "range": 14.0, "ammo": "ammo_shells", "noise_radius": 36.0, "sfx": "shot_shotgun"},
+  "rifle":   {"kind": "firearm", "name_key": "WPN_RIFLE",   "desc_key": "WPN_RIFLE_DESC",   "damage": 55, "pellets": 1, "spread_deg": 0.0, "fire_interval": 0.75, "magazine": 8, "reload_time": 2.2, "range": 55.0, "ammo": "ammo_rifle", "noise_radius": 45.0, "sfx": "shot_rifle"},
+  "knife":   {"kind": "melee", "name_key": "WPN_KNIFE", "desc_key": "WPN_KNIFE_DESC", "damage": 18, "attack_interval": 0.38, "range": 1.8, "arc_deg": 100.0, "max_targets": 1, "energy_cost": 4.0, "noise_radius": 3.0, "damage_per_level": 4, "max_level": 5, "upgrade_cost_scrap": [3, 5, 8, 12, 18], "sfx": "swing_light"},
+  "axe":     {"kind": "melee", "name_key": "WPN_AXE",   "desc_key": "WPN_AXE_DESC",   "damage": 38, "attack_interval": 0.85, "range": 2.2, "arc_deg": 120.0, "max_targets": 3, "energy_cost": 10.0, "noise_radius": 5.0, "damage_per_level": 8, "max_level": 5, "upgrade_cost_scrap": [4, 7, 10, 15, 22], "sfx": "swing_heavy"}
+}
