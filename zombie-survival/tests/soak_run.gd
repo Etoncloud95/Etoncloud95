@@ -9,6 +9,8 @@ func _ready() -> void:
 	SaveSystem.slot = "soak"
 	var w: GameWorld = load("res://scenes/world/demo_region.tscn").instantiate()
 	add_child(w)
+	if not w.is_built:
+		await w.built
 	w.day_night.day_length = 40.0  # dia inteiro em 40 s
 	var p := w.player
 	p.health.invulnerable = true

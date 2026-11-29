@@ -1,5 +1,16 @@
 # Histórico de alterações
 
+## [0.5.0] — 2026-11-29 · Otimização para celular
+### Corrigido / otimizado (relato: "o jogo está fechando sozinho")
+- Minimapa redesenhava ~600 formas a cada quadro (~450 chamadas de desenho): agora usa uma imagem
+  pré-desenhada e atualiza ~15×/s.
+- Geometria estática agrupada (`StaticBatcher`): 1.363 malhas → 174.
+- Vegetação num atlas único com shader próprio: 49 lotes → 12 visíveis.
+- Navmesh pré-calculado (`tools/bake_navmesh`), sons provisórios pré-gravados (`tools/bake_audio`):
+  carregamento 885 → ~330 ms (no servidor) e sem picos de memória no aparelho.
+- Qualidade "Automática" (baixa no celular), resolução 3D reduzida, FPS limitado, sombras mais baratas.
+- Modo seguro após fechamento inesperado; tela de carregamento.
+
 ## [0.4.0] — 2026-11-29 · Direção de arte pixel art 2.5D e mundo do mapa
 ### Mudado (pedido do usuário: "não quero estilo Minecraft")
 - **Personagens da arte de referência** (`assets/reference/personagens.jpg`): Marcos (O Sobrevivente),

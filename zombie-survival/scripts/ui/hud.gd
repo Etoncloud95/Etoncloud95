@@ -270,9 +270,11 @@ func _process(delta: float) -> void:
 		_reload_left -= delta
 		_reload_bar.max_value = _reload_total
 		_reload_bar.value = _reload_total - _reload_left
-	touch.run_active = player.running
-	touch.skill_text = ("%d" % ceili(player.skill_cooldown_left())) if player.skill_cooldown_left() > 0.0 else ""
-	touch.queue_redraw()
+	var sk := ("%d" % ceili(player.skill_cooldown_left())) if player.skill_cooldown_left() > 0.0 else ""
+	if touch.run_active != player.running or touch.skill_text != sk:
+		touch.run_active = player.running
+		touch.skill_text = sk
+		touch.queue_redraw()
 	_marker.queue_redraw()
 	if Input.is_action_just_pressed("pause"):
 		if _overlay:

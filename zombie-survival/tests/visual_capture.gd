@@ -67,6 +67,8 @@ func _world() -> void:
 	w.spawn_fixed = false
 	w.autosave = false
 	add_child(w)
+	if not w.is_built:
+		await w.built
 	await get_tree().process_frame
 	w.day_night.paused = true
 	# 1) chegando à Base Segura pela estrada (dia)

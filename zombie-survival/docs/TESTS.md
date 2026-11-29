@@ -14,9 +14,9 @@ godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn -- 
 `--fixed-fps 60` faz a física avançar o mais rápido possível, com passos de 1/60 s; o resultado é o mesmo
 de 60 FPS reais.
 
-## Resultado atual: 90 testes, 0 falhas
+## Resultado atual: 92 testes, 0 falhas
 
-- No servidor da nuvem: cerca de 41 s (mundo maior: terreno, vegetação e navmesh a cada teste). A suíte de 51 testes rodou 5 vezes seguidas sem falhas
+- No servidor da nuvem: cerca de 20 s (navmesh pré-calculado). A suíte de 51 testes rodou 5 vezes seguidas sem falhas
   intermitentes.
 - No **CI do GitHub** (ambiente independente), workflow `godot-android.yml`: 90/90.
 
@@ -28,7 +28,7 @@ de 60 FPS reais.
 | `test_ai` | 12 | visão (cone, alcance, parede, proximidade), perseguição, audição, ataque, perder de vista → busca → patrulha, patrulha, navmesh contornando a casa, Gritador atrai outros, investida do chefe, dano alerta, surgimento dia × noite + pool + LOD, desempenho com 30 zumbis |
 | `test_ui` | 6 | telas inicial e de seleção, personagem escolhido chega ao jogo, HUD, botões de toque, joystick e arrasto, inventário/pausa/configurações/idioma, aviso de interação, tela de morte, reposicionar botões |
 | `test_survival` | 10 | divisão por unidade/pilha/tipo, conservação de itens, sorteio varia entre mortes, `include_equipped`, Sobreviva perde tudo, **3 mortes sucessivas = 3 depósitos**, recuperação item a item e total, depósito antigo recuperável após nova morte, renascer na base, morte processada uma vez |
-| `test_base` | 13 | ativação com recursos, interação abre o menu, armazém, descanso, loja (compra/venda), fabricação, melhoria só corpo a corpo, XP/níveis/bônus, XP e moedas por abate, XP por descoberta (uma vez), habilidades por nível, barricada abre ao desbloquear a região, qualidade (sombras e distância de desenho) |
+| `test_base` | 15 | ativação com recursos, interação abre o menu, armazém, descanso, loja (compra/venda), fabricação, melhoria só corpo a corpo, XP/níveis/bônus, XP e moedas por abate, XP por descoberta (uma vez), habilidades por nível, barricada abre ao desbloquear a região, qualidade (sombras e distância de desenho), otimizações móveis (agrupamento, navmesh pré-calculado igual a um cálculo novo, áudio pré-gravado), qualidade automática e modo seguro |
 | `test_missions` | 6 | disponibilidade, exploração com recompensas, combate (chefe + abates) desbloqueia região, **horda completa** (aviso, preparação, 3 ondas, conclusão), zumbis da horda atacam o gerador e a missão falha/pode repetir, recompensas no mesmo personagem |
 | `test_save` | 10 | **progresso completo persiste após "fechar e reabrir"**, depósitos persistem, salvamento automático (tempo e eventos), backup ao corromper (arquivo preservado), checksum detecta alteração, versão futura recusada sem tocar no arquivo, migração de versão antiga, novo jogo arquiva o save anterior, nenhum código de rede |
 

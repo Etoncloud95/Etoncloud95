@@ -10,7 +10,7 @@ const VIEW_DISTANCE := {"low": 60.0, "medium": 90.0, "high": 130.0}
 
 
 static func view_distance() -> float:
-	return VIEW_DISTANCE.get(String(Settings.get_value("quality")), 90.0)
+	return VIEW_DISTANCE.get(Settings.quality(), 90.0)
 
 
 static func _override(name: String, parent: Node, pos: Vector3, rot_y: float) -> Node3D:
@@ -296,7 +296,7 @@ static func rock(parent: Node, pos: Vector3, s := 1.0) -> Node3D:
 	body.collision_layer = WORLD_LAYER
 	parent.add_child(body)
 	body.position = pos
-	body.rotation.y = randf() * TAU
+	body.rotation.y = fposmod(pos.x * 12.9898 + pos.z * 78.233, TAU)  # determinístico
 	var cs := CollisionShape3D.new()
 	var sp := SphereShape3D.new()
 	sp.radius = 0.75 * s
@@ -353,7 +353,7 @@ static func car_wreck(parent: Node, pos: Vector3, rot_y: float, color := "car_re
 			wheel.radial_segments = 12
 			var mi := mesh(root, wheel, Vector3(x, 0.36, z), "tire")
 			mi.rotation.z = PI / 2
-	root.rotation.z = randf_range(-0.04, 0.04)
+	root.rotation.z = sin(pos.x * 3.1 + pos.z * 1.7) * 0.04  # levemente tombado, determinístico
 	return root
 
 
@@ -413,7 +413,7 @@ static func pickup(parent: Node, pos: Vector3, items: Dictionary, crate_visual :
 	p.visual_root = vis
 	if crate_visual:
 		box(vis, Vector3(0.9, 0.6, 0.6), Vector3(0, 0.3, 0), "wood", 0.0, false)
-		box(vis, Vector3(0.95, 0.08, 0.65), Vector3(0, 0.62, 0), "metal", 0.0, false)
+		box(vis, Vector3(0.95, 0.08, 0.65), Vector3(0, 0.62, 0), "wood", 0.0, false)
 	else:
 		var first: String = items.keys()[0]
 		var col := Color(Config.item(first).get("color", "#ffffff"))

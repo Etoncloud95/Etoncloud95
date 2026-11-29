@@ -19,6 +19,24 @@
 | Tempo de carregamento da região | ≤ 8 s | ≤ 5 s | ≤ 3 s |
 | Tamanho do APK | ≤ 150 MB | | |
 
+## Otimizações para celular (v0.5.0, após relato de "o jogo fecha sozinho")
+
+| Medição (servidor, render por software, perfil baixo, cena com HUD) | Antes | Depois |
+|---|---|---|
+| Chamadas de desenho por quadro | ~600 | **~120–170** (o minimapa sozinho custava ~450) |
+| MeshInstance3D no cenário | 1.363 | **174** (agrupamento por material e bloco) |
+| Lotes de vegetação | 49 | **12 visíveis** (atlas único + MultiMesh por bloco de 96 m) |
+| Carregamento do mundo | 885 ms | **~330 ms** (navmesh pré-calculado, sons pré-gravados) |
+| Navmesh calculado no aparelho | sim (pico de CPU/memória) | **não** (`data/navmesh_central.res`) |
+| Síntese de áudio ao abrir | ~215 ms | **0** (`assets/sounds/placeholder/*.wav`) |
+
+- **Qualidade automática:** "baixa" no celular (sem sombras, sem brilho, resolução 3D 70%,
+  menos grama, 60 m de distância), "média" no PC. FPS limitado a 60.
+- **Modo seguro:** se a sessão anterior terminou de forma inesperada (marca `user://running.flag`
+  presente ao abrir), o jogo volta sozinho para "baixa" e avisa.
+- **Tela de carregamento** antes da montagem do mundo.
+- **Minimapa** desenhado uma vez numa imagem; atualiza os marcadores ~15×/s.
+
 ## Medições feitas até agora
 
 Ambiente: servidor na nuvem (CPU x86, **sem GPU**), Godot 4.7.2 headless.

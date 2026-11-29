@@ -10,6 +10,10 @@ const MIX_RATE := 22050
 const POOL_SIZE := 16
 const SOUND_DIR := "res://assets/sounds/"
 const MUSIC_DIR := "res://assets/music/"
+const PLACEHOLDER_DIR := "res://assets/sounds/placeholder/"
+
+## false = força a síntese (usado por tools/bake_audio para regravar os placeholders)
+var use_prebaked := true
 
 var streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer3D] = []
@@ -86,41 +90,54 @@ func is_placeholder(id: String) -> bool:
 # ---------------------------------------------------------------- síntese
 
 func _build_placeholders() -> void:
-	_add("step", _noise(0.07, 60.0, 0.25, 0.45))
-	_add("step_water", _noise(0.16, 18.0, 0.6, 0.35))
-	_add("shot_pistol", _noise(0.22, 22.0, 0.15, 0.9, 0.0, 180.0))
-	_add("shot_shotgun", _noise(0.45, 9.0, 0.1, 1.0, 0.0, 90.0))
-	_add("shot_rifle", _noise(0.35, 14.0, 0.08, 1.0, 0.0, 120.0))
-	_add("dry_fire", _tone(1400.0, 0.04, 80.0, 0.3, "square"))
-	_add("reload", _clicks([0.0, 0.18, 0.32], 0.5))
-	_add("swing_light", _sweep(900.0, 300.0, 0.14, 0.35, true))
-	_add("swing_heavy", _sweep(500.0, 140.0, 0.25, 0.5, true))
-	_add("hit_flesh", _noise(0.12, 30.0, 0.7, 0.7, 0.0, 300.0))
-	_add("zombie_growl", _growl(0.9, 90.0))
-	_add("zombie_attack", _growl(0.35, 140.0))
-	_add("zombie_death", _sweep(260.0, 60.0, 0.6, 0.6, true))
-	_add("scream", _sweep(1400.0, 700.0, 1.0, 0.7, true, 25.0))
-	_add("boss_roar", _growl(1.6, 55.0))
-	_add("player_hurt", _sweep(500.0, 220.0, 0.18, 0.6, false))
-	_add("player_death", _sweep(400.0, 80.0, 1.0, 0.6, false))
-	_add("pickup", _arp([660.0, 880.0, 1320.0], 0.06, 0.45))
-	_add("interact", _tone(520.0, 0.08, 25.0, 0.4, "square"))
-	_add("ui_click", _tone(800.0, 0.04, 60.0, 0.35, "square"))
-	_add("heal", _arp([523.0, 659.0, 784.0, 1046.0], 0.08, 0.4))
-	_add("dodge", _noise(0.18, 14.0, 0.85, 0.35))
-	_add("splash", _noise(0.4, 7.0, 0.55, 0.6))
-	_add("ambient_wind", _noise(3.0, 0.0, 0.95, 0.12, 3.0), true)
-	_add("music_day", _ambient_music([110.0, 138.6, 164.8], 8.0), true)
-	_add("music_night", _ambient_music([98.0, 116.5, 146.8], 8.0), true)
+	_add("step", func(): return _noise(0.07, 60.0, 0.25, 0.45))
+	_add("step_water", func(): return _noise(0.16, 18.0, 0.6, 0.35))
+	_add("shot_pistol", func(): return _noise(0.22, 22.0, 0.15, 0.9, 0.0, 180.0))
+	_add("shot_shotgun", func(): return _noise(0.45, 9.0, 0.1, 1.0, 0.0, 90.0))
+	_add("shot_rifle", func(): return _noise(0.35, 14.0, 0.08, 1.0, 0.0, 120.0))
+	_add("dry_fire", func(): return _tone(1400.0, 0.04, 80.0, 0.3, "square"))
+	_add("reload", func(): return _clicks([0.0, 0.18, 0.32], 0.5))
+	_add("swing_light", func(): return _sweep(900.0, 300.0, 0.14, 0.35, true))
+	_add("swing_heavy", func(): return _sweep(500.0, 140.0, 0.25, 0.5, true))
+	_add("hit_flesh", func(): return _noise(0.12, 30.0, 0.7, 0.7, 0.0, 300.0))
+	_add("zombie_growl", func(): return _growl(0.9, 90.0))
+	_add("zombie_attack", func(): return _growl(0.35, 140.0))
+	_add("zombie_death", func(): return _sweep(260.0, 60.0, 0.6, 0.6, true))
+	_add("scream", func(): return _sweep(1400.0, 700.0, 1.0, 0.7, true, 25.0))
+	_add("boss_roar", func(): return _growl(1.6, 55.0))
+	_add("player_hurt", func(): return _sweep(500.0, 220.0, 0.18, 0.6, false))
+	_add("player_death", func(): return _sweep(400.0, 80.0, 1.0, 0.6, false))
+	_add("pickup", func(): return _arp([660.0, 880.0, 1320.0], 0.06, 0.45))
+	_add("interact", func(): return _tone(520.0, 0.08, 25.0, 0.4, "square"))
+	_add("ui_click", func(): return _tone(800.0, 0.04, 60.0, 0.35, "square"))
+	_add("heal", func(): return _arp([523.0, 659.0, 784.0, 1046.0], 0.08, 0.4))
+	_add("dodge", func(): return _noise(0.18, 14.0, 0.85, 0.35))
+	_add("splash", func(): return _noise(0.4, 7.0, 0.55, 0.6))
+	_add("ambient_wind", func(): return _noise(3.0, 0.0, 0.95, 0.12, 3.0), true)
+	_add("music_day", func(): return _ambient_music([110.0, 138.6, 164.8], 8.0), true)
+	_add("music_night", func(): return _ambient_music([98.0, 116.5, 146.8], 8.0), true)
 
 
-func _add(id: String, wav: AudioStreamWAV, loop := false) -> void:
+## Ordem: arquivo final (assets/sounds|music/<id>.ogg/.wav/.mp3) → placeholder
+## pré-gravado (assets/sounds/placeholder/<id>.wav, gerado por tools/bake_audio) →
+## síntese em tempo real (só se faltar o arquivo; mais lenta no celular).
+func _add(id: String, synth: Callable, loop := false) -> void:
+	var dir := MUSIC_DIR if id.begins_with("music_") else SOUND_DIR
 	for ext in ["ogg", "wav", "mp3"]:
-		var dir := MUSIC_DIR if id.begins_with("music_") else SOUND_DIR
 		var path := "%s%s.%s" % [dir, id, ext]
 		if ResourceLoader.exists(path):
 			streams[id] = load(path)
 			return
+	var pre := "%s%s.wav" % [PLACEHOLDER_DIR, id]
+	if use_prebaked and ResourceLoader.exists(pre):
+		var w: AudioStreamWAV = load(pre)
+		w.resource_name = "placeholder_" + id
+		if loop:
+			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			w.loop_end = int(w.get_length() * w.mix_rate)
+		streams[id] = w
+		return
+	var wav: AudioStreamWAV = synth.call()
 	wav.resource_name = "placeholder_" + id
 	if loop:
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD

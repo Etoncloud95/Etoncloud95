@@ -22,8 +22,43 @@ func _ready() -> void:
 	clip_contents = true
 
 
-func _process(_d: float) -> void:
-	if is_visible_in_tree():
+## Imagem do mapa estático (desenhada uma vez): 1 pixel = 1 metro.
+const STATIC_RECT := Rect2(-150, -160, 300, 320)
+static var _static_tex: ImageTexture
+static var _static_owner: Object
+var _redraw_left := 0.0
+
+
+## Rasteriza as formas da região numa imagem (uma vez por região carregada).
+func _ensure_static() -> void:
+	if _static_tex and _static_owner == world.region:
+		return
+	var img := Image.create_empty(int(STATIC_RECT.size.x), int(STATIC_RECT.size.y), false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.05, 0.07, 0.05))
+	for sh in world.region.map_shapes:
+		if sh.has("rect"):
+			var r: Rect2 = sh.rect
+			var ri := Rect2i(Vector2i(r.position - STATIC_RECT.position), Vector2i(r.size.ceil())).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+			if ri.size.x > 0 and ri.size.y > 0:
+				img.fill_rect(ri, sh.color)
+		elif sh.radius > 0.0:
+			var c: Vector2 = sh.dot - STATIC_RECT.position
+			var rad := int(ceil(sh.radius))
+			for y in range(-rad, rad + 1):
+				for x in range(-rad, rad + 1):
+					var p := Vector2i(int(c.x) + x, int(c.y) + y)
+					if x * x + y * y <= rad * rad and p.x >= 0 and p.y >= 0 and p.x < img.get_width() and p.y < img.get_height():
+						img.set_pixelv(p, sh.color)
+	_static_tex = ImageTexture.create_from_image(img)
+	_static_owner = world.region
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	_redraw_left -= delta
+	if _redraw_left <= 0.0:
+		_redraw_left = 0.066  # ~15 vezes por segundo bastam para o mapa
 		queue_redraw()
 
 
@@ -67,12 +102,12 @@ func _draw() -> void:
 		var c := to_local_map(b.end)
 		draw_rect(Rect2(a, c - a), Color(1, 1, 0.6, 0.9), false, 2.0)
 	else:
-		for sh in world.region.map_shapes:
-			if sh.has("rect"):
-				var r: Rect2 = sh.rect
-				draw_rect(Rect2(to_local_map(r.position), r.size * sc), sh.color)
-			elif sh.radius > 0.0:
-				draw_circle(to_local_map(sh.dot), maxf(sh.radius * sc, 1.0), sh.color)
+		# um único desenho: recorte da imagem estática ao redor do jogador
+		_ensure_static()
+		var c := _center()
+		var half := size / 2.0 / sc
+		var src := Rect2(c - half - STATIC_RECT.position, half * 2.0)
+		draw_texture_rect_region(_static_tex, Rect2(Vector2.ZERO, size), src)
 	var font := ThemeDB.fallback_font
 	var fs := 18 if full else 12
 	# área bloqueada

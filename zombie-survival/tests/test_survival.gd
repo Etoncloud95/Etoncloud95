@@ -211,6 +211,8 @@ func test_respawn_at_active_base_and_survive_mode_loadout() -> void:
 	world.dynamic_spawns = false
 	world.spawn_fixed = false
 	add_child(world)
+	if not world.is_built:
+		await world.built
 	await wait_physics(3)
 	p = world.player
 	p.inventory.add("scrap", 9)

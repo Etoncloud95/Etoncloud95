@@ -29,6 +29,8 @@ func test_character_choice_reaches_player() -> void:
 	world.dynamic_spawns = false
 	world.spawn_fixed = false
 	add_child(world)
+	if not world.is_built:
+		await world.built
 	await wait_physics(2)
 	check_eq(world.player.character_id, "clara", "personagem escolhido é o jogado")
 

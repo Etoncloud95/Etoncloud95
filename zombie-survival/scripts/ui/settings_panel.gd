@@ -52,10 +52,10 @@ func _build() -> void:
 
 	var q := OptionButton.new()
 	q.custom_minimum_size.y = 60
-	var qs := ["low", "medium", "high"]
+	var qs := ["auto", "low", "medium", "high"]
 	for i in qs.size():
 		q.add_item(tr("QUALITY_" + qs[i].to_upper()), i)
-	q.selected = maxi(qs.find(Settings.get_value("quality")), 1)
+	q.selected = maxi(qs.find(String(Settings.get_value("quality"))), 0)
 	q.item_selected.connect(func(i): Settings.set_value("quality", qs[i]))
 	_row(v, "SET_QUALITY", q)
 

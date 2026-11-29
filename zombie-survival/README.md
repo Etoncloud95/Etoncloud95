@@ -76,6 +76,8 @@ python3 -I tools/extract_sprites.py          # recorta os sprites da arte de ref
 python3 -I tools/build_character_sheets.py   # gera as folhas de animação
 python3 -I tools/generate_environment_art.py # texturas e vegetação provisórias
 python3 -I tools/fix_imports.py              # importação pixel perfect (após godot --import)
+godot --headless --path . res://scenes/tests/bake_navmesh.tscn   # navmesh pré-calculado (após mudar o mapa)
+godot --headless --path . res://scenes/tests/bake_audio.tscn     # sons provisórios pré-gravados
 ```
 
 ## Organização dos recursos

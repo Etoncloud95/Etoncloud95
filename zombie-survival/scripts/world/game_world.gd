@@ -10,6 +10,12 @@ extends Node3D
 @export var bake_navigation := true
 @export var spawn_fixed := true
 @export var autosave := true
+## Usa o navmesh pré-calculado (data/navmesh_central.res) — evita calcular no celular.
+@export var use_prebaked_navmesh := true
+
+signal built
+
+const NAVMESH_PATH := "res://data/navmesh_central.res"
 
 var region: RegionDemo
 var nav_region: NavigationRegion3D
@@ -23,9 +29,51 @@ var hud: Node
 var world_env: WorldEnvironment
 var _autosave_left := 60.0
 var _death_handled := false
+var is_built := false
+var batch_stats := [0, 0]
+var navmesh_prebaked := false
+var _loading: CanvasLayer
 
 
 func _ready() -> void:
+	if with_ui:
+		# tela de carregamento visível antes do trabalho pesado (celular)
+		_loading = _make_loading_screen()
+		add_child(_loading)
+		await get_tree().process_frame
+		await get_tree().process_frame
+	_build()
+	if _loading:
+		_loading.queue_free()
+	is_built = true
+	built.emit()
+	if Settings.recovered_from_crash:
+		Settings.recovered_from_crash = false
+		Events.message("MSG_SAFE_MODE")
+
+
+func _make_loading_screen() -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	var bg := ColorRect.new()
+	bg.color = UiTheme.BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(bg)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_CENTER)
+	v.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	v.grow_vertical = Control.GROW_DIRECTION_BOTH
+	bg.add_child(v)
+	var t := UiTheme.label(tr("LOADING"), 40, UiTheme.ACCENT)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var tip := UiTheme.label(tr("LOADING_TIP"), 22)
+	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(tip)
+	return layer
+
+
+func _build() -> void:
 	add_to_group("save_capture")
 	Game.selected_character = Session.character
 	_build_environment()
@@ -36,6 +84,8 @@ func _ready() -> void:
 	region.build(nav_region)
 	if bake_navigation:
 		_bake_navmesh()
+	# junta as malhas estáticas (milhares de chamadas de desenho viram dezenas)
+	batch_stats = StaticBatcher.batch(nav_region)
 
 	player = Player.new()
 	player.name = "Player"
@@ -243,7 +293,7 @@ func _build_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	# visual pixel art 2.5D: brilho suave em luzes e leve correção de cor
-	env.glow_enabled = Settings.get_value("quality") != "low"
+	env.glow_enabled = Settings.quality() != "low"
 	env.glow_intensity = 0.5
 	env.glow_bloom = 0.04
 	env.glow_hdr_threshold = 0.9
@@ -258,8 +308,10 @@ func _build_environment() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.shadow_enabled = Settings.get_value("quality") != "low"
-	sun.directional_shadow_max_distance = 40.0
+	var q := Settings.quality()
+	sun.shadow_enabled = q != "low"
+	sun.directional_shadow_max_distance = 50.0 if q == "high" else 30.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q == "high" else DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
 	var moon := DirectionalLight3D.new()
 	moon.name = "Moon"
@@ -274,6 +326,13 @@ func _build_environment() -> void:
 
 
 func _bake_navmesh() -> void:
+	if use_prebaked_navmesh and ResourceLoader.exists(NAVMESH_PATH):
+		var pre: NavigationMesh = load(NAVMESH_PATH)
+		if pre and int(pre.get_meta("layout_version", -1)) == RegionDemo.LAYOUT_VERSION:
+			nav_region.navigation_mesh = pre
+			navmesh_prebaked = true
+			return
+		push_warning("Navmesh pré-calculado desatualizado; calculando agora (rode tools/bake_navmesh).")
 	var nm := NavigationMesh.new()
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
@@ -287,6 +346,7 @@ func _bake_navmesh() -> void:
 	nm.filter_baking_aabb = AABB(Vector3(b.position.x, -4, b.position.y), Vector3(b.size.x, 14, b.size.y))
 	nav_region.navigation_mesh = nm
 	nav_region.bake_navigation_mesh(false)
+	nm.set_meta("layout_version", RegionDemo.LAYOUT_VERSION)
 
 
 func _on_night_changed(n: bool) -> void:

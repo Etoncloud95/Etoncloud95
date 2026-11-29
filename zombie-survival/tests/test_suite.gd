@@ -52,6 +52,8 @@ func make_world(with_ui := false, fixed := false) -> GameWorld:
 	world.spawn_fixed = fixed
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(world)
+	if not world.is_built:
+		await world.built
 	world.day_night.paused = true
 	world.day_night.set_hour(12.0)
 	await wait_physics(3)

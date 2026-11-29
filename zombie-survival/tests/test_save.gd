@@ -36,6 +36,8 @@ func _reopen() -> void:
 	world.dynamic_spawns = false
 	world.spawn_fixed = false
 	add_child(world)
+	if not world.is_built:
+		await world.built
 	await wait_physics(3)
 
 
@@ -46,6 +48,8 @@ func test_full_progress_persists_after_reopen() -> void:
 	world.dynamic_spawns = false
 	world.spawn_fixed = false
 	add_child(world)
+	if not world.is_built:
+		await world.built
 	await wait_physics(3)
 	var p := world.player
 	p.inventory.add("scrap", 20)

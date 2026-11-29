@@ -8,6 +8,8 @@ class_name RegionDemo
 extends RefCounted
 
 const HALF := 125.0
+## Versão do layout: aumente ao mudar a geometria (invalida o navmesh pré-calculado).
+const LAYOUT_VERSION := 1
 ## Área jogável (x, z, largura, profundidade) — inclui o Complexo Industrial.
 const BOUNDS := Rect2(-112, -122, 225, 268)
 const WATER_Y := -0.8
@@ -276,7 +278,7 @@ func _safe_base(parent: Node3D) -> void:
 	PropFactory.tent(parent, Vector3(21, 0, -9), -0.2)
 	PropFactory.tent(parent, Vector3(-6, 0, -4), 1.5)
 	for p in [Vector3(14, 0, -2), Vector3(15, 0, -3.2), Vector3(-9, 0, -12)]:
-		PropFactory.crate(parent, p, 0.9, randf())
+		PropFactory.crate(parent, p, 0.9, p.x * 0.37)
 	PropFactory.barrel(parent, Vector3(16.5, 0, -1.5))
 	PropFactory.pickup(parent, Vector3(13, 0.1, -12), {"food_can": 2, "water_bottle": 2}, true, 180.0, "base_food")
 	ladder_area = PropFactory.watchtower(parent, Vector3(24, 0, -24))
@@ -307,7 +309,7 @@ func _farms(parent: Node3D) -> void:
 	_map_rect(Rect2(-44, -68, 8, 8), "#c4bfb1")
 	PropFactory.pickup(parent, Vector3(-58, 0.1, -66), {"gunpowder": 3, "scrap": 2}, true, 400.0, "barn_west")
 	for p in [Vector3(-52, 0, -58), Vector3(-50, 0, -60), Vector3(-66, 0, -58)]:
-		PropFactory.hay_bale(parent, p, randf() * TAU)
+		PropFactory.hay_bale(parent, p, p.x * 1.7 + p.z)
 	_field(parent, Rect2(-80, -60, 18, 22))
 	# Fazenda leste
 	PropFactory.barn(parent, Vector3(60, 0, -70), 0.0)
@@ -317,7 +319,7 @@ func _farms(parent: Node3D) -> void:
 	_map_rect(Rect2(54.5, -77, 11, 14), "#8a2f25")
 	PropFactory.pickup(parent, Vector3(60, 0.1, -66), {"food_can": 2, "water_bottle": 1, "chemicals": 2}, true, 400.0, "barn_east")
 	for p in [Vector3(52, 0, -56), Vector3(50.5, 0, -57.5)]:
-		PropFactory.hay_bale(parent, p, randf() * TAU)
+		PropFactory.hay_bale(parent, p, p.x * 1.7 + p.z)
 	_field(parent, Rect2(64, -58, 18, 18))
 
 
@@ -503,7 +505,7 @@ func _scatter_vegetation() -> void:
 			else:
 				PropFactory.rock(terrain, p, _rng.randf_range(0.5, 1.1))
 	# tufos de grama (densidade por qualidade)
-	var tufts: int = {"low": 700, "medium": 1500, "high": 2600}.get(String(Settings.get_value("quality")), 1500)
+	var tufts: int = {"low": 700, "medium": 1500, "high": 2600}.get(Settings.quality(), 1500)
 	for i in tufts:
 		var p := Vector3(_rng.randf_range(-92, 96), 0, _rng.randf_range(-118, 92))
 		if _free(p, -0.5):

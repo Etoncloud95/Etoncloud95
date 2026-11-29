@@ -15,16 +15,60 @@ const DEFAULTS := {
 	"controls_opacity": 0.75,
 	"run_toggle": true,          # botão de corrida alterna em vez de segurar
 	"show_touch_controls": "auto", # "auto", "on", "off"
-	"quality": "medium",         # "low", "medium", "high" (ver docs/PERFORMANCE.md)
+	"quality": "auto",           # "auto", "low", "medium", "high" (ver docs/PERFORMANCE.md)
 	"button_offsets": {},        # id do botão -> [x, y] (posição personalizada)
 }
 
+## Escala de resolução 3D por perfil (o HUD continua nítido).
+const RENDER_SCALE := {"low": 0.7, "medium": 0.85, "high": 1.0}
+const RUN_FLAG := "user://running.flag"
+
 var values: Dictionary = DEFAULTS.duplicate()
+## true quando a sessão anterior terminou de forma inesperada (provável travamento):
+## o jogo volta sozinho para a qualidade baixa e avisa o jogador.
+var recovered_from_crash := false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_settings()
+	if FileAccess.file_exists(RUN_FLAG) and not OS.has_feature("editor"):
+		recovered_from_crash = true
+		values.quality = "low"
+		save_settings()
+	_set_running(true)
 	apply()
+
+
+## Marca "jogo em execução"; o sistema pode encerrar o app em segundo plano sem
+## aviso, por isso a marca sai ao pausar e volta ao retomar.
+func _set_running(on: bool) -> void:
+	if on:
+		var f := FileAccess.open(RUN_FLAG, FileAccess.WRITE)
+		if f:
+			f.store_string(str(Time.get_unix_time_from_system()))
+	elif FileAccess.file_exists(RUN_FLAG):
+		DirAccess.remove_absolute(RUN_FLAG)
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_PREDELETE:
+			_set_running(false)
+		NOTIFICATION_APPLICATION_RESUMED:
+			_set_running(true)
+
+
+func _exit_tree() -> void:
+	_set_running(false)
+
+
+## Perfil efetivo: "auto" vira "low" no celular e "medium" no computador.
+func quality() -> String:
+	var q := String(values.get("quality", "auto"))
+	if q == "auto":
+		return "low" if OS.has_feature("mobile") else "medium"
+	return q
 
 
 func get_value(key: String) -> Variant:
@@ -62,6 +106,9 @@ func apply() -> void:
 	TranslationServer.set_locale(lang)
 	_set_bus("Music", values.music_volume)
 	_set_bus("SFX", values.sfx_volume)
+	Engine.max_fps = 60
+	if is_inside_tree() and get_tree().root:
+		get_tree().root.scaling_3d_scale = RENDER_SCALE.get(quality(), 1.0)
 
 
 func touch_controls_visible() -> bool:

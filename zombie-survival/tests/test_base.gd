@@ -196,7 +196,47 @@ func test_view_distance_quality_profile() -> void:
 	check_eq(sun.shadow_enabled, Settings.get_value("quality") != "low", "sombras conforme perfil de qualidade")
 	check(world.camera_rig.camera.far <= 450.0 and world.world_env.environment.fog_enabled, "distância de visão limitada (neblina + far)")
 	var culled := 0
-	for mi in world.find_children("*", "MeshInstance3D", true, false):
-		if mi.visibility_range_end > 0.0:
+	for gi in world.find_children("*", "GeometryInstance3D", true, false):
+		if gi.visibility_range_end > 0.0:
 			culled += 1
-	check(culled > 50, "árvores e rochas com distância de desenho (%d)" % culled)
+	check(culled >= 8, "lotes de vegetação/objetos com distância de desenho (%d)" % culled)
+
+
+func test_mobile_optimizations() -> void:
+	# geometria estática agrupada: poucas malhas para desenhar
+	var meshes := world.nav_region.find_children("*", "MeshInstance3D", true, false).size()
+	check(world.batch_stats[0] > 500 and world.batch_stats[1] < 150, "malhas agrupadas (%s)" % [world.batch_stats])
+	check(meshes < 300, "poucas MeshInstance3D no cenário (%d)" % meshes)
+	var mmis := world.region.vegetation.find_children("*", "MultiMeshInstance3D", true, false).size()
+	check(mmis <= 40, "vegetação em poucos lotes (%d)" % mmis)
+	# navmesh pré-calculado em uso e equivalente a um cálculo novo
+	check(world.navmesh_prebaked, "navmesh pré-calculado carregado")
+	var pre: int = world.nav_region.navigation_mesh.get_polygon_count()
+	var fresh := NavigationMesh.new()
+	fresh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	fresh.geometry_collision_mask = 1
+	fresh.agent_radius = 0.5
+	fresh.agent_height = 1.75
+	fresh.agent_max_climb = 0.5
+	fresh.agent_max_slope = 35.0
+	var b := RegionDemo.BOUNDS
+	fresh.filter_baking_aabb = AABB(Vector3(b.position.x, -4, b.position.y), Vector3(b.size.x, 14, b.size.y))
+	var src := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(fresh, src, world.nav_region)
+	NavigationServer3D.bake_from_source_geometry_data(fresh, src)
+	check(absi(fresh.get_polygon_count() - pre) <= pre / 50, "navmesh pré-calculado atualizado (%d × %d); rode tools/bake_navmesh" % [pre, fresh.get_polygon_count()])
+	# áudio pré-gravado (sem síntese ao abrir)
+	check(ResourceLoader.exists("res://assets/sounds/placeholder/shot_pistol.wav"), "sons provisórios pré-gravados")
+
+
+func test_quality_auto_and_safe_mode() -> void:
+	var old: String = Settings.values.quality
+	Settings.values.quality = "auto"
+	check_eq(Settings.quality(), "low" if OS.has_feature("mobile") else "medium", "qualidade automática por plataforma")
+	Settings.values.quality = old
+	# modo seguro: marca de execução presente na abertura = fechamento inesperado
+	check(FileAccess.file_exists(Settings.RUN_FLAG), "marca de execução gravada enquanto o jogo roda")
+	Settings._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(not FileAccess.file_exists(Settings.RUN_FLAG), "marca removida ao ir para segundo plano")
+	Settings._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(FileAccess.file_exists(Settings.RUN_FLAG), "marca recriada ao voltar")
