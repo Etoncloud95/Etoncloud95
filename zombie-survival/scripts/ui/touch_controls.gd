@@ -31,6 +31,10 @@ const TOP_BUTTONS := [
 var joy_vector := Vector2.ZERO
 var skill_locked := true
 var skill_text := ""  # recarga restante da habilidade
+## Modo de edição: arrastar os botões para novas posições (salvas em Settings).
+var edit_mode := false
+var _edit_finger := -1
+var _edit_id := ""
 var run_active := false
 var highlight := {}  # id -> bool (ex.: interagir disponível)
 
@@ -55,7 +59,11 @@ func _scale() -> float:
 
 func button_center(b: Array) -> Vector2:
 	var sz := get_viewport_rect().size
-	var off: Vector2 = b[3] * _scale()
+	var custom: Dictionary = Settings.get_value("button_offsets")
+	var base_off: Vector2 = b[3]
+	if custom.has(b[0]):
+		base_off = Vector2(float(custom[b[0]][0]), float(custom[b[0]][1]))
+	var off: Vector2 = base_off * _scale()
 	if b in TOP_BUTTONS:
 		return Vector2(sz.x + off.x, off.y)
 	return sz + off
@@ -69,7 +77,7 @@ func _button_at(pos: Vector2) -> Array:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible or get_tree().paused:
+	if not visible or (get_tree().paused and not edit_mode):
 		return
 	if event is InputEventScreenTouch:
 		_touch(event.index, event.position, event.pressed)
@@ -78,6 +86,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _touch(finger: int, pos: Vector2, pressed: bool) -> void:
+	if edit_mode:
+		_edit_touch(finger, pos, pressed)
+		return
 	if pressed:
 		var b := _button_at(pos)
 		if not b.is_empty():
@@ -109,6 +120,10 @@ func _touch(finger: int, pos: Vector2, pressed: bool) -> void:
 
 
 func _drag(finger: int, pos: Vector2, relative: Vector2) -> void:
+	if edit_mode:
+		if finger == _edit_finger:
+			_move_button(_edit_id, pos)
+		return
 	if finger == _joy_finger:
 		_joy_pos = pos
 		_update_joy()
@@ -165,6 +180,40 @@ func _release(id: String) -> void:
 	queue_redraw()
 
 
+func _edit_touch(finger: int, pos: Vector2, pressed: bool) -> void:
+	if pressed:
+		var b := _button_at(pos)
+		if not b.is_empty():
+			_edit_finger = finger
+			_edit_id = b[0]
+			get_viewport().set_input_as_handled()
+	elif finger == _edit_finger:
+		_edit_finger = -1
+		_edit_id = ""
+		Settings.save_settings()
+
+
+## Converte a posição na tela em offset relativo ao canto do botão e guarda.
+func _move_button(id: String, pos: Vector2) -> void:
+	var sz := get_viewport_rect().size
+	var is_top := false
+	for b in TOP_BUTTONS:
+		if b[0] == id:
+			is_top = true
+	pos = pos.clamp(Vector2(40, 40), sz - Vector2(40, 40))
+	var off := (Vector2(pos.x - sz.x, pos.y) if is_top else pos - sz) / _scale()
+	var custom: Dictionary = Settings.get_value("button_offsets")
+	custom = custom.duplicate()
+	custom[id] = [off.x, off.y]
+	Settings.values.button_offsets = custom
+	queue_redraw()
+
+
+func reset_layout() -> void:
+	Settings.set_value("button_offsets", {})
+	queue_redraw()
+
+
 ## Solta tudo (ao pausar / abrir menus) para não deixar ações presas.
 func release_all() -> void:
 	for f in _button_fingers.keys():
@@ -180,6 +229,8 @@ func release_all() -> void:
 func _draw() -> void:
 	var alpha := float(Settings.get_value("controls_opacity"))
 	var font := ThemeDB.fallback_font
+	if edit_mode:
+		draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(0, 0, 0, 0.35))
 	# joystick
 	if _joy_finger != -1:
 		draw_circle(_joy_center, JOY_RADIUS * _scale(), Color(1, 1, 1, 0.12 * alpha / 0.75))

@@ -232,3 +232,7 @@ UPGRADE_NONE,You have no melee weapons.,Você não tem armas corpo a corpo.
 UPGRADE_ROW,"%s Lv %d → %d (scrap %d, you have %d)","%s Nv %d → %d (sucata %d, você tem %d)"
 WORKSHOP_CRAFT,Crafting,Fabricação
 WORKSHOP_UPGRADE,Melee upgrades,Melhorias corpo a corpo
+BTN_EDIT_CONTROLS,Move buttons,Posicionar botões
+BTN_RESET_LAYOUT,Default layout,Posições padrão
+BTN_DONE,Done,Concluir
+EDIT_CONTROLS_HINT,Drag the buttons to new positions,Arraste os botões para novas posições

@@ -5,6 +5,8 @@ extends Node
 
 func _ready() -> void:
 	Game.selected_character = "theo"
+	Session.new_game("theo", "normal")
+	SaveSystem.slot = "soak"
 	var w: GameWorld = load("res://scenes/world/demo_region.tscn").instantiate()
 	add_child(w)
 	w.day_night.day_length = 40.0  # dia inteiro em 40 s
@@ -26,5 +28,13 @@ func _ready() -> void:
 		if w.day_night.is_night() and not was_night:
 			nights += 1
 		was_night = w.day_night.is_night()
-	print("SOAK: 90 s de jogo | população máx. %d | noites %d | zumbis abatidos %d | pool %d | posição %s" % [max_pop, nights, kills[0], w.spawner.pooled_count(), p.global_position.round()])
+	# morte e renascimento no meio do jogo real
+	p.health.invulnerable = false
+	p.take_damage(99999)
+	for f in 120:
+		await get_tree().physics_frame
+	w.respawn_player()
+	for f in 60:
+		await get_tree().physics_frame
+	print("SOAK: 90 s de jogo | população máx. %d | noites %d | zumbis abatidos %d | pool %d | nível %d | moedas %d | depósitos %d | save %s" % [max_pop, nights, kills[0], w.spawner.pooled_count(), Session.progression.level, Session.progression.coins, Session.world_state.deposits.size(), FileAccess.file_exists(SaveSystem.path())])
 	get_tree().quit()

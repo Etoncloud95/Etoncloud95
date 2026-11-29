@@ -16,6 +16,7 @@ const DEFAULTS := {
 	"run_toggle": true,          # botão de corrida alterna em vez de segurar
 	"show_touch_controls": "auto", # "auto", "on", "off"
 	"quality": "medium",         # "low", "medium", "high" (ver docs/PERFORMANCE.md)
+	"button_offsets": {},        # id do botão -> [x, y] (posição personalizada)
 }
 
 var values: Dictionary = DEFAULTS.duplicate()

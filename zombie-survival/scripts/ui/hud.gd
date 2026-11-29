@@ -97,7 +97,7 @@ func bind(w: Node) -> void:
 	# mensagens
 	_messages = VBoxContainer.new()
 	_messages.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_messages.position.y = 64
+	_messages.position.y = 200
 	_messages.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_messages.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(_messages)
@@ -168,6 +168,7 @@ func bind(w: Node) -> void:
 
 func _bar(color: Color) -> ProgressBar:
 	var b := ProgressBar.new()
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.custom_minimum_size = Vector2(320, 26)
 	b.show_percentage = false
 	var fill := StyleBoxFlat.new()
@@ -362,11 +363,36 @@ func open_pause() -> void:
 		Events.message("MSG_SAVED" if SaveSystem.save_game("manual") else "MSG_SAVE_FAILED")
 		close_overlay()))
 	v.add_child(UiTheme.big_button(tr("BTN_SETTINGS"), open_settings))
+	v.add_child(UiTheme.big_button(tr("BTN_EDIT_CONTROLS"), start_controls_edit))
 	v.add_child(UiTheme.big_button(tr("BTN_QUIT_TITLE"), func():
 		if world.autosave:
 			SaveSystem.save_game("quit")
 		Game.goto(Game.TITLE_SCENE)))
 	_open(panel)
+
+
+## Modo de edição dos controles: arraste os botões; Concluir salva.
+func start_controls_edit() -> void:
+	close_overlay()
+	get_tree().paused = true
+	touch.edit_mode = true
+	var bar := HBoxContainer.new()
+	bar.name = "EditBar"
+	bar.theme = UiTheme.get_theme()
+	bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bar.position.y = 300
+	bar.add_theme_constant_override("separation", 16)
+	add_child(bar)
+	var hint := UiTheme.label(tr("EDIT_CONTROLS_HINT"), 22)
+	bar.add_child(hint)
+	bar.add_child(UiTheme.big_button(tr("BTN_RESET_LAYOUT"), touch.reset_layout, 240))
+	bar.add_child(UiTheme.big_button(tr("BTN_DONE"), func():
+		touch.edit_mode = false
+		Settings.save_settings()
+		bar.queue_free()
+		get_tree().paused = false
+		touch.queue_redraw(), 200))
 
 
 func open_missions() -> void:

@@ -99,6 +99,46 @@ func _world() -> void:
 	await _shot("09_combate", 1)
 	w.hud.open_inventory()
 	await _shot("10_inventario", 6)
+	w.hud.close_overlay()
+	# base, mapa, missões, morte e recuperação
+	w.autosave = false
+	p.inventory.add("scrap", 12)
+	p.inventory.add("cloth", 4)
+	p.inventory.add("gunpowder", 2)
+	Session.progression.add_coins(60)
+	Session.progression.add_xp(150)
+	w.region.base.activate(p)
+	Session.world_state.discover("house")
+	Session.world_state.discover("station")
+	w.day_night.set_hour(15.0)
+	p.global_position = w.region.base.global_position + Vector3(2, 0.1, 6)
+	w.camera_rig.yaw = 0.0
+	w.camera_rig.global_position = p.global_position + Vector3.UP * 2.4
+	await _shot("11_hud_base", 20)
+	w.hud.open_base(w.region.base)
+	await _shot("12_base_loja", 6)
+	var bp: BasePanel = w.hud._overlay
+	bp.tabs.current_tab = 2
+	await _shot("13_base_oficina", 4)
+	w.hud.close_overlay()
+	w.hud.open_map()
+	await _shot("14_mapa", 6)
+	w.hud.close_overlay()
+	w.hud.open_missions()
+	await _shot("15_missoes", 6)
+	w.hud.close_overlay()
+	p.global_position = Vector3(-40, 0.1, 20)
+	p.take_damage(99999)
+	await get_tree().create_timer(2.0).timeout
+	await _shot("16_morte", 4)
+	w.respawn_player()
+	var dep: Node = get_tree().get_nodes_in_group("deposits")[0]
+	p.global_position = dep.global_position + Vector3(0, 0.1, 5)
+	w.camera_rig.yaw = 0.0
+	w.camera_rig.global_position = p.global_position + Vector3.UP * 2.4
+	await _shot("17_deposito", 20)
+	w.hud.open_recovery(dep)
+	await _shot("18_recuperacao", 6)
 
 
 func face_to(n: Node3D, pos: Vector3) -> void:

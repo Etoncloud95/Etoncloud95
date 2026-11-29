@@ -102,7 +102,7 @@ func _workshop_tab() -> void:
 		var r: Dictionary = Config.recipes[rid]
 		var ins: PackedStringArray = []
 		for id in r.inputs:
-			ins.append("%s %d/%d" % [tr(Config.item_name_key(id)), player.inventory.count(id), int(r.inputs[id])])
+			ins.append("%s x%d (%d)" % [tr(Config.item_name_key(id)), int(r.inputs[id]), player.inventory.count(id)])
 		var outs: PackedStringArray = []
 		for id in r.outputs:
 			outs.append("%s x%d" % [tr(Config.item_name_key(id)), int(r.outputs[id])])

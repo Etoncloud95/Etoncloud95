@@ -41,9 +41,20 @@ static func box(parent: Node, size: Vector3, pos: Vector3, mat: String, rot_y :=
 	return root
 
 
-static func mesh(parent: Node, m: Mesh, pos: Vector3, mat: String) -> MeshInstance3D:
+## Distância máxima de desenho de objetos pequenos, por perfil de qualidade (seção 26).
+const VIEW_DISTANCE := {"low": 55.0, "medium": 80.0, "high": 120.0}
+
+
+static func view_distance() -> float:
+	return VIEW_DISTANCE.get(String(Settings.get_value("quality")), 80.0)
+
+
+static func mesh(parent: Node, m: Mesh, pos: Vector3, mat: String, far_cull := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
+	if far_cull:
+		mi.visibility_range_end = view_distance()
+		mi.visibility_range_end_margin = 5.0
 	mi.material_override = Materials.get_mat(mat)
 	parent.add_child(mi)
 	mi.position = pos
@@ -70,7 +81,7 @@ static func tree(parent: Node, pos: Vector3, s := 1.0) -> Node3D:
 	trunk.bottom_radius = 0.32 * s
 	trunk.height = 3.0 * s
 	trunk.radial_segments = 6
-	mesh(body, trunk, Vector3(0, 1.5 * s, 0), "bark")
+	mesh(body, trunk, Vector3(0, 1.5 * s, 0), "bark", true)
 	for i in 3:
 		var crown := SphereMesh.new()
 		var r := (1.5 - i * 0.35) * s
@@ -78,7 +89,7 @@ static func tree(parent: Node, pos: Vector3, s := 1.0) -> Node3D:
 		crown.height = r * 1.6
 		crown.radial_segments = 7
 		crown.rings = 3
-		mesh(body, crown, Vector3(0, (3.0 + i * 0.9) * s, 0), "leaves")
+		mesh(body, crown, Vector3(0, (3.0 + i * 0.9) * s, 0), "leaves", true)
 	return body
 
 
@@ -98,7 +109,7 @@ static func rock(parent: Node, pos: Vector3, s := 1.0) -> Node3D:
 	m.height = 1.2 * s
 	m.radial_segments = 5
 	m.rings = 2
-	mesh(body, m, Vector3(0, 0.3 * s, 0), "rock")
+	mesh(body, m, Vector3(0, 0.3 * s, 0), "rock", true)
 	return body
 
 

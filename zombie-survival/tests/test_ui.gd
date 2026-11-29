@@ -117,3 +117,23 @@ func test_interaction_prompt_and_death_screen() -> void:
 	await wait_seconds(2.0)
 	check(hud._death != null, "tela de morte exibida")
 	check(not hud.touch.visible, "controles ocultos na morte")
+
+
+func test_reposition_touch_buttons() -> void:
+	await make_world(true)
+	var hud: Hud = world.hud
+	var tc := hud.touch
+	var b: Array = TouchControls.BUTTONS[0]
+	var old := tc.button_center(b)
+	hud.start_controls_edit()
+	check(tc.edit_mode and get_tree().paused, "modo de edição ativo")
+	tc._touch(1, old, true)
+	tc._drag(1, old + Vector2(-300, -100), Vector2(-300, -100))
+	tc._touch(1, old + Vector2(-300, -100), false)
+	check(tc.button_center(b).distance_to(old + Vector2(-300, -100)) < 2.0, "botão movido")
+	check(not Input.is_action_pressed("attack"), "editar não dispara a ação")
+	check(Settings.get_value("button_offsets").has("attack"), "posição salva nas configurações")
+	tc.reset_layout()
+	check(tc.button_center(b).distance_to(old) < 2.0, "restaurar posições padrão")
+	tc.edit_mode = false
+	get_tree().paused = false
