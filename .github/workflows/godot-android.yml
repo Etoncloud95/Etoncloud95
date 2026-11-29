@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   GODOT_VERSION: "4.7.2"
@@ -80,6 +80,22 @@ jobs:
           "$AAPT" dump permissions build/zombie-survival-debug.apk | tee perms.txt
           ! grep -q "android.permission.INTERNET" perms.txt
           "$AAPT" dump badging build/zombie-survival-debug.apk | grep -E "package:|sdkVersion|native-code|launchable"
+      - name: Nome amigável do APK
+        run: cp zombie-survival/build/zombie-survival-debug.apk ApocalipseZumbi.apk
+      # Link fixo para baixar pelo celular (substituído a cada build; não é a "latest" do repositório)
+      - name: Publicar APK de teste como Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: zumbi-apk-teste
+          target_commitish: ${{ github.sha }}
+          name: Apocalipse Zumbi — APK de teste
+          body: |
+            Versão de teste do jogo Apocalipse Zumbi (Godot). Baixe **ApocalipseZumbi.apk** abaixo,
+            toque no arquivo no celular e permita instalar apps desconhecidos.
+            Build do commit ${{ github.sha }}.
+          files: ApocalipseZumbi.apk
+          prerelease: true
+          make_latest: false
       - uses: actions/upload-artifact@v4
         with:
           name: zombie-survival-debug-apk
