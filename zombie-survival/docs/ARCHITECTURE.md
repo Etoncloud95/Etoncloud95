@@ -13,23 +13,38 @@ zombie-survival/
 │   ├── weapons.json       armas (fogo: atributos fixos; corpo a corpo: melhorias)
 │   ├── enemies.json       zumbis comuns, especial e chefe
 │   ├── items.json         itens (munição, consumíveis, materiais, armas)
-│   └── starting_loadout.json
+│   ├── starting_loadout.json
+│   ├── progression.json   XP, níveis, bônus, habilidades
+│   ├── bases.json         bases: ativação, serviços, loja
+│   ├── recipes.json       fabricação (munição, remédios)
+│   ├── missions.json      missões (exploração, combate, horda)
+│   ├── world.json         locais descobríveis e regiões
+│   ├── rules_normal.json  regras da modalidade normal (morte: divisão configurável)
+│   └── rules_survive.json regras do modo Sobreviva (morte: perda total)
 ├── localization/strings.csv   textos PT-BR / EN (importados como .translation)
 ├── scenes/                cenas (.tscn) — ui/, world/, tests/
 ├── scripts/
-│   ├── core/              autoloads: Config, Events, Settings, Game, Audio, InputSetup
+│   ├── core/              autoloads: Config, Events, Session, Settings, Game, Audio, InputSetup
 │   ├── components/        HealthComponent, EnergyComponent (reutilizáveis)
 │   ├── player/            Player (movimento, escalada, natação, esquiva, interação)
 │   ├── camera/            FollowCamera (3ª pessoa, giro automático, SpringArm)
 │   ├── combat/            WeaponController, AutoAim, CombatFx
 │   ├── ai/                Zombie (máquina de estados), SpawnManager (pool + LOD)
 │   ├── inventory/         Inventory (sem regras de morte)
-│   ├── world/             GameWorld, RegionDemo, PropFactory, DayNightCycle, Pickup, WaterArea, ClimbArea
+│   ├── death/             DeathRules (por modalidade), DeathSystem, DeathDeposit
+│   ├── base/              Base, Shop, Crafting
+│   ├── progression/       Progression (XP/níveis/moedas/habilidades), WorldState
+│   ├── missions/          MissionSystem (exploração, combate, horda)
+│   ├── save/              SaveSystem (autoload)
+│   ├── world/             GameWorld, RegionDemo, PropFactory, DayNightCycle, Pickup, PointOfInterest,
+│   │                      Barricade, InteractProxy, WaterArea, ClimbArea
 │   ├── visual/            PixelSpriteFactory, PixelCharacter, Materials
-│   └── ui/                Hud, TouchControls, InventoryPanel, SettingsPanel, telas
+│   └── ui/                Hud, TouchControls, MapView, painéis (inventário, base, missões, mapa,
+│                          recuperação, configurações), telas inicial e de seleção
 ├── assets/                arte/áudio finais (vazio: hoje tudo é gerado — ver abaixo)
 │   ├── models/ materials/ textures/ sounds/ music/
-├── tests/                 suítes de teste automatizadas + captura visual
+├── tests/                 suítes de teste automatizadas, rodada longa e captura visual
+├── export_presets.cfg     exportação Android (APK) e iOS
 └── tools/check_scripts.gd compila todos os scripts
 ```
 
@@ -40,8 +55,14 @@ zombie-survival/
   diretamente quando um sinal basta (ex.: a IA escuta ruídos sem conhecer armas).
 - **Config** (autoload) carrega os JSON de `data/`. Regras e números vivem só nos dados.
 - **Componentes** (`HealthComponent`, `EnergyComponent`) são usados por jogador e zumbis.
-- **Inventory** é um objeto de dados puro; o futuro **DeathSystem** aplicará regras por modalidade
-  (normal: metade; Sobreviva: tudo) sem alterar o inventário.
+- **Inventory** é um objeto de dados puro. O **DeathSystem** aplica as regras da modalidade ativa
+  (`Session.rules()` → `data/rules_<modo>.json`) por meio de **DeathRules**; o inventário não conhece a morte.
+- **Session** (autoload) guarda o que é persistente: personagem, modalidade, `Progression`, `WorldState`
+  e um retrato do jogador. As cenas leem a sessão ao montar e copiam o estado de volta em
+  `capture_to_session()` (grupo `save_capture`) antes de salvar. Assim o estado sobrevive a trocas de cena,
+  base para carregar setores no futuro.
+- **MissionSystem** só escuta sinais (`location_discovered`, `enemy_killed`) e controla a horda; a IA dos
+  zumbis recebe um `objective` (o gerador) sem saber o que é uma missão.
 - **GameWorld** monta a partida (região, ambiente, jogador, câmera, spawn, HUD). Não tem regras.
 - Dependências seguem uma direção: `ui → world → (player, ai, combat) → components/core`.
 
@@ -63,6 +84,28 @@ Nada do que é gerado em código é arte final. Pontos de substituição:
 | Materiais/texturas do cenário | `res://assets/materials/<id>.tres` (ex.: `grass.tres`) tem prioridade |
 | Objetos (árvore, carro destruído) | `res://assets/models/<nome>.tscn` tem prioridade em `PropFactory` |
 | Sons e música | `res://assets/sounds/<id>.ogg` / `res://assets/music/<id>.ogg` têm prioridade sobre o placeholder sintetizado |
+
+## Salvamento (`scripts/save/save_system.gd`)
+
+Arquivo: `user://saves/main.json`, com backup `main.json.bak`.
+
+```json
+{"format": "zs-save", "version": 1, "saved_at": 1764380000, "checksum": "<md5 de data>", "data": "<JSON da Session>"}
+```
+
+- **Gravação:** escreve `main.json.tmp`, relê e valida, move o save atual para `.bak` e só então promove o
+  `.tmp`. Uma interrupção no meio nunca deixa o jogador sem um save válido.
+- **Carregamento:**
+  - valida o formato, a versão e o checksum;
+  - se o arquivo principal falhar, usa o `.bak`;
+  - arquivos inválidos são renomeados para `.corrupt-<data>`, nunca apagados;
+  - saves de versão **mais nova** são recusados sem tocar no arquivo;
+  - versões antigas passam pelas `migrations` (versão → função); sem migração registrada, o save não é
+    carregado às cegas.
+- **Novo jogo:** o save atual vira `main.json.old`.
+- **Automático:** a cada 60 s, ao ativar a base, ao concluir missão, ao morrer ou renascer, ao voltar ao
+  menu e quando o app vai para segundo plano. **Manual:** no menu de pausa e no descanso da base.
+- As configurações ficam à parte, em `user://settings.cfg` (gravação atômica).
 
 ## Camadas de física
 
