@@ -13,7 +13,7 @@ Legenda: ✅ implementado e testado · 🟡 parcial · ⏳ não iniciado · ❓ 
 | 5. Base e progressão | ✅ | Ativação, armazém, descanso, loja, oficina, XP, níveis, moedas, bônus, habilidades |
 | 6. Missões | ✅ | Exploração, combate, horda (aviso, preparação, ondas, defesa), recompensas, desbloqueio |
 | 7. Conteúdo e apresentação | ✅ 🟡 | 3 personagens, especial, chefe, HUD, minimapa, mapa, PT/EN. Áudio: sistema completo, **sons provisórios** |
-| 8. Testes e otimização | ✅ 🟡 | Salvar/carregar, offline, desempenho da lógica, exportação Android no CI, preset iOS. Medição em aparelho real: pendente |
+| 8. Testes e otimização | ✅ 🟡 | Salvar/carregar, offline, desempenho da lógica, **APK exportado no CI** (57,8 MB, Android 7.0+), preset iOS. Medição em aparelho real: pendente |
 
 ## Fora do MVP ou pendente
 

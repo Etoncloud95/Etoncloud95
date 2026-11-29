@@ -1,29 +1,113 @@
 # Vila da Última Luz (título provisório)
 
-Jogo mobile de sobrevivência zumbi em **Godot 4.7** (GDScript, 3D, personagens pixelados 2.5D,
-câmera em terceira pessoa, 100% offline). Android primeiro; projeto preparado para iOS.
+Jogo mobile de sobrevivência zumbi em terceira pessoa: mundo 3D, personagens pixelados 2.5D, exploração,
+combate arcade, base, missões, hordas, progressão e funcionamento 100% offline.
+Android primeiro; projeto preparado para iOS. **Arte e áudio atuais são provisórios.**
 
 ![dia](docs/screenshots/dia.png)
 
-## Estado
+## Versão do Godot
 
-Etapas 1 (estrutura e protótipo) e 2 (combate) concluídas e testadas (51 testes automatizados).
-Detalhes em [`docs/STATUS.md`](docs/STATUS.md). Arte e áudio são **provisórios** (gerados em código).
+**Godot 4.7.2 (stable)**, edição padrão (não .NET), em GDScript com o renderizador **GL Compatibility**.
+Use exatamente a 4.7.x; versões 4.x mais antigas podem não abrir o projeto.
 
-## Documentos
+## Abrir o projeto
 
-- [`docs/STATUS.md`](docs/STATUS.md): o que está pronto, parcial e pendente
-- [`docs/DECISIONS.md`](docs/DECISIONS.md): decisões provisórias e pendências de design
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): pastas, módulos e como substituir os assets provisórios
-- [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md): perfis de aparelho e metas de desempenho
+1. Baixe o Godot 4.7.2 em <https://godotengine.org/download>.
+2. No Gerenciador de Projetos, clique em **Importar** e escolha `zombie-survival/project.godot`.
+3. Na primeira abertura o Godot importa os recursos e gera as traduções (alguns segundos).
 
-## Rodar (na nuvem do Claude Code ou em qualquer Linux)
+Sem computador (pela nuvem do Claude Code): rode `bash tools/godot-cloud/setup.sh` na raiz do repositório
+e use os comandos abaixo em modo headless.
+
+## Executar no computador
+
+- No editor: **F5** (a cena principal é a tela inicial).
+- Pela linha de comando: `godot --path zombie-survival`
+- Controles no PC (depuração): WASD mover · Shift correr · J atacar · K ou botão direito mirar ·
+  E interagir · Espaço esquivar · Q trocar arma · R recarregar · F habilidade · I mochila · M mapa ·
+  Esc pausa. O mouse simula o toque nos botões da tela.
+
+## Testes automatizados
 
 ```bash
-bash ../tools/godot-cloud/setup.sh                       # instala o Godot (uma vez por sessão)
-godot --headless --import --path .                       # importa recursos e traduções
-godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn   # testes
+cd zombie-survival
+godot --headless --import --path .                                                  # 1ª vez
+godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn        # 90 testes
+godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn -- test_save   # uma suíte
+godot --headless --fixed-fps 60 --path . res://scenes/tests/soak_run.tscn           # rodada longa
+xvfb-run -a godot --rendering-driver opengl3 --path . res://scenes/tests/visual_capture.tscn -- /tmp/caps
 ```
 
-Controles no PC (para depuração): WASD mover · Shift correr · J atacar · K/botão direito mirar ·
-E interagir · Espaço esquivar · Q trocar arma · R recarregar · I mochila · Esc pausa.
+Resultados e cobertura: [`docs/TESTS.md`](docs/TESTS.md).
+
+## Testar no Android
+
+**Pelo GitHub, sem computador:** cada push que altera `zombie-survival/` roda o workflow
+**"Godot zombie-survival (testes + APK)"** (`.github/workflows/godot-android.yml`). Ele roda os testes e
+exporta um APK de depuração. Para instalar pelo navegador do celular:
+
+1. GitHub → aba **Actions** → abra a execução mais recente desse workflow.
+2. Em **Artifacts**, baixe `zombie-survival-debug-apk` (vem compactado em .zip).
+3. Extraia o `.apk` (o app Arquivos do Android abre .zip), toque nele e permita "instalar apps
+   desconhecidos" quando o sistema pedir.
+
+**Pelo editor:** Editor → Configurações do Editor → Exportar → Android: indique o caminho do Android SDK e
+do Java 17 e uma keystore de depuração. Depois, Projeto → Exportar → **Android** → "Exportar projeto" (ou
+o ícone de execução remota com o celular ligado via USB e com depuração USB ativada).
+
+O APK não pede permissão de internet (o CI verifica isso).
+
+## Exportar o jogo
+
+- **Android:** preset `Android` em `export_presets.cfg` (arm64-v8a + armeabi-v7a, paisagem, sem internet).
+  Para a Play Store: crie uma keystore de *release*, preencha-a no preset e use "Export Release"
+  (formato AAB: ative `gradle_build/use_gradle_build` e `export_format = AAB`).
+- **iOS:** preset `iOS` pronto (bundle `com.etoncloud95.lastlightvillage`). Exportar exige **macOS +
+  Xcode + conta Apple Developer** (preencha o Team ID). O renderizador GL Compatibility funciona no iOS.
+
+## Organização dos recursos
+
+```
+zombie-survival/
+  data/           balanceamento e regras (JSON): edite aqui, não no código
+  localization/   strings.csv (chave, en, pt_BR)
+  assets/         arte e áudio FINAIS (hoje vazio; tudo é gerado em código)
+    models/       <nome>.tscn substitui o objeto provisório de mesmo nome (tree, car_wreck…)
+    materials/    <id>.tres substitui o material provisório (grass, brick, wood…)
+    sounds/       <id>.ogg/.wav substitui o som sintetizado (shot_pistol, step, zombie_growl…)
+    music/        music_day.ogg, music_night.ogg
+  scenes/         cenas (.tscn): ui/, world/, tests/
+  scripts/        código por sistema (ver abaixo)
+  tests/          testes automatizados
+  docs/           documentação
+```
+
+Os sprites dos personagens podem ser substituídos por um `SpriteFrames` com as animações
+`<anim>_<vista>` (ver `docs/ARCHITECTURE.md`).
+
+## Principais módulos
+
+| Sistema | Onde |
+|---|---|
+| Configuração / dados | `scripts/core/config.gd` + `data/` |
+| Sinais globais | `scripts/core/events.gd` |
+| Sessão (estado salvo) | `scripts/core/session.gd`, `scripts/progression/` |
+| Salvamento | `scripts/save/save_system.gd` |
+| Jogador, câmera | `scripts/player/player.gd`, `scripts/camera/follow_camera.gd` |
+| Armas e mira | `scripts/combat/` |
+| Zumbis, surgimento | `scripts/ai/zombie.gd`, `scripts/ai/spawn_manager.gd` |
+| Inventário | `scripts/inventory/inventory.gd` |
+| Morte e recuperação | `scripts/death/` |
+| Base, loja, fabricação | `scripts/base/` |
+| Missões e horda | `scripts/missions/mission_system.gd` |
+| Mundo / região / dia-noite | `scripts/world/` |
+| Visual pixelado | `scripts/visual/` |
+| Interface | `scripts/ui/` |
+| Áudio | `scripts/core/audio_manager.gd` |
+
+## Documentação
+
+[GDD](docs/GDD.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roteiro](docs/ROADMAP.md) ·
+[Testes](docs/TESTS.md) · [Histórico](docs/CHANGELOG.md) · [Decisões pendentes](docs/PENDING_DECISIONS.md) ·
+[Desempenho](docs/PERFORMANCE.md)

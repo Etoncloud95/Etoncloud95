@@ -26,7 +26,9 @@ Mede apenas a **lógica** (física, IA, navegação) — a renderização só po
 
 | Teste | Resultado |
 |---|---|
-| 30 zumbis perseguindo o jogador (`test_ai.test_performance_30_zombies_chasing`) | ver docs/STATUS.md (último resultado) |
+| 30 zumbis perseguindo o jogador (`test_ai.test_performance_30_zombies_chasing`) | **2,2 ms/quadro** de física (meta do perfil alto: ≤ 4 ms) |
+| Rodada longa de 90 s, com até 22 zumbis à noite, morte e renascimento (`tests/soak_run.tscn`) | sem erros; em 60 FPS fixos, roda em ~12 s de tempo real |
+| Suíte completa (90 testes; a maioria monta a região inteira + navmesh) | ~19 s no servidor; ~16 s no CI do GitHub |
 
 **Pendente:** medir FPS/memória em aparelhos reais dos três perfis (requer build Android — etapa de exportação).
 
@@ -39,9 +41,11 @@ Mede apenas a **lógica** (física, IA, navegação) — a renderização só po
 - Texturas de cenário 16×16 com filtro "nearest" (memória mínima).
 - Renderizador GL Compatibility; MSAA desligado; sombras desligadas no perfil `low`.
 - Neblina limita a distância de visão útil; câmera com `far = 160 m`.
+- Distância de desenho de árvores e rochas por perfil: baixo 55 m, médio 80 m, alto 120 m.
 
 ## Ainda não implementado (planejado)
 
-- Carregamento por setores (o MVP tem uma única região).
-- Ajuste automático de qualidade por perfil (hoje a qualidade só liga/desliga sombras).
+- Carregamento por setores (o MVP tem uma única região; D-26).
+- Detecção automática do perfil do aparelho (hoje o jogador escolhe a qualidade, que controla sombras e
+  distância de desenho).
 - Limite de partículas configurável por perfil.

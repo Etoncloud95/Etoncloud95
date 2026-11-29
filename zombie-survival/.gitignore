@@ -1,5 +1,4 @@
 # Godot 4
 .godot/
-*.translation
 /android/
 export_presets.cfg.bak
