@@ -7,7 +7,7 @@ const KEYS := {
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 	"run": [KEY_SHIFT], "attack": [KEY_J], "aim": [KEY_K], "interact": [KEY_E],
 	"dodge": [KEY_SPACE], "inventory": [KEY_I, KEY_TAB], "switch_weapon": [KEY_Q],
-	"reload": [KEY_R], "skill": [KEY_F], "pause": [KEY_ESCAPE, KEY_P],
+	"reload": [KEY_R], "skill": [KEY_F], "pause": [KEY_ESCAPE, KEY_P], "map": [KEY_M],
 }
 
 

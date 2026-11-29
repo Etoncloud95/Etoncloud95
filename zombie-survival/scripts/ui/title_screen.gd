@@ -43,7 +43,15 @@ func _build() -> void:
 	var sub := UiTheme.label(tr("GAME_SUBTITLE"), 24)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu.add_child(sub)
-	_menu.add_child(UiTheme.big_button(tr("BTN_PLAY"), func(): Game.goto(Game.SELECT_SCENE), 380))
+	if SaveSystem.has_save():
+		var info := SaveSystem.save_info()
+		var cont := UiTheme.big_button(tr("BTN_CONTINUE"), _continue, 380)
+		if not info.is_empty():
+			cont.text = tr("BTN_CONTINUE_INFO") % [tr(Config.characters.get(info.character, {}).get("name_key", "")), int(info.level)]
+		_menu.add_child(cont)
+		_menu.add_child(UiTheme.big_button(tr("BTN_NEW_GAME"), _confirm_new, 380))
+	else:
+		_menu.add_child(UiTheme.big_button(tr("BTN_PLAY"), func(): Game.goto(Game.SELECT_SCENE), 380))
 	_menu.add_child(UiTheme.big_button(tr("BTN_SETTINGS"), _open_settings, 380))
 	var survive := UiTheme.big_button(tr("BTN_SURVIVE_MODE"), func(): pass, 380)
 	survive.disabled = true
@@ -54,6 +62,35 @@ func _build() -> void:
 	var ver := UiTheme.label(tr("BUILD_NOTE"), 16, Color(1, 1, 1, 0.5))
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu.add_child(ver)
+
+
+func _continue() -> void:
+	var info := Game.continue_game()
+	if not info.ok:
+		var known := ["newer_version", "checksum_mismatch", "invalid_format", "invalid_data"]
+		if info.error in known:
+			_alert(tr("LOAD_FAILED_" + String(info.error).to_upper()))
+		else:
+			_alert(tr("LOAD_FAILED_GENERIC") % info.error)
+
+
+func _confirm_new() -> void:
+	var d := ConfirmationDialog.new()
+	d.theme = UiTheme.get_theme()
+	d.dialog_text = tr("NEW_GAME_CONFIRM")
+	d.ok_button_text = tr("BTN_CONFIRM")
+	d.cancel_button_text = tr("BTN_BACK")
+	d.confirmed.connect(func(): Game.goto(Game.SELECT_SCENE))
+	add_child(d)
+	d.popup_centered(Vector2i(720, 260))
+
+
+func _alert(text: String) -> void:
+	var d := AcceptDialog.new()
+	d.theme = UiTheme.get_theme()
+	d.dialog_text = text
+	add_child(d)
+	d.popup_centered(Vector2i(720, 260))
 
 
 func _open_settings() -> void:

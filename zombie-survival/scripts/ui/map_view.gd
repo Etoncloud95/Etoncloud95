@@ -1,0 +1,105 @@
+## Desenha o mapa da região (minimapa centrado no jogador ou mapa completo).
+## Marcadores: jogador, base, depósitos de morte, locais (descobertos / "?"),
+## área bloqueada, chefe e zumbis próximos (só no minimapa).
+class_name MapView
+extends Control
+
+var world: Node  # GameWorld
+var full := false
+## Metros visíveis do centro até a borda no minimapa.
+var mini_range := 45.0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
+
+
+func _process(_d: float) -> void:
+	if is_visible_in_tree():
+		queue_redraw()
+
+
+func _scale() -> float:
+	if full:
+		return minf(size.x, size.y) / (RegionDemo.HALF * 2.0)
+	return minf(size.x, size.y) / (mini_range * 2.0)
+
+
+func _center() -> Vector2:
+	if full or world == null or world.player == null:
+		return Vector2.ZERO
+	return Vector2(world.player.global_position.x, world.player.global_position.z)
+
+
+## Mundo (x, z) -> coordenadas locais do controle.
+func to_local_map(p: Vector2) -> Vector2:
+	return size / 2.0 + (p - _center()) * _scale()
+
+
+func _draw() -> void:
+	if world == null or world.region == null:
+		return
+	var sc := _scale()
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.07, 0.05, 0.85))
+	for sh in world.region.map_shapes:
+		if sh.has("rect"):
+			var r: Rect2 = sh.rect
+			draw_rect(Rect2(to_local_map(r.position), r.size * sc), sh.color)
+		elif full or sh.radius > 0.0:
+			draw_circle(to_local_map(sh.dot), maxf(sh.radius * sc, 1.0), sh.color)
+	var font := ThemeDB.fallback_font
+	var fs := 18 if full else 12
+	# área bloqueada
+	var ws: WorldState = Session.world_state
+	if not ws.is_region_unlocked("east_outskirts"):
+		var e := RegionDemo.EAST
+		var rr := Rect2(to_local_map(e.position), e.size * sc)
+		draw_rect(rr, Color(0.8, 0.1, 0.1, 0.35))
+		draw_rect(rr, Color(0.9, 0.2, 0.2), false, 2.0)
+	# locais
+	for id in world.region.pois:
+		var p3: Vector3 = world.region.pois[id]
+		var lp := to_local_map(Vector2(p3.x, p3.z))
+		if ws.is_discovered(id):
+			draw_circle(lp, 5.0, Color(1, 0.9, 0.4))
+			if full:
+				var name_txt := tr(Config.world.pois[id].name_key)
+				draw_string_outline(font, lp + Vector2(8, 6), name_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color.BLACK)
+				draw_string(font, lp + Vector2(8, 6), name_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+		else:
+			draw_string_outline(font, lp + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 4, 4, Color.BLACK)
+			draw_string(font, lp + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 4, Color(1, 1, 1, 0.8))
+	# bases
+	for b in world.get_tree().get_nodes_in_group("bases"):
+		var bp := to_local_map(Vector2(b.global_position.x, b.global_position.z))
+		var col := Color(0.3, 1.0, 0.4) if b.is_active() else Color(0.6, 0.6, 0.6)
+		draw_rect(Rect2(bp - Vector2(7, 7), Vector2(14, 14)), col)
+		draw_rect(Rect2(bp - Vector2(7, 7), Vector2(14, 14)), Color.BLACK, false, 2.0)
+	# depósitos de morte
+	for d in world.get_tree().get_nodes_in_group("deposits"):
+		var dp := to_local_map(Vector2(d.global_position.x, d.global_position.z))
+		draw_circle(dp, 7.0, Color(0.3, 0.9, 1.0))
+		draw_arc(dp, 7.0, 0, TAU, 16, Color.BLACK, 2.0)
+		if full:
+			draw_string(font, dp + Vector2(10, 6), "#%d" % d.death_number, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.3, 0.9, 1.0))
+	# zumbis próximos (minimapa) e chefe (sempre)
+	if world.spawner:
+		for z in world.spawner.active:
+			if not z.is_alive():
+				continue
+			var boss: bool = z.def.get("category") == "boss"
+			if not full or boss:
+				var zp := to_local_map(Vector2(z.global_position.x, z.global_position.z))
+				if Rect2(Vector2.ZERO, size).has_point(zp):
+					draw_circle(zp, 6.0 if boss else 3.0, Color(0.9, 0.15, 0.1))
+	# jogador (seta)
+	var pl: Node3D = world.player
+	var pp := to_local_map(Vector2(pl.global_position.x, pl.global_position.z))
+	var f := -pl.global_transform.basis.z
+	var dir := Vector2(f.x, f.z).normalized()
+	var side := Vector2(-dir.y, dir.x)
+	var s := 9.0 if full else 7.0
+	draw_colored_polygon(PackedVector2Array([pp + dir * s * 1.4, pp - dir * s + side * s, pp - dir * s * 0.4, pp - dir * s - side * s]), Color.WHITE)
+	draw_polyline(PackedVector2Array([pp + dir * s * 1.4, pp - dir * s + side * s, pp - dir * s * 0.4, pp - dir * s - side * s, pp + dir * s * 1.4]), Color.BLACK, 2.0)
+	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.ACCENT.darkened(0.3), false, 3.0)

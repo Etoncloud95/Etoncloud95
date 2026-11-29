@@ -44,7 +44,9 @@ var world: GameWorld
 ## Cria a região demo real (navmesh incluída), sem zumbis dinâmicos/fixos por padrão.
 func make_world(with_ui := false, fixed := false) -> GameWorld:
 	Game.selected_character = "rafa"
+	Session.new_game("rafa", "normal")
 	world = load("res://scenes/world/demo_region.tscn").instantiate()
+	world.autosave = false
 	world.with_ui = with_ui
 	world.dynamic_spawns = false
 	world.spawn_fixed = fixed

@@ -12,10 +12,23 @@ var selected_character: String = "rafa"
 var mode: String = MODE_NORMAL
 
 
+## Novo jogo: o save anterior é arquivado (.old), nunca apagado em silêncio.
 func start_game(character_id: String, game_mode: String = MODE_NORMAL) -> void:
 	selected_character = character_id
 	mode = game_mode
+	SaveSystem.archive_current()
+	Session.new_game(character_id, game_mode)
 	goto(WORLD_SCENE)
+
+
+## Continuar: carrega o save (com fallback para o backup). Retorna o relatório do carregamento.
+func continue_game() -> Dictionary:
+	var info := SaveSystem.load_game()
+	if info.ok:
+		selected_character = Session.character
+		mode = Session.mode
+		goto(WORLD_SCENE)
+	return info
 
 
 func goto(path: String) -> void:

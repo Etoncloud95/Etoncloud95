@@ -130,10 +130,18 @@ func find_spawn_point() -> Vector3:
 			if q.distance_to(p) > 3.0:
 				continue
 			p = q
-		if not bounds.has_point(p):
+		if not bounds.has_point(p) or in_safe_zone(p):
 			continue
 		return p
 	return Vector3.INF
+
+
+## Bases ativas são zonas seguras: nada surge dentro do raio delas.
+func in_safe_zone(p: Vector3) -> bool:
+	for b in get_tree().get_nodes_in_group("bases"):
+		if b.safe_radius() > 0.0 and b.global_position.distance_to(p) < b.safe_radius():
+			return true
+	return false
 
 
 func _update_lod_and_despawn() -> void:
@@ -142,7 +150,7 @@ func _update_lod_and_despawn() -> void:
 	var despawn: float = _cfg.despawn_dist
 	for z: Zombie in active.duplicate():
 		var d := z.global_position.distance_to(ppos)
-		if d > despawn and not z.get_meta("fixed", false) and z.state != Zombie.State.CHASE:
+		if d > despawn and not z.get_meta("fixed", false) and z.state != Zombie.State.CHASE and z.objective == null:
 			_recycle(z)
 			continue
 		var is_far := d > far

@@ -12,6 +12,8 @@ config/icon="res://icon.svg"
 
 Config="*res://scripts/core/config.gd"
 Events="*res://scripts/core/events.gd"
+Session="*res://scripts/core/session.gd"
+SaveSystem="*res://scripts/save/save_system.gd"
 Settings="*res://scripts/core/settings.gd"
 Game="*res://scripts/core/game_state.gd"
 Audio="*res://scripts/core/audio_manager.gd"

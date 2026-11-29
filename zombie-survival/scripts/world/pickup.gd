@@ -63,6 +63,17 @@ func interact(who: Node) -> void:
 	collected.emit(self)
 
 
+func get_state() -> Dictionary:
+	return {"available": available, "respawn_left": _respawn_left}
+
+
+func set_state(st: Dictionary) -> void:
+	available = bool(st.get("available", true))
+	_respawn_left = float(st.get("respawn_left", 0.0))
+	if visual_root:
+		visual_root.visible = available
+
+
 func _process(delta: float) -> void:
 	if available and visual_root and visual_root.has_meta("bob"):
 		_bob_t += delta

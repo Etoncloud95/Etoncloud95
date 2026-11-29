@@ -1,0 +1,12 @@
+{
+  "_comment": "XP para o próximo nível = xp_base * nível^xp_exponent. Bônus por nível acima do 1.",
+  "xp_base": 100, "xp_exponent": 1.4, "max_level": 20,
+  "per_level": {"health": 0.06, "damage": 0.04, "accuracy": 0.04, "speed": 0.015},
+  "xp": {"discover_location": 40, "region_unlocked": 100},
+  "skills": {
+    "adrenaline": {"name_key": "SKILL_ADRENALINE", "desc_key": "SKILL_ADRENALINE_DESC", "unlock_level": 3, "active": true,
+      "energy_cost": 30, "duration": 6.0, "cooldown": 30.0, "speed_mult": 1.35, "melee_mult": 1.5},
+    "eagle_eye": {"name_key": "SKILL_EAGLE_EYE", "desc_key": "SKILL_EAGLE_EYE_DESC", "unlock_level": 5, "active": false,
+      "aim_range_mult": 1.25}
+  }
+}

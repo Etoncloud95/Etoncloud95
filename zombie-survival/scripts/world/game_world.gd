@@ -1,5 +1,6 @@
 ## Orquestra uma partida: constrói a região, o ambiente, o jogador, a câmera,
-## o surgimento de zumbis e a interface. Não contém regras de combate/IA.
+## os sistemas (surgimento, morte, missões) e a interface; aplica e captura o
+## estado salvo (Session). Não contém regras de combate/IA.
 class_name GameWorld
 extends Node3D
 
@@ -8,6 +9,7 @@ extends Node3D
 @export var dynamic_spawns := true
 @export var bake_navigation := true
 @export var spawn_fixed := true
+@export var autosave := true
 
 var region: RegionDemo
 var nav_region: NavigationRegion3D
@@ -15,11 +17,17 @@ var player: Player
 var camera_rig: FollowCamera
 var day_night: DayNightCycle
 var spawner: SpawnManager
+var death_system: DeathSystem
+var missions: MissionSystem
 var hud: Node
 var world_env: WorldEnvironment
+var _autosave_left := 60.0
+var _death_handled := false
 
 
 func _ready() -> void:
+	add_to_group("save_capture")
+	Game.selected_character = Session.character
 	_build_environment()
 	nav_region = NavigationRegion3D.new()
 	nav_region.name = "Region"
@@ -31,9 +39,22 @@ func _ready() -> void:
 
 	player = Player.new()
 	player.name = "Player"
-	player.setup(Game.selected_character)
+	player.setup(Session.character)
+	var ps := Session.player_state
+	if ps.has("inventory"):
+		player.inventory = Inventory.new()
+		player.inventory.from_dict(ps.inventory)
 	add_child(player)
 	player.global_position = region.player_spawn
+	if ps.has("position"):
+		player.global_position = Vector3(float(ps.position[0]), float(ps.position[1]), float(ps.position[2]))
+		player.rotation.y = float(ps.get("yaw", 0.0))
+	player.refresh_stats()
+	if ps.has("health"):
+		player.health.current = clampf(float(ps.health), 1.0, player.health.max_health)
+		player.health.changed.emit(player.health.current, player.health.max_health)
+	if ps.has("energy"):
+		player.energy.current = clampf(float(ps.energy), 0.0, player.energy.max_energy)
 
 	camera_rig = FollowCamera.new()
 	camera_rig.name = "CameraRig"
@@ -54,13 +75,135 @@ func _ready() -> void:
 		for fz in region.fixed_zombies:
 			spawner.spawn(fz[0], fz[1], true)
 
+	_apply_pickup_states()
+	if Session.world_state.hour >= 0.0:
+		day_night.set_hour(Session.world_state.hour)
+
+	death_system = DeathSystem.new()
+	death_system.name = "DeathSystem"
+	death_system.world = self
+	add_child(death_system)
+	death_system.restore_deposits()
+
+	missions = MissionSystem.new()
+	missions.name = "MissionSystem"
+	missions.world = self
+	add_child(missions)
+	for b in get_tree().get_nodes_in_group("bases"):
+		b.activated.connect(func(_b): missions.refresh())
+	missions.refresh()
+
+	player.died.connect(_on_player_died)
+	Events.enemy_killed.connect(_on_enemy_killed)
+	Session.progression.leveled_up.connect(_on_level_up)
 	Events.night_state_changed.connect(_on_night_changed)
+	_autosave_left = float(Config.b("save.autosave_interval_sec", 60.0))
 	if with_ui:
 		hud = load("res://scripts/ui/hud.gd").new()
 		hud.name = "HUD"
 		add_child(hud)
 		hud.bind(self)
 	Audio.play_music("music_day")
+
+
+func _exit_tree() -> void:
+	if Session.progression.leveled_up.is_connected(_on_level_up):
+		Session.progression.leveled_up.disconnect(_on_level_up)
+
+
+# ------------------------------------------------------------ progressão / morte
+
+func _on_enemy_killed(enemy: Node, killer: Node) -> void:
+	if killer != player:
+		return
+	var xp := int(enemy.def.get("xp", 0))
+	Session.progression.add_xp(xp)
+	Session.progression.add_coins(int(enemy.def.get("coins", 0)))
+	Events.xp_gained.emit(xp, "kill")
+
+
+func _on_level_up(level: int) -> void:
+	player.refresh_stats()
+	Audio.play("heal", null, 1.2)
+	Events.message("MSG_LEVEL_UP", [level])
+	for id in Session.progression.cfg().skills:
+		if int(Session.progression.skill_def(id).unlock_level) == level:
+			Events.message("MSG_SKILL_UNLOCKED", [tr(Session.progression.skill_def(id).name_key)])
+
+
+func _on_player_died() -> void:
+	if _death_handled:
+		return
+	_death_handled = true
+	death_system.on_player_died(player)
+	if autosave:
+		SaveSystem.save_game("death")
+
+
+## Renasce na base ativa (ou no início da região).
+func respawn_player() -> void:
+	death_system.respawn(player)
+	_death_handled = false
+	if autosave:
+		SaveSystem.save_game("respawn")
+
+
+func respawn_point() -> Vector3:
+	for b in get_tree().get_nodes_in_group("bases"):
+		if b.is_active():
+			return b.respawn_point()
+	return region.player_spawn
+
+
+## Garante um chefe vivo na arena (missão de combate).
+func ensure_boss() -> Zombie:
+	for z in spawner.active:
+		if z.type_id == "colossus" and z.is_alive():
+			return z
+	return spawner.spawn("colossus", region.boss_spawn, true)
+
+
+# ------------------------------------------------------------ estado salvo
+
+func _apply_pickup_states() -> void:
+	var states: Dictionary = Session.world_state.pickups
+	for p in get_tree().get_nodes_in_group("pickups"):
+		if p.pickup_id != "" and states.has(p.pickup_id):
+			p.set_state(states[p.pickup_id])
+
+
+## Copia o estado vivo do mundo para a Session (antes de salvar).
+func capture_to_session() -> void:
+	if player == null:
+		return
+	var pos := player.global_position
+	if not player.is_alive():
+		pos = respawn_point()
+	Session.player_state = {"position": [pos.x, pos.y, pos.z], "yaw": player.rotation.y,
+		"health": maxf(player.health.current, player.health.max_health * 0.25) if not player.is_alive() else player.health.current,
+		"energy": player.energy.current, "inventory": player.inventory.to_dict()}
+	var states := {}
+	for p in get_tree().get_nodes_in_group("pickups"):
+		if p.pickup_id != "":
+			states[p.pickup_id] = p.get_state()
+	Session.world_state.pickups = states
+	Session.world_state.hour = day_night.hour
+
+
+func _process(delta: float) -> void:
+	if not autosave:
+		return
+	_autosave_left -= delta
+	if _autosave_left <= 0.0:
+		_autosave_left = float(Config.b("save.autosave_interval_sec", 60.0))
+		if player.is_alive():
+			SaveSystem.save_game("auto")
+
+
+func _notification(what: int) -> void:
+	if autosave and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT):
+		if is_inside_tree() and player:
+			SaveSystem.save_game("app_paused")
 
 
 func _build_environment() -> void:
@@ -118,6 +261,3 @@ func _on_night_changed(n: bool) -> void:
 	Audio.play_music("music_night" if n else "music_day")
 
 
-## Reinicia após a morte (temporário até o DeathSystem — ver docs/STATUS.md).
-func restart() -> void:
-	Game.goto(Game.WORLD_SCENE)

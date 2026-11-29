@@ -19,6 +19,12 @@ var _marker: Control
 var _overlay: Control  # menu aberto no momento
 var _death: Control
 var _reload_bar: ProgressBar
+var _xp_bar: ProgressBar
+var _level_label: Label
+var _coins_label: Label
+var _tracker: VBoxContainer
+var _banner: Label
+var minimap: MapView
 var _reload_total := 0.0
 var _reload_left := 0.0
 
@@ -66,6 +72,19 @@ func bind(w: Node) -> void:
 	_reload_bar.custom_minimum_size = Vector2(200, 10)
 	_reload_bar.visible = false
 	stats.add_child(_reload_bar)
+	var xp_row := HBoxContainer.new()
+	xp_row.add_theme_constant_override("separation", 10)
+	_level_label = UiTheme.label("", 20, UiTheme.ACCENT)
+	xp_row.add_child(_level_label)
+	_xp_bar = _bar(Color("#8e6bd1"))
+	_xp_bar.custom_minimum_size = Vector2(170, 14)
+	_xp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	xp_row.add_child(_xp_bar)
+	_coins_label = UiTheme.label("", 20, UiTheme.ENERGY)
+	xp_row.add_child(_coins_label)
+	stats.add_child(xp_row)
+	_tracker = VBoxContainer.new()
+	stats.add_child(_tracker)
 
 	# relógio (topo-centro)
 	_clock = UiTheme.label("", 26)
@@ -91,6 +110,29 @@ func bind(w: Node) -> void:
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(_prompt)
 
+	# minimapa (topo-direita, abaixo dos botões)
+	minimap = MapView.new()
+	minimap.world = w
+	minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	minimap.position = Vector2(-200, 100)
+	minimap.size = Vector2(176, 176)
+	minimap.custom_minimum_size = Vector2(176, 176)
+	minimap.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	root.add_child(minimap)
+	minimap.offset_left = -200
+	minimap.offset_right = -24
+	minimap.offset_top = 100
+	minimap.offset_bottom = 276
+
+	# aviso de horda
+	_banner = UiTheme.label("", 34, UiTheme.DANGER)
+	_banner.set_anchors_preset(Control.PRESET_CENTER)
+	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.position.y = -170
+	_banner.visible = false
+	root.add_child(_banner)
+
 	touch = TouchControls.new()
 	touch.visible = Settings.touch_controls_visible()
 	root.add_child(touch)
@@ -111,9 +153,17 @@ func bind(w: Node) -> void:
 	player.interaction_target_changed.connect(_on_interaction_target)
 	player.died.connect(_on_player_died)
 	Events.hud_message.connect(_on_message)
+	Events.open_recovery.connect(open_recovery)
+	Events.open_base.connect(open_base)
+	Events.mission_updated.connect(func(_id): _refresh_tracker())
+	Session.progression.xp_changed.connect(func(_x, _l, _n): _refresh_progress())
+	Session.progression.coins_changed.connect(func(_c): _refresh_progress())
+	w.death_system.respawned.connect(_on_respawned)
 	Events.time_of_day_changed.connect(_on_time)
 	Settings.changed.connect(func(): touch.visible = Settings.touch_controls_visible())
 	_refresh_weapon()
+	_refresh_progress()
+	_refresh_tracker()
 
 
 func _bar(color: Color) -> ProgressBar:
@@ -157,6 +207,29 @@ func _refresh_weapon() -> void:
 		_ammo_label.add_theme_color_override("font_color", UiTheme.TEXT)
 
 
+func _refresh_progress() -> void:
+	var pr := Session.progression
+	_level_label.text = tr("HUD_LEVEL") % pr.level
+	_xp_bar.max_value = pr.xp_to_next()
+	_xp_bar.value = pr.xp
+	_coins_label.text = tr("HUD_COINS") % pr.coins
+	touch.skill_locked = pr.active_skill() == ""
+
+
+func _refresh_tracker() -> void:
+	if world.missions == null:
+		return
+	for c in _tracker.get_children():
+		c.queue_free()
+	for id in world.missions.active_missions():
+		var l := UiTheme.label("▶ %s: %s" % [tr(world.missions.def(id).name_key), world.missions.objective_text(id)], 18, Color("#cfe3a0"))
+		_tracker.add_child(l)
+	var h: Dictionary = world.missions.horde
+	_banner.visible = not h.is_empty() and h.phase in ["prep", "break"]
+	if _banner.visible:
+		_banner.text = tr("BANNER_HORDE") % ceili(h.time_left) if h.phase == "prep" else tr("BANNER_HORDE_BREAK") % ceili(h.time_left)
+
+
 func _on_time(hour: float, night: bool) -> void:
 	_clock.text = "%s %02d:%02d" % [tr("HUD_NIGHT") if night else tr("HUD_DAY"), int(hour), int(fmod(hour, 1.0) * 60.0)]
 
@@ -197,6 +270,7 @@ func _process(delta: float) -> void:
 		_reload_bar.max_value = _reload_total
 		_reload_bar.value = _reload_total - _reload_left
 	touch.run_active = player.running
+	touch.skill_text = ("%d" % ceili(player.skill_cooldown_left())) if player.skill_cooldown_left() > 0.0 else ""
 	touch.queue_redraw()
 	_marker.queue_redraw()
 	if Input.is_action_just_pressed("pause"):
@@ -204,6 +278,11 @@ func _process(delta: float) -> void:
 			close_overlay()
 		elif _death == null:
 			open_pause()
+	if Input.is_action_just_pressed("map") and _death == null:
+		if _overlay is MapPanel:
+			close_overlay()
+		elif _overlay == null:
+			open_map()
 	if Input.is_action_just_pressed("inventory") and _death == null:
 		if _overlay is InventoryPanel:
 			close_overlay()
@@ -277,9 +356,45 @@ func open_pause() -> void:
 	v.add_child(t)
 	v.add_child(UiTheme.big_button(tr("BTN_RESUME"), close_overlay))
 	v.add_child(UiTheme.big_button(tr("BTN_INVENTORY"), open_inventory))
+	v.add_child(UiTheme.big_button(tr("BTN_MISSIONS"), open_missions))
+	v.add_child(UiTheme.big_button(tr("BTN_MAP"), open_map))
+	v.add_child(UiTheme.big_button(tr("BTN_SAVE"), func():
+		Events.message("MSG_SAVED" if SaveSystem.save_game("manual") else "MSG_SAVE_FAILED")
+		close_overlay()))
 	v.add_child(UiTheme.big_button(tr("BTN_SETTINGS"), open_settings))
-	v.add_child(UiTheme.big_button(tr("BTN_QUIT_TITLE"), func(): Game.goto(Game.TITLE_SCENE)))
+	v.add_child(UiTheme.big_button(tr("BTN_QUIT_TITLE"), func():
+		if world.autosave:
+			SaveSystem.save_game("quit")
+		Game.goto(Game.TITLE_SCENE)))
 	_open(panel)
+
+
+func open_missions() -> void:
+	var p := MissionsPanel.new()
+	_open(p)
+	p.open(world.missions)
+	p.closed.connect(close_overlay)
+
+
+func open_map() -> void:
+	var p := MapPanel.new()
+	_open(p)
+	p.open(world)
+	p.closed.connect(close_overlay)
+
+
+func open_recovery(dep: Node) -> void:
+	var p := RecoveryPanel.new()
+	_open(p)
+	p.open(dep, player)
+	p.closed.connect(close_overlay)
+
+
+func open_base(b: Node) -> void:
+	var p := BasePanel.new()
+	_open(p)
+	p.open(b, player, world.missions)
+	p.closed.connect(close_overlay)
 
 
 func open_settings() -> void:
@@ -294,6 +409,9 @@ func _on_player_died() -> void:
 	touch.release_all()
 	touch.visible = false
 	await get_tree().create_timer(1.6).timeout
+	if not is_inside_tree() or player.is_alive():
+		return
+	var report: Dictionary = world.death_system.last_report
 	_death = ColorRect.new()
 	_death.color = Color(0.25, 0, 0, 0.6)
 	_death.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -303,13 +421,32 @@ func _on_player_died() -> void:
 	v.set_anchors_preset(Control.PRESET_CENTER)
 	v.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	v.grow_vertical = Control.GROW_DIRECTION_BOTH
-	v.add_theme_constant_override("separation", 20)
+	v.add_theme_constant_override("separation", 18)
 	_death.add_child(v)
 	var t := UiTheme.label(tr("DEATH_TITLE"), 56, UiTheme.DANGER)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var note := UiTheme.label(tr("DEATH_TEMP_NOTE"), 20)
+	var msg := ""
+	if report.get("mode", "normal") == "survive":
+		msg = tr("DEATH_SURVIVE_ALL_LOST")
+	elif int(report.get("deposit_id", 0)) > 0:
+		msg = tr("DEATH_DEPOSIT") % [int(report.lost_units), Session.world_state.deaths]
+	else:
+		msg = tr("DEATH_NOTHING_LOST")
+	var note := UiTheme.label(msg, 24)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size.x = 700
 	v.add_child(note)
-	v.add_child(UiTheme.big_button(tr("BTN_RESTART"), func(): world.restart()))
+	var where := UiTheme.label(tr("DEATH_RESPAWN_BASE") if world.respawn_point() != world.region.player_spawn else tr("DEATH_RESPAWN_START"), 20, Color(1, 1, 1, 0.8))
+	where.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(where)
+	v.add_child(UiTheme.big_button(tr("BTN_RESPAWN"), func(): world.respawn_player()))
 	v.add_child(UiTheme.big_button(tr("BTN_QUIT_TITLE"), func(): Game.goto(Game.TITLE_SCENE)))
+
+
+func _on_respawned() -> void:
+	if _death:
+		_death.queue_free()
+		_death = null
+	touch.visible = Settings.touch_controls_visible()

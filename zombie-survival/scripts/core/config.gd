@@ -8,6 +8,12 @@ var weapons: Dictionary = {}
 var enemies: Dictionary = {}
 var items: Dictionary = {}
 var starting_loadout: Dictionary = {}
+var progression: Dictionary = {}
+var bases: Dictionary = {}
+var recipes: Dictionary = {}
+var missions: Dictionary = {}
+var world: Dictionary = {}
+var rules: Dictionary = {}  # modalidade -> regras (normal, survive)
 var load_errors: PackedStringArray = []
 
 
@@ -23,6 +29,12 @@ func reload() -> void:
 	enemies = _strip(_load_json("res://data/enemies.json"))
 	items = _strip(_load_json("res://data/items.json"))
 	starting_loadout = _load_json("res://data/starting_loadout.json")
+	progression = _load_json("res://data/progression.json")
+	bases = _strip(_load_json("res://data/bases.json"))
+	recipes = _strip(_load_json("res://data/recipes.json"))
+	missions = _strip(_load_json("res://data/missions.json"))
+	world = _load_json("res://data/world.json")
+	rules = {"normal": _load_json("res://data/rules_normal.json"), "survive": _load_json("res://data/rules_survive.json")}
 
 
 ## Lê um valor de balance.json por caminho "secao.chave".

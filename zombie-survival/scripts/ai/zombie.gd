@@ -9,8 +9,8 @@ signal state_changed(new_state: int)
 signal killed(zombie: Zombie)
 signal despawn_requested(zombie: Zombie)
 
-enum State { PATROL, INVESTIGATE, CHASE, ATTACK, SEARCH, CHARGE, DEAD }
-const STATE_NAMES := ["PATROL", "INVESTIGATE", "CHASE", "ATTACK", "SEARCH", "CHARGE", "DEAD"]
+enum State { PATROL, INVESTIGATE, CHASE, ATTACK, SEARCH, CHARGE, ASSAULT, DEAD }
+const STATE_NAMES := ["PATROL", "INVESTIGATE", "CHASE", "ATTACK", "SEARCH", "CHARGE", "ASSAULT", "DEAD"]
 
 var type_id := "walker"
 var def: Dictionary = {}
@@ -24,6 +24,9 @@ var patrol_radius := 10.0
 ## Tick de IA (segundos). O SpawnManager aumenta para zumbis distantes (LOD).
 var ai_tick := 0.1
 var target: Node3D = null  # jogador
+## Objetivo de horda (ex.: gerador da base). Sem estímulo, o zumbi vai atacá-lo (ASSAULT).
+var objective: Node3D = null
+var _attack_target: Node3D = null
 
 var _shape: CollisionShape3D
 var _tick_left := 0.0
@@ -105,6 +108,8 @@ func setup(id: String, spawn_pos: Variant = null) -> void:
 	_attack_cd = 0.0
 	_windup = -1.0
 	_dead_time = 0.0
+	objective = null
+	_attack_target = null
 	velocity = Vector3.ZERO
 	visible = true
 	process_mode = Node.PROCESS_MODE_INHERIT
@@ -154,7 +159,7 @@ func _is_night() -> bool:
 
 
 func _on_noise(pos: Vector3, noise_radius: float, source: Node) -> void:
-	if state in [State.DEAD, State.CHASE, State.ATTACK, State.CHARGE] or source == self:
+	if state in [State.DEAD, State.CHASE, State.ATTACK, State.CHARGE, State.ASSAULT] or source == self:
 		return
 	if global_position.distance_to(pos) <= noise_radius * float(def.get("hearing_mult", 1.0)):
 		_last_seen_pos = pos
@@ -199,6 +204,8 @@ func _think(dt: float) -> void:
 		State.PATROL:
 			if sees:
 				_alert()
+			elif _has_objective():
+				_set_state(State.ASSAULT)
 			elif not _has_move_target and _wait <= 0.0:
 				var a := _rng.randf() * TAU
 				_go_to(home + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(2.0, patrol_radius))
@@ -220,16 +227,36 @@ func _think(dt: float) -> void:
 			if state != State.CHASE:
 				return
 			if dist <= float(def.attack_range) + radius and _attack_cd <= 0.0:
+				_attack_target = p
 				_set_state(State.ATTACK)
 				_windup = float(def.attack_windup)
 			else:
 				_go_to(_last_seen_pos if not sees else p.global_position)
+		State.ASSAULT:
+			if sees and p.global_position.distance_to(global_position) < 12.0:
+				_alert()
+			elif not _has_objective():
+				_set_state(State.PATROL)
+			elif global_position.distance_to(objective.global_position) <= _objective_reach() and _attack_cd <= 0.0:
+				_attack_target = objective
+				_set_state(State.ATTACK)
+				_windup = float(def.attack_windup)
+			else:
+				_go_to(objective.global_position)
 		State.SEARCH:
 			if sees:
 				_alert()
 			elif _look_around_done(3.0):
 				home = global_position.lerp(home, 0.5)
 				_set_state(State.PATROL)
+
+
+func _has_objective() -> bool:
+	return objective != null and is_instance_valid(objective) and objective.is_alive()
+
+
+func _objective_reach() -> float:
+	return float(def.attack_range) + radius + 1.0
 
 
 ## Ao chegar ao destino, espera `seconds` olhando em volta; retorna true ao terminar.
@@ -282,23 +309,25 @@ func _act(delta: float) -> void:
 				_wait -= delta
 			elif _has_move_target:
 				dir = _steer()
-		State.CHASE:
+		State.CHASE, State.ASSAULT:
 			speed = float(def.chase_speed)
 			dir = _steer()
 		State.ATTACK:
-			var p := _find_player()
-			if p:
-				_face(p.global_position - global_position, delta)
+			var t: Node3D = _attack_target if is_instance_valid(_attack_target) else _find_player()
+			var is_obj := t != null and t == objective
+			if t:
+				_face(t.global_position - global_position, delta)
 			if _windup > 0.0:
 				_windup -= delta
 				if _windup <= 0.0:
 					visual.play("attack")
 					Audio.play("zombie_attack", global_position)
-					if p and p.is_alive() and global_position.distance_to(p.global_position) <= (float(def.attack_range) + radius) * 1.25:
-						p.take_damage(float(def.damage), self)
+					var reach := (_objective_reach() if is_obj else float(def.attack_range) + radius) * 1.25
+					if t and t.is_alive() and global_position.distance_to(t.global_position) <= reach:
+						t.take_damage(float(def.damage), self)
 					_attack_cd = float(def.attack_interval)
 			elif _attack_cd <= float(def.attack_interval) - 0.35:
-				_set_state(State.CHASE)
+				_set_state(State.ASSAULT if is_obj else State.CHASE)
 		State.CHARGE:
 			_charge_left -= delta
 			dir = _charge_dir

@@ -13,6 +13,16 @@ signal time_of_day_changed(hour: float, is_night: bool)
 signal night_state_changed(is_night: bool)
 signal item_picked(item_id: String, amount: int)
 signal camera_shake(strength: float)
+## Pede à interface para abrir a tela de recuperação de um depósito.
+signal open_recovery(deposit: Node)
+## Pede à interface para abrir o menu de uma base.
+signal open_base(base: Node)
+signal xp_gained(amount: int, reason: String)
+signal location_discovered(poi_id: String)
+signal region_unlocked(region_id: String)
+signal mission_updated(mission_id: String)
+signal mission_completed(mission_id: String)
+signal horde_warning(seconds: float)
 @warning_ignore_restore("unused_signal")
 
 

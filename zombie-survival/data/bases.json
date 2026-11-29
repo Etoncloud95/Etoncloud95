@@ -1,0 +1,13 @@
+{
+  "_comment": "Bases preexistentes (seção 16). Cada uma pode ter funcionalidades diferentes.",
+  "station": {
+    "name_key": "BASE_STATION", "activation_cost": {"scrap": 6, "cloth": 2},
+    "features": ["storage", "rest", "shop", "workshop", "missions"],
+    "safe_radius": 22.0, "rest_hours": 3.0, "storage_slots": 30,
+    "shop": {
+      "buy":  {"ammo_pistol": [12, 15], "ammo_shells": [6, 18], "ammo_rifle": [6, 30], "bandage": [1, 12], "medkit": [1, 35], "food_can": [1, 10], "water_bottle": [1, 8], "cloth": [2, 8]},
+      "_buy_format": "item: [quantidade por compra, preço em moedas]",
+      "sell": {"scrap": 3, "gunpowder": 4, "chemicals": 5, "cloth": 2}
+    }
+  }
+}

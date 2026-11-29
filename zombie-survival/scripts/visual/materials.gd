@@ -24,6 +24,8 @@ const SPECS := {
 	"car_red":  ["#8a2d22", "#6b2219", "noise", 0.5],
 	"car_blue": ["#2d4f7a", "#223d5f", "noise", 0.5],
 	"glass":    ["#2a3b45", "#22313a", "noise", 1.0],
+	"cloth_bag": ["#4a6b8a", "#3a5570", "planks", 2.0],
+	"barricade": ["#6b4a2b", "#4f361f", "planks", 0.8],
 }
 
 static var _cache: Dictionary = {}
@@ -55,6 +57,16 @@ static func get_mat(id: String) -> Material:
 		m = StandardMaterial3D.new()
 		m.albedo_color = Color(1.0, 0.7, 0.2)
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	elif id == "deposit_beam":
+		m = StandardMaterial3D.new()
+		m.albedo_color = Color(0.35, 0.9, 1.0, 0.45)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	elif id == "core_glow":
+		m = StandardMaterial3D.new()
+		m.albedo_color = Color(0.4, 1.0, 0.5)
+		m.emission_enabled = true
+		m.emission = Color(0.2, 0.9, 0.3)
 	elif id == "blood":
 		m = StandardMaterial3D.new()
 		m.albedo_color = Color(0.55, 0.05, 0.05)

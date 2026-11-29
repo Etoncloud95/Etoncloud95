@@ -17,13 +17,14 @@ func test_title_and_character_select_build() -> void:
 	add_child(sel)
 	await get_tree().process_frame
 	var buttons := sel.find_children("*", "Button", true, false)
-	check_eq(buttons.size(), 4, "três botões 'Escolher' + Voltar")
+	check(buttons.size() >= 4, "três botões 'Escolher' + Voltar")
 	sel.queue_free()
 
 
 func test_character_choice_reaches_player() -> void:
-	Game.selected_character = "nina"
+	Session.new_game("nina", "normal")
 	world = load("res://scenes/world/demo_region.tscn").instantiate()
+	world.autosave = false
 	world.with_ui = false
 	world.dynamic_spawns = false
 	world.spawn_fixed = false

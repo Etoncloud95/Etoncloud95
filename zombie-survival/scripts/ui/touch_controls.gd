@@ -25,10 +25,12 @@ const BUTTONS := [
 const TOP_BUTTONS := [
 	["pause", "pause", "BTN_PAUSE", Vector2(-55, 55), 38.0],
 	["inventory", "inventory", "BTN_INVENTORY", Vector2(-150, 55), 38.0],
+	["map", "map", "BTN_MAP", Vector2(-245, 55), 38.0],
 ]
 
 var joy_vector := Vector2.ZERO
 var skill_locked := true
+var skill_text := ""  # recarga restante da habilidade
 var run_active := false
 var highlight := {}  # id -> bool (ex.: interagir disponível)
 
@@ -203,6 +205,8 @@ func _draw() -> void:
 			ring = Color(0.5, 0.5, 0.5, 0.6 * alpha)
 		draw_arc(c, r, 0, TAU, 36, ring, 3.0)
 		var text := tr(b[2])
+		if b[0] == "skill" and skill_text != "":
+			text = skill_text
 		var fs := int(clampf(r * 0.36, 14, 26))
 		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		draw_string_outline(font, c + Vector2(-tw / 2.0, fs * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.8 * alpha))

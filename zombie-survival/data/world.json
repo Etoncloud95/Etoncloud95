@@ -1,0 +1,15 @@
+{
+  "_comment": "Locais descobríveis e regiões. Posições ficam no construtor da região.",
+  "pois": {
+    "house": {"name_key": "POI_HOUSE"},
+    "station": {"name_key": "POI_STATION"},
+    "pond": {"name_key": "POI_POND"},
+    "container_yard": {"name_key": "POI_CONTAINERS"},
+    "boss_arena": {"name_key": "POI_ARENA"},
+    "east_cache": {"name_key": "POI_EAST_CACHE"}
+  },
+  "regions": {
+    "village": {"name_key": "REG_VILLAGE", "unlocked": true},
+    "east_outskirts": {"name_key": "REG_EAST", "unlocked": false, "unlock_by": "mission:hunt_colossus"}
+  }
+}

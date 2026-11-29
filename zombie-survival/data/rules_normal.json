@@ -1,0 +1,13 @@
+{
+  "_comment": "Regras de morte do MODO NORMAL (seção 15). Valores provisórios — ver docs/PENDING_DECISIONS.md D-02/D-03.",
+  "death": {
+    "mode": "split",
+    "split_strategy": "per_unit",
+    "_split_strategy_options": "per_unit = metade das unidades de cada pilha (sorteadas); per_stack = metade das pilhas inteiras; per_type = metade das categorias (munição, consumível, material, arma)",
+    "keep_fraction": 0.5,
+    "include_equipped": false,
+    "coins_lost_fraction": 0.0,
+    "respawn_health_fraction": 1.0,
+    "respawn_energy_fraction": 1.0
+  }
+}

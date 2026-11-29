@@ -52,7 +52,6 @@ QUALITY_MEDIUM,Medium,Média
 QUALITY_HIGH,High,Alta
 PAUSE_TITLE,Paused,Pausado
 DEATH_TITLE,You died,Você morreu
-DEATH_TEMP_NOTE,(Item loss and recovery: next development stage),(Perda e recuperação de itens: próxima etapa de desenvolvimento)
 HUD_DAY,DAY,DIA
 HUD_NIGHT,NIGHT,NOITE
 INV_TITLE,Inventory,Inventário
@@ -73,7 +72,6 @@ MSG_GOT_WEAPON,New weapon: %s,Nova arma: %s
 MSG_NIGHT_FALLS,Night falls... more of them are coming out.,A noite caiu... mais deles estão saindo.
 MSG_DAY_BREAKS,The sun is rising.,O sol está nascendo.
 MSG_SCREAM,A Screamer is calling the horde!,Um Gritador está chamando a horda!
-MSG_SKILL_LOCKED,Skills unlock as you level up (next stage),Habilidades são desbloqueadas ao subir de nível (próxima etapa)
 WPN_PISTOL,Pistol,Pistola
 WPN_PISTOL_DESC,"Reliable sidearm. Quick shots, small magazine.","Arma confiável. Disparos rápidos, carregador pequeno."
 WPN_SHOTGUN,Shotgun,Escopeta
@@ -111,3 +109,126 @@ ZMB_RUNNER,Runner,Corredor
 ZMB_BRUTE,Brute,Brutamontes
 ZMB_SCREAMER,Screamer,Gritador
 ZMB_COLOSSUS,Colossus,Colosso
+MSG_SKILL_LOCKED,No skill yet — the first one unlocks at level 3,Nenhuma habilidade ainda — a primeira desbloqueia no nível 3
+BANNER_HORDE,HORDE INCOMING IN %d s — PREPARE THE BASE!,HORDA CHEGANDO EM %d s — PREPARE A BASE!
+BANNER_HORDE_BREAK,Next wave in %d s,Próxima onda em %d s
+BASE_STATION,Gas Station Shelter,Abrigo do Posto
+BTN_BUY,Buy,Comprar
+BTN_SELL,Sell 1,Vender 1
+BTN_CONFIRM,Confirm,Confirmar
+BTN_CONTINUE,Continue,Continuar
+BTN_CONTINUE_INFO,"Continue (%s, Lv %d)","Continuar (%s, Nv %d)"
+BTN_NEW_GAME,New game,Novo jogo
+BTN_CRAFT,Craft,Fabricar
+BTN_MAP,MAP,MAPA
+BTN_MISSIONS,Missions,Missões
+BTN_RESPAWN,Respawn,Renascer
+BTN_REST,Rest,Descansar
+BTN_SAVE,Save game,Salvar jogo
+BTN_START_MISSION,Start mission,Iniciar missão
+BTN_STORE,Store,Guardar
+BTN_WITHDRAW,Take,Retirar
+BTN_TAKE,Take,Pegar
+BTN_TAKE_ALL,Take everything,Pegar tudo
+BTN_UPGRADE,Upgrade,Melhorar
+DEATH_DEPOSIT,%d items were left where you fell (recovery point #%d). Go back and get them!,%d itens ficaram onde você caiu (ponto de recuperação nº %d). Volte para buscá-los!
+DEATH_NOTHING_LOST,You were carrying nothing that could be lost.,Você não carregava nada que pudesse ser perdido.
+DEATH_SURVIVE_ALL_LOST,Survive Mode: all items were lost.,Modo Sobreviva: todos os itens foram perdidos.
+DEATH_RESPAWN_BASE,You will respawn at your base.,Você renascerá na sua base.
+DEATH_RESPAWN_START,You will respawn at the starting point (activate a base to respawn there).,Você renascerá no ponto inicial (ative uma base para renascer nela).
+HUD_COINS,%d coins,%d moedas
+HUD_LEVEL,Lv %d,Nv %d
+INV_EQUIPPED,(equipped),(equipada)
+LOAD_FAILED_CHECKSUM_MISMATCH,The save file is damaged and no valid backup was found. The damaged file was kept (nothing was deleted).,O arquivo de salvamento está danificado e não há backup válido. O arquivo danificado foi preservado (nada foi apagado).
+LOAD_FAILED_INVALID_DATA,The save data is invalid and no valid backup was found. The file was kept for analysis.,Os dados salvos são inválidos e não há backup válido. O arquivo foi preservado para análise.
+LOAD_FAILED_INVALID_FORMAT,The save file is not in a recognized format. It was kept and not overwritten.,O arquivo de salvamento não está em um formato reconhecido. Ele foi preservado e não foi sobrescrito.
+LOAD_FAILED_NEWER_VERSION,This save was made by a newer version of the game. Update the game to load it — your save was not changed.,Este salvamento foi feito por uma versão mais nova do jogo. Atualize o jogo para carregá-lo — seu save não foi alterado.
+LOAD_FAILED_GENERIC,Could not load the save (%s). Nothing was deleted.,Não foi possível carregar o save (%s). Nada foi apagado.
+NEW_GAME_CONFIRM,Start a new game? Your current progress will be archived as a backup file (not deleted).,Começar um novo jogo? Seu progresso atual será arquivado como cópia de segurança (não será apagado).
+MAP_TITLE,Map,Mapa
+MAP_LEG_PLAYER,You,Você
+MAP_LEG_BASE,Base (green = active),Base (verde = ativa)
+MAP_LEG_DEPOSIT,Item recovery point,Ponto de recuperação de itens
+MAP_LEG_POI,Discovered location,Local descoberto
+MAP_LEG_UNKNOWN,Undiscovered location (?),Local não descoberto (?)
+MAP_LEG_LOCKED,Locked area,Área bloqueada
+MAP_LEG_BOSS,Boss,Chefe
+MISSIONS_TITLE,Missions,Missões
+MISSIONS_NONE,No missions available yet. Activate a base to unlock more.,Nenhuma missão disponível ainda. Ative uma base para liberar mais.
+MISSION_REWARDS,Rewards: %s,Recompensas: %s
+REWARD_UNLOCK,unlocks %s,desbloqueia %s
+MIS_EXPLORE,Scouting the Village,Reconhecimento da Vila
+MIS_EXPLORE_DESC,"Find the house, the gas station, the pond and the container yard.","Encontre a casa, o posto, o lago e o pátio de contêineres."
+MIS_COLOSSUS,Hunt the Colossus,Caçada ao Colosso
+MIS_COLOSSUS_DESC,The Colossus guards the north-east field. Take it down and clear the area.,O Colosso guarda o campo a nordeste. Derrube-o e limpe a área.
+MIS_HORDE,Hold the Shelter,Defenda o Abrigo
+MIS_HORDE_DESC,A horde is heading to the gas station. You will have time to prepare. Protect the generator through every wave.,Uma horda vem em direção ao posto. Você terá tempo para se preparar. Proteja o gerador em todas as ondas.
+MSTATE_LOCKED,locked,bloqueada
+MSTATE_AVAILABLE,available,disponível
+MSTATE_ACTIVE,active,em andamento
+MSTATE_COMPLETED,completed,concluída
+MSTATE_FAILED,failed,falhou
+MSG_BASE_ACTIVATED,Base activated: %s! You will respawn here.,Base ativada: %s! Você renascerá aqui.
+MSG_BASE_NEED,To activate you still need: %s,Para ativar ainda faltam: %s
+MSG_DEPOSIT_RECOVERED,Recovery point #%d emptied,Ponto de recuperação nº %d esvaziado
+MSG_DISCOVERED,Location discovered: %s (+%d XP),Local descoberto: %s (+%d XP)
+MSG_FAIL_CORE,the generator was destroyed,o gerador foi destruído
+MSG_FAIL_PLAYER_DIED,you fell,você caiu
+MSG_HORDE_WARNING,WARNING: horde arrives in %d seconds!,ATENÇÃO: a horda chega em %d segundos!
+MSG_HORDE_WAVE,Wave %d!,Onda %d!
+MSG_HORDE_WAVE_CLEARED,Wave cleared! Catch your breath.,Onda eliminada! Recupere o fôlego.
+MSG_LEVEL_UP,LEVEL UP! You are now level %d,SUBIU DE NÍVEL! Agora você é nível %d
+MSG_MISSION_COMPLETE,Mission complete: %s,Missão concluída: %s
+MSG_MISSION_FAILED,Mission failed: %s (%s),Missão falhou: %s (%s)
+MSG_MISSION_STARTED,Mission started: %s,Missão iniciada: %s
+MSG_NO_COINS,Not enough coins,Moedas insuficientes
+MSG_REGION_LOCKED_HINT,Blocked. Complete the mission 'Hunt the Colossus' to open it.,Bloqueado. Conclua a missão 'Caçada ao Colosso' para abrir.
+MSG_REGION_UNLOCKED,New area unlocked: %s,Nova área desbloqueada: %s
+MSG_RESTED,You rested. Health and energy restored.,Você descansou. Vida e energia recuperadas.
+MSG_SAVED,Game saved,Jogo salvo
+MSG_SAVE_FAILED,Could not save the game!,Não foi possível salvar o jogo!
+MSG_SKILL_COOLDOWN,Skill recharging (%d s),Habilidade recarregando (%d s)
+MSG_SKILL_UNLOCKED,New skill: %s,Nova habilidade: %s
+MSG_SKILL_USED,%s!,%s!
+MSG_STORAGE_FULL,Storage is full,Armazém cheio
+OBJ_ANY_ZOMBIE,zombies,zumbis
+OBJ_DISCOVER,Locations found: %d/%d,Locais encontrados: %d/%d
+OBJ_KILL,Defeat: %s,Derrote: %s
+OBJ_HORDE_PREP,Prepare! Horde in %d s,Prepare-se! Horda em %d s
+OBJ_HORDE_WAVE,Wave %d/%d — %d remaining,Onda %d/%d — restam %d
+OBJ_HORDE_BREAK,Next wave in %d s,Próxima onda em %d s
+OBJ_HORDE_DEFEND,Defend the generator through %d waves,Defenda o gerador por %d ondas
+POI_ARENA,Colossus Field,Campo do Colosso
+POI_CONTAINERS,Container Yard,Pátio de Contêineres
+POI_EAST_CACHE,East Supply Yard,Depósito Leste
+POI_HOUSE,Brick House,Casa de Tijolos
+POI_POND,Pond,Lago
+POI_STATION,Gas Station,Posto de Gasolina
+PROMPT_BASE_ACTIVATE,Activate %s (%s),Ativar %s (%s)
+PROMPT_BASE_OPEN,Open %s,Abrir %s
+PROMPT_LOCKED,Locked: %s,Bloqueado: %s
+PROMPT_RECOVER,"Recover items (death #%d, %d items)","Recuperar itens (morte nº %d, %d itens)"
+RECOVERY_TITLE,Recovery point #%d,Ponto de recuperação nº %d
+RECOVERY_DONE,Everything was recovered.,Tudo foi recuperado.
+REG_EAST,East Outskirts,Arredores do Leste
+REG_VILLAGE,Village,Vila
+REST_DESC,Rest fully restores health and energy. Time advances %d hours.,Descansar recupera totalmente vida e energia. O tempo avança %d horas.
+SHOP_BUY,Buy,Comprar
+SHOP_SELL,Sell,Vender
+SKILL_ADRENALINE,Adrenaline,Adrenalina
+SKILL_ADRENALINE_DESC,For a few seconds: faster and stronger melee hits. Costs energy.,Por alguns segundos: mais rápido e golpes corpo a corpo mais fortes. Gasta energia.
+SKILL_EAGLE_EYE,Eagle Eye,Olho de Águia
+SKILL_EAGLE_EYE_DESC,Passive: aim assist reaches farther.,Passiva: a assistência de mira alcança mais longe.
+STORAGE_BACKPACK,Backpack,Mochila
+STORAGE_BASE,Base storage,Armazém da base
+TAB_MISSIONS,Missions,Missões
+TAB_REST,Rest,Descanso
+TAB_SHOP,Shop,Loja
+TAB_STORAGE,Storage,Armazém
+TAB_WORKSHOP,Workshop,Oficina
+UPGRADE_FIREARM_NOTE,Firearms are never upgraded: every weapon of the same type is identical.,Armas de fogo nunca recebem melhorias: toda arma do mesmo tipo é idêntica.
+UPGRADE_MAX,%s is at maximum level,%s está no nível máximo
+UPGRADE_NONE,You have no melee weapons.,Você não tem armas corpo a corpo.
+UPGRADE_ROW,"%s Lv %d → %d (scrap %d, you have %d)","%s Nv %d → %d (sucata %d, você tem %d)"
+WORKSHOP_CRAFT,Crafting,Fabricação
+WORKSHOP_UPGRADE,Melee upgrades,Melhorias corpo a corpo

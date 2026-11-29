@@ -44,6 +44,25 @@ var _dodge_dir := Vector3.ZERO
 var _step_timer := 0.0
 var _hop_timer := 0.0
 var _cfg: Dictionary
+var _skill_left := 0.0
+var _skill_cd := 0.0
+var _skill_active := ""
+
+
+## Atributo efetivo = personagem × nível × habilidade ativa.
+func stat(key: String) -> float:
+	var v: float = stat_mult.get(key, 1.0) * Session.progression.stat_mult(key)
+	if _skill_left > 0.0 and _skill_active == "adrenaline" and key == "speed":
+		v *= float(Session.progression.skill_def("adrenaline").speed_mult)
+	return v
+
+
+## Recalcula máximos após subir de nível (mantém a proporção atual de vida).
+func refresh_stats() -> void:
+	var ratio := health.current / maxf(health.max_health, 1.0)
+	health.max_health = _cfg.max_health * stat("health")
+	health.current = health.max_health * ratio
+	health.changed.emit(health.current, health.max_health)
 
 
 func setup(char_id: String) -> void:
@@ -78,7 +97,7 @@ func _ready() -> void:
 	health = HealthComponent.new()
 	health.name = "Health"
 	add_child(health)
-	health.setup(_cfg.max_health * stat_mult.health)
+	health.setup(_cfg.max_health * stat("health"))
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 
@@ -153,6 +172,9 @@ func input_to_world(v: Vector2) -> Vector3:
 # ------------------------------------------------------------------ física
 
 func _physics_process(delta: float) -> void:
+	_skill_cd = maxf(_skill_cd - delta, 0.0)
+	if _skill_left > 0.0:
+		_skill_left -= delta
 	if move_state == MoveState.DEAD:
 		velocity.y -= _cfg.gravity * delta
 		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
@@ -196,6 +218,8 @@ func _handle_actions(move: Vector3) -> void:
 		weapons.cycle()
 	if _action_just_pressed("reload"):
 		weapons.start_reload()
+	if _action_just_pressed("skill"):
+		use_skill()
 	if _action_pressed("attack") and move_state in [MoveState.GROUND, MoveState.DODGE]:
 		weapons.try_attack()
 
@@ -209,7 +233,7 @@ func _ground_move(move: Vector3, delta: float) -> void:
 			running = false
 	if aiming:
 		speed *= 0.6
-	speed *= stat_mult.speed
+	speed *= stat("speed")
 	var target := move * speed
 	var accel: float = _cfg.acceleration
 	velocity.x = move_toward(velocity.x, target.x, accel * delta)
@@ -257,7 +281,7 @@ func _climb_move(move: Vector3, delta: float) -> void:
 		_set_state(MoveState.GROUND)
 		velocity = normal * 2.0
 		return
-	velocity = Vector3.UP * _cfg.climb_speed * stat_mult.speed * clampf(push, 0.0, 1.0)
+	velocity = Vector3.UP * _cfg.climb_speed * stat("speed") * clampf(push, 0.0, 1.0)
 	velocity += -normal * 0.5  # mantém contato com a parede
 	velocity += normal.cross(Vector3.UP) * move.dot(normal.cross(Vector3.UP)) * 1.2
 	visual.facing = -normal
@@ -272,7 +296,7 @@ func _on_climb_top(normal: Vector3) -> void:
 func _swim_move(move: Vector3, delta: float) -> void:
 	var surface: float = _water_areas[0].surface_y if _water_areas.size() > 0 else global_position.y
 	var target_y := surface - float(_cfg.swim_chest_depth)
-	var speed: float = _cfg.swim_speed * stat_mult.speed
+	var speed: float = _cfg.swim_speed * stat("speed")
 	velocity.x = move_toward(velocity.x, move.x * speed, 10.0 * delta)
 	velocity.z = move_toward(velocity.z, move.z * speed, 10.0 * delta)
 	velocity.y = clampf((target_y - global_position.y) * 4.0, -4.0, 3.0)
@@ -436,6 +460,48 @@ func use_consumable(id: String) -> bool:
 	return true
 
 
+# ------------------------------------------------------------------ habilidades
+
+func skill_ready() -> bool:
+	var id := Session.progression.active_skill()
+	return id != "" and _skill_cd <= 0.0 and _skill_left <= 0.0
+
+
+func skill_active() -> bool:
+	return _skill_left > 0.0
+
+
+func skill_cooldown_left() -> float:
+	return _skill_cd
+
+
+## Ativa a habilidade desbloqueada (seção 18). Consome energia (seção 7).
+func use_skill() -> bool:
+	var id := Session.progression.active_skill()
+	if id == "":
+		Events.message("MSG_SKILL_LOCKED")
+		return false
+	if not skill_ready():
+		Events.message("MSG_SKILL_COOLDOWN", [ceili(_skill_cd)])
+		return false
+	var d := Session.progression.skill_def(id)
+	if not energy.consume(float(d.energy_cost)):
+		Events.message("MSG_NO_ENERGY")
+		return false
+	_skill_active = id
+	_skill_left = float(d.duration)
+	_skill_cd = float(d.cooldown)
+	Audio.play("heal", global_position, 1.4)
+	Events.message("MSG_SKILL_USED", [tr(d.name_key)])
+	return true
+
+
+func melee_skill_mult() -> float:
+	if _skill_left > 0.0 and _skill_active == "adrenaline":
+		return float(Session.progression.skill_def("adrenaline").melee_mult)
+	return 1.0
+
+
 # ------------------------------------------------------------------ dano / morte
 
 func aim_origin() -> Vector3:
@@ -455,6 +521,21 @@ func _on_damaged(amount: float, _source: Node) -> void:
 	Audio.play("player_hurt", global_position)
 	Events.player_damaged.emit(amount)
 	Events.camera_shake.emit(clampf(amount / 30.0, 0.15, 0.8))
+
+
+## Renascimento (chamado pelo DeathSystem).
+func revive(health_fraction := 1.0, energy_fraction := 1.0) -> void:
+	health.invulnerable = false
+	health.revive(health_fraction)
+	energy.current = energy.max_energy * clampf(energy_fraction, 0.0, 1.0)
+	energy.changed.emit(energy.current, energy.max_energy)
+	_water_areas.clear()
+	_climb_areas.clear()
+	_skill_left = 0.0
+	running = false
+	move_state = MoveState.GROUND
+	move_state_changed.emit(move_state)
+	visual.reset_state()
 
 
 func _on_died(_source: Node) -> void:

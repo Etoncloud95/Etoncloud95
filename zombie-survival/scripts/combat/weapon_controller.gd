@@ -106,7 +106,10 @@ func _update_target() -> void:
 		current_target = null
 		return
 	var def := current_def()
-	var rng: float = minf(float(def.get("range", 2.0)) + (0.0 if is_firearm() else 1.5), _aim_cfg.auto_aim_range)
+	var range_mult := 1.0
+	if Session.progression.is_skill_unlocked("eagle_eye"):
+		range_mult = float(Session.progression.skill_def("eagle_eye").aim_range_mult)
+	var rng: float = minf(float(def.get("range", 2.0)) + (0.0 if is_firearm() else 1.5), _aim_cfg.auto_aim_range * range_mult)
 	var fwd := aim_forward()
 	if not owner_body.get("aiming") and current_target == null:
 		# fora do modo mira, procura em torno da direção do movimento/visão
@@ -158,8 +161,8 @@ func _fire() -> bool:
 		aim_dir = (AutoAim.aim_point(current_target) - origin).normalized()
 	var space := owner_body.get_world_3d().direct_space_state
 	var pellets := int(def.get("pellets", 1))
-	var spread := float(def.get("spread_deg", 0.0)) / maxf(float(owner_body.get("stat_mult").accuracy), 0.1)
-	var dmg := float(def.damage) * float(owner_body.get("stat_mult").damage)
+	var spread := float(def.get("spread_deg", 0.0)) / maxf(float(owner_body.stat("accuracy")), 0.1)
+	var dmg := float(def.damage) * float(owner_body.stat("damage"))
 	var world := owner_body.get_parent()
 	for i in pellets:
 		var dir := _pellet_dir(aim_dir, i, pellets, spread)
@@ -203,7 +206,8 @@ func _pellet_dir(dir: Vector3, i: int, count: int, spread_deg: float) -> Vector3
 func melee_damage(id: String) -> float:
 	var def := Config.weapon(id)
 	var lvl := inventory.weapon_level(id)
-	return (float(def.damage) + float(def.get("damage_per_level", 0)) * lvl) * float(owner_body.get("stat_mult").damage)
+	var skill := float(owner_body.melee_skill_mult()) if owner_body.has_method("melee_skill_mult") else 1.0
+	return (float(def.damage) + float(def.get("damage_per_level", 0)) * lvl) * float(owner_body.stat("damage")) * skill
 
 
 func _melee() -> bool:
