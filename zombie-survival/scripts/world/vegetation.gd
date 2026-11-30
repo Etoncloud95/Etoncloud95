@@ -10,7 +10,8 @@ class_name Vegetation
 extends Node3D
 
 const CHUNK := 96.0
-const SPRITES := ["pine_a", "pine_b", "pine_snow", "tree_round", "tree_autumn", "tree_dead", "bush", "crop", "tuft_a", "tuft_b", "tuft_flowers"]
+const SPRITES := ["pine_a", "pine_b", "pine_snow", "tree_round", "tree_autumn", "tree_dead", "tree_oak", "tree_birch",
+	"bush", "bush_berry", "fern", "rock_a", "rock_b", "stump", "log", "crop", "tuft_a", "tuft_b", "tuft_flowers", "flowers_purple"]
 
 static var _atlas: ImageTexture
 static var _regions: Dictionary = {}  # sprite -> Rect2 (UV normalizado)
@@ -65,9 +66,13 @@ uniform vec3 player_pos = vec3(0.0);
 uniform float far_start = 70.0;
 uniform float far_end = 90.0;
 uniform float occlude_radius = 2.2;
-uniform float occlude_keep = 0.3;
+// posição do jogador na tela (0..1) e raio do "buraco" de visão (fração da altura)
+uniform vec2 player_uv = vec2(0.5, 0.6);
+uniform float hole_radius = 0.16;
+uniform float aspect = 1.777;
 varying vec4 region;
 varying float keep;
+varying float occluder;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
 	region = INSTANCE_CUSTOM;
@@ -84,8 +89,10 @@ void vertex() {
 	vec2 ab = player_pos.xz - a;
 	float t = dot(origin.xz - a, ab) / max(dot(ab, ab), 0.01);
 	float lat = length(origin.xz - (a + ab * clamp(t, 0.0, 1.0)));
-	if (t > 0.0 && t < 0.92 && lat < occlude_radius * sx) {
-		keep *= occlude_keep;
+	occluder = (t > 0.0 && t < 0.92 && lat < occlude_radius * sx) ? 1.0 : 0.0;
+	// colada na câmera e tapando o jogador: some aos poucos (não enche a tela)
+	if (occluder > 0.5) {
+		keep *= clamp((d - 2.0) / 3.5, 0.0, 1.0);
 	}
 	vec3 world = origin + right * VERTEX.x * sx + vec3(0.0, 1.0, 0.0) * VERTEX.y * sy;
 	if (keep <= 0.0) {
@@ -100,6 +107,12 @@ void fragment() {
 	vec4 c = texture(atlas, UV);
 	if (c.a < 0.5) discard;
 	if (keep < 0.999 && keep < h21(floor(FRAGCOORD.xy))) discard;
+	if (occluder > 0.5) {
+		// buraco redondo ao redor do jogador (borda pontilhada), resto da planta normal
+		vec2 d = (SCREEN_UV - player_uv) * vec2(aspect, 1.0);
+		float r = length(d) / hole_radius;
+		if (r < 1.0 && (r < 0.8 || h21(floor(FRAGCOORD.xy)) > (r - 0.8) * 5.0)) discard;
+	}
 	ALBEDO = c.rgb;
 	ROUGHNESS = 1.0;
 }
@@ -115,10 +128,12 @@ void fragment() {
 
 ## Atualiza câmera/jogador nos materiais (transparência de quem tapa o jogador
 ## e desvanecimento por distância). Chamado pelo GameWorld a cada quadro.
-static func update_view(cam: Vector3, player: Vector3) -> void:
+static func update_view(cam: Vector3, player: Vector3, player_uv := Vector2(0.5, 0.6), aspect := 1.777) -> void:
 	for m in _materials.values():
 		m.set_shader_parameter("cam_pos", cam)
 		m.set_shader_parameter("player_pos", player)
+		m.set_shader_parameter("player_uv", player_uv)
+		m.set_shader_parameter("aspect", aspect)
 
 
 func add(sprite_name: String, pos: Vector3, height_m: float, trunk_radius := 0.0, scale_factor := 1.0) -> void:

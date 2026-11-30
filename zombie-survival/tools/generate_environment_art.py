@@ -9,7 +9,9 @@ Determinístico (sementes fixas). Substitua os PNGs por arte final quando houver
     python3 -I tools/generate_environment_art.py
 """
 from PIL import Image
-import math, os, random
+import math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import env_art_v2 as v2
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEX = os.path.join(ROOT, "assets/textures")
@@ -284,9 +286,9 @@ def leaves(seed=47):
 
 
 TEXTURES = {
-    "grass": lambda: grass(1),
-    "grass_dark": lambda: grass(2, ramp("#24452a", "#2f5734", "#3a6a3d", "#467c45", "#559052")),
-    "dirt": dirt, "sand": sand, "asphalt": asphalt, "road": road,
+    "grass": lambda: v2.grass_tex(fbm, N, 1, v2.ramp("#2c5528", "#3a6a31", "#4a7f3a", "#5a9343", "#6ea64e", "#86bb5e")),
+    "grass_dark": lambda: v2.grass_tex(fbm, N, 2, v2.ramp("#1f3d22", "#2a4f2c", "#355f35", "#41713f", "#4f844a", "#63995a")),
+    "dirt": lambda: v2.dirt_tex(fbm, N, 3, v2.ramp("#4e3a2a", "#5e4633", "#6d523b", "#7f6146", "#917152", "#a58460")), "sand": sand, "asphalt": asphalt, "road": road,
     "wood": planks,
     "wood_white": lambda: planks(12, ramp("#9a9488", "#b0aa9c", "#c4bfb1", "#d6d2c5", "#e6e3d8")),
     "wood_red": lambda: planks(14, ramp("#5e1d18", "#74251e", "#8a2f25", "#9e3a2d", "#b0473a"), board=16),
@@ -294,7 +296,7 @@ TEXTURES = {
     "roof_red": shingles,
     "roof_gray": lambda: shingles(18, ramp("#33363c", "#3f434a", "#4c5058", "#5a5f68")),
     "roof_green": lambda: shingles(20, ramp("#23402c", "#2c5136", "#376343", "#437652")),
-    "concrete": concrete, "metal": metal, "rust": rust, "palisade": palisade, "rock": stone,
+    "concrete": concrete, "metal": metal, "rust": rust, "palisade": palisade, "rock": lambda: v2.rock_tex(N),
     "hay": hay, "water": water, "leaves": leaves,
     "car_paint": lambda: tex_from(57, ramp("#a9a9a9", "#bdbdbd", "#cfcfcf", "#dedede"), 0.8),
     "canvas": lambda: tex_from(53, ramp("#5b5a3c", "#6b6a47", "#7a7953", "#8a885e"), 1.0),
@@ -454,13 +456,29 @@ def crop_plant(seed, w=16, h=30):
     return outline(img)
 
 
+LEAVES = v2.ramp("#10281a", "#18361d", "#224a28", "#2f6034", "#3e7741", "#51904f", "#69a85f", "#86bf72")
+AUTUMN = v2.ramp("#3e2412", "#5a3a1a", "#7a4f22", "#9a6a2c", "#b88a3a", "#cfa64a", "#e2c066")
+OAK = v2.ramp("#0e2416", "#14301c", "#1d4224", "#28552c", "#356b37", "#468045", "#5c9a56")
+BIRCH = v2.ramp("#2a4a1e", "#3a6426", "#4f7f30", "#66993c", "#80b14c", "#9cc864")
+BARK = v2.ramp("#2a1c12", "#3d2a1c", "#553b27", "#6e4e34", "#866243")
+
 SPRITES = {
-    "pine_a": lambda: pine(1), "pine_b": lambda: pine(2, 56, 112), "pine_snow": lambda: pine(3, snow=True),
-    "tree_round": lambda: round_tree(4), "tree_autumn": lambda: round_tree(5, pal=ramp("#5a3a1a", "#7a4f22", "#9a6a2c", "#b88a3a", "#cfa64a")),
+    "pine_a": lambda: v2.pine2(1), "pine_b": lambda: v2.pine2(2, 56, 116), "pine_snow": lambda: v2.pine2(3, snow=True),
+    "tree_round": lambda: v2.leafy_tree(4, 100, 120, LEAVES, BARK, n=14),
+    "tree_autumn": lambda: v2.leafy_tree(5, 96, 116, AUTUMN, BARK, n=14),
     "tree_dead": lambda: round_tree(6, 72, 112, dead=True),
-    "bush": lambda: bush(7), "tuft_a": lambda: tuft(8), "tuft_b": lambda: tuft(9, 24, 16), "tuft_flowers": lambda: tuft(10, flowers=True),
+    "tree_oak": lambda: v2.leafy_tree(12, 124, 128, OAK, BARK, n=15, crown=(0.06, 0.6), spread=0.46, rmin=12, rmax=19),
+    "tree_birch": lambda: v2.leafy_tree(13, 70, 124, BIRCH, BARK, n=13, crown=(0.05, 0.6), spread=0.34, rmin=9, rmax=13, birch=True, leaf=2),
+    "bush": lambda: v2.bush2(7), "bush_berry": lambda: v2.bush2(14, 50, 32, berries="#c23a3a"),
+    "tuft_a": lambda: v2.tuft2(8), "tuft_b": lambda: v2.tuft2(9, 26, 18),
+    "tuft_flowers": lambda: v2.tuft2(10, flowers=["#f2e27a", "#f4f2ea"]),
+    "flowers_purple": lambda: v2.tuft2(15, 24, 16, flowers=["#a77ad8", "#e49ac0"]),
+    "fern": lambda: v2.fern(16), "rock_a": lambda: v2.rock(17), "rock_b": lambda: v2.rock(18, 24, 16, moss=False),
+    "stump": lambda: v2.stump(19), "log": lambda: v2.log(20),
     "crop": lambda: crop_plant(11),
 }
+# nuvens (céu): não entram no atlas de vegetação
+CLOUDS = {"cloud_a": lambda: v2.cloud(21), "cloud_b": lambda: v2.cloud(22, 128, 48), "cloud_c": lambda: v2.cloud(23, 180, 60)}
 
 
 def main():
@@ -472,7 +490,10 @@ def main():
         img = f()
         img = img.crop(img.getbbox())
         img.save(os.path.join(ENV, k + ".png"))
-    print("texturas:", len(TEXTURES), "sprites:", len(SPRITES))
+    for k, f in CLOUDS.items():
+        img = f()
+        img.crop(img.getbbox()).save(os.path.join(ENV, k + ".png"))
+    print("texturas:", len(TEXTURES), "sprites:", len(SPRITES), "nuvens:", len(CLOUDS))
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ extends RefCounted
 
 const HALF := 125.0
 ## Versão do layout: aumente ao mudar a geometria (invalida o navmesh pré-calculado).
-const LAYOUT_VERSION := 2
+const LAYOUT_VERSION := 3
 ## Área jogável (x, z, largura, profundidade) — inclui o Complexo Industrial.
 const BOUNDS := Rect2(-112, -122, 225, 268)
 const WATER_Y := -0.8
@@ -573,7 +573,7 @@ func _scatter_vegetation() -> void:
 			1: p = Vector3(lerpf(-90, 95, t), 0, RIVER_S - 14.0 - _rng.randf_range(0, 6))
 			_: p = Vector3(CHANNEL_E - 14.0 - _rng.randf_range(0, 6), 0, lerpf(-80, 90, t))
 		if _free(p, 1.0):
-			var sprite := "tree_dead" if p.z > 70 and _rng.randf() < 0.5 else ("pine_a" if _rng.randf() < 0.5 else "tree_round")
+			var sprite: String = "tree_dead" if p.z > 70 and _rng.randf() < 0.5 else (["pine_a", "tree_round", "tree_birch", "pine_b"][_rng.randi() % 4])
 			vegetation.add(sprite, p, _rng.randf_range(5.5, 7.5), 0.3)
 			_map_dot(p, 1.4, "#2f5a2a")
 	# árvores espalhadas pela planície
@@ -584,8 +584,10 @@ func _scatter_vegetation() -> void:
 		var p := Vector3(_rng.randf_range(-90, 95), 0, _rng.randf_range(-82, 90))
 		if not _free(p, 2.0):
 			continue
-		var sprite := "tree_round" if _rng.randf() < 0.65 else ("tree_autumn" if _rng.randf() < 0.5 else "pine_b")
-		vegetation.add(sprite, p, _rng.randf_range(5.0, 7.0), 0.3)
+		var roll := _rng.randf()
+		var sprite := "tree_round" if roll < 0.35 else ("tree_oak" if roll < 0.6 else ("tree_birch" if roll < 0.75 else ("tree_autumn" if roll < 0.87 else "pine_b")))
+		var th := _rng.randf_range(7.0, 9.0) if sprite == "tree_oak" else _rng.randf_range(5.0, 7.0)
+		vegetation.add(sprite, p, th, 0.3 if sprite != "tree_oak" else 0.4)
 		_map_dot(p, 1.5, "#2f5a2a")
 		placed += 1
 	# arbustos e rochas
@@ -593,17 +595,40 @@ func _scatter_vegetation() -> void:
 		var p := Vector3(_rng.randf_range(-90, 95), 0, _rng.randf_range(-118, 90))
 		if _free(p, 0.5):
 			p.y = height_at(p.x, p.z)
-			if _rng.randf() < 0.8:
+			var roll := _rng.randf()
+			if roll < 0.55:
 				vegetation.add("bush", p, _rng.randf_range(0.9, 1.4))
+			elif roll < 0.7:
+				vegetation.add("bush_berry", p, _rng.randf_range(0.8, 1.2))
+			elif roll < 0.82:
+				vegetation.add("fern", p, _rng.randf_range(0.6, 0.9))
 			else:
 				PropFactory.rock(terrain, p, _rng.randf_range(0.5, 1.1))
+	# detalhes do chão: pedras, tocos, troncos caídos, samambaias e canteiros de flores
+	var decor: int = {"low": 140, "medium": 220, "high": 320}.get(Settings.quality(), 220)
+	for i in decor:
+		var p := Vector3(_rng.randf_range(-92, 96), 0, _rng.randf_range(-118, 92))
+		if not _free(p, 0.5):
+			continue
+		p.y = height_at(p.x, p.z)
+		var roll := _rng.randf()
+		if roll < 0.25:
+			vegetation.add("rock_a" if _rng.randf() < 0.5 else "rock_b", p, _rng.randf_range(0.45, 0.8))
+		elif roll < 0.38:
+			vegetation.add("stump", p, _rng.randf_range(0.45, 0.6))
+		elif roll < 0.48:
+			vegetation.add("log", p, _rng.randf_range(0.4, 0.5))
+		elif roll < 0.68 or p.z < -78.0:
+			vegetation.add("fern", p, _rng.randf_range(0.55, 0.85))
+		else:
+			vegetation.add("flowers_purple" if _rng.randf() < 0.5 else "tuft_flowers", p, _rng.randf_range(0.4, 0.6))
 	# tufos de grama (densidade por qualidade)
 	var tufts: int = {"low": 700, "medium": 1500, "high": 2600}.get(Settings.quality(), 1500)
 	for i in tufts:
 		var p := Vector3(_rng.randf_range(-92, 96), 0, _rng.randf_range(-118, 92))
 		if _free(p, -0.5):
 			p.y = height_at(p.x, p.z)
-			vegetation.add(["tuft_a", "tuft_b", "tuft_flowers"][i % 3], p, _rng.randf_range(0.35, 0.55))
+			vegetation.add(["tuft_a", "tuft_b", "tuft_a", "tuft_flowers", "tuft_b", "flowers_purple"][i % 6], p, _rng.randf_range(0.35, 0.55))
 
 
 ## Cenário distante (fora da área jogável): montanhas geladas ao norte, cânion a

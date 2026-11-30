@@ -36,10 +36,14 @@ func _menus() -> void:
 	add_child(c)
 	await _shot("02_selecao")
 	c.queue_free()
+	Session.new_game("marcos", "normal")
+	Session.world_state.start = [-84.0, 0.0, 74.0]
 	var intro: Control = load("res://scenes/ui/intro.tscn").instantiate()
 	add_child(intro)
 	intro._t = 4.0
 	await _shot("01b_historia", 6)
+	intro._t = intro.LINES.size() * intro.LINE_TIME + intro.ZOOM_TIME
+	await _shot("01c_historia_zoom", 3)
 	intro.set_process(false)
 	intro.queue_free()
 

@@ -169,6 +169,10 @@ func _build() -> void:
 		add_child(hud)
 		hud.bind(self)
 	_add_vignette()
+	var clouds := CloudLayer.new()
+	clouds.name = "Clouds"
+	clouds.day_night = day_night
+	add_child(clouds)
 	Audio.play_music("music_day")
 	if with_ui and opening and not ps.has("position") and crash_site:
 		opening_seq = OpeningSequence.new()
@@ -319,7 +323,12 @@ func _process(delta: float) -> void:
 	if is_built and player:
 		var cam := get_viewport().get_camera_3d()
 		if cam:
-			Vegetation.update_view(cam.global_position, player.global_position)
+			var vs := get_viewport().get_visible_rect().size
+			var uv := Vector2(0.5, 0.6)
+			var mid := player.global_position + Vector3.UP * 0.9
+			if not cam.is_position_behind(mid):
+				uv = cam.unproject_position(mid) / vs
+			Vegetation.update_view(cam.global_position, player.global_position, uv, vs.x / maxf(vs.y, 1.0))
 	if not autosave:
 		return
 	_autosave_left -= delta
