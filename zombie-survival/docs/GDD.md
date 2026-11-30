@@ -35,7 +35,8 @@ Arte definida pelo usuário em `assets/reference/personagens.jpg`.
 - Os três estão disponíveis desde o início e são escolhidos numa tela própria.
 - **Atributos idênticos por enquanto** (D-01); os títulos sugerem papéis para um balanceamento futuro.
 - Animações **desenhadas** (folhas enviadas pelo usuário em `assets/reference/anim_*.jpg`): parado, andar,
-  correr, queda e ataque. Levantar (abertura) é a queda ao contrário. Costas derivadas automaticamente (D-27).
+  correr, queda e ataque (vista de lado). Frente e costas com ciclos próprios (D-39): correndo para frente
+  o personagem fica de costas para a câmera. Levantar (abertura) é a queda ao contrário.
   Escalar e nadar continuam provisórias. **Não há agachar.**
 - Ao levar dano o personagem **pisca em vermelho e recua** (não cai), e a tela dá um clarão vermelho.
 - Movimento em 360° relativo à câmera, além de corrida, escalada (torre de vigia, caixa d'água, contêineres),
@@ -93,6 +94,10 @@ Arte definida pelo usuário em `assets/reference/personagens.jpg`.
   dentro da zona segura da base. Há pool de objetos e LOD de IA.
 
 ## 8. Mundo
+
+**Zumbis:** 15 visuais (comum: original, policial, médica, operário, fazendeiro, mulher, executivo,
+presidiário; veloz: original, corredor, soldado; robusto: original, bombeiro; gritador; chefe), sorteados
+por tipo (D-37).
 
 Layout do **mapa do usuário** (`assets/reference/mapa_do_mundo.jpg`). A região explorável do MVP é a
 **Planície Central**:
@@ -164,8 +169,12 @@ equipamentos são os mesmos do mundo normal.
 
 **Novo jogo:** cena de história sobre a ilustração do mapa (4 frases, botão Pular) → vista aérea da Planície
 Central → a câmera desce até o **local do acidente** (carro de evacuação capotado, destroços, fogo, fumaça e
-uma mochila com suprimentos) → o personagem se levanta. Um toque pula. O local é sorteado entre 10 pontos e
-fica a 60 m ou mais do início do jogo anterior (D-34).
+uma mochila com suprimentos) → o personagem se levanta. Um toque pula. Cada jogo começa numa **área
+diferente** (7 áreas; evita as 4 últimas) e a 60 m ou mais do início anterior (D-34). A história mostra o
+mapa inteiro e termina com zoom no local de início.
+
+**Primeiros minutos:** seta verde até a Base Segura (com a distância), dicas curtas e 2 minutos de início
+calmo (D-36). Indicador vermelho da direção do dano e vibração opcional.
 
 
 Tela inicial (Continuar / Novo jogo), seleção de personagem, HUD (vida, energia, arma e munição, nível,

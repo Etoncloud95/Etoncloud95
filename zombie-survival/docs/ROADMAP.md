@@ -53,14 +53,14 @@ Recomendadas para completar a fase inicial (em ordem de prioridade):
 | # | Melhoria | Por quê |
 |---|---|---|
 | 13 | **Descobrir por que o jogo fechou no celular** | Precisa do modelo do aparelho e do momento em que fecha; o modo seguro já baixa a qualidade sozinho |
-| 14 | Objetivo inicial guiado: seta/marcador até a Base Segura e dicas curtas nos primeiros minutos | O jogador novo não sabe para onde ir depois de acordar |
-| 15 | Primeiros 2 minutos mais calmos (menos zumbis perto do acidente) | Dá tempo de aprender os controles |
-| 16 | Projétil visível para arco, besta e estilingue (flecha voando) e sons próprios | Hoje o tiro é instantâneo com rastro |
-| 17 | Indicador da direção do dano e vibração opcional | Mostra de onde vem o ataque |
-| 18 | Ícones nos botões e nos itens (em vez de só texto) | Leitura mais rápida no celular |
+| 14 | ✅ 0.7.0 — Seta até a Base Segura e dicas nos primeiros minutos | |
+| 15 | ✅ 0.7.0 — Primeiros 2 minutos mais calmos | |
+| 16 | ✅ 0.7.0 — Projétil visível (flecha, virote, pedra) e sons próprios | |
+| 17 | ✅ 0.7.0 — Indicador da direção do dano e vibração opcional | |
+| 18 | ✅ 0.7.0 — Ícones nos botões, na arma e nos itens | |
 | 19 | Opção para canhotos (inverter os lados dos controles) | Acessibilidade |
-| 20 | Folhas de animação de costas e de frente para os 3 personagens | Hoje as costas são derivadas |
-| 21 | Animações desenhadas para os zumbis (andar, atacar, morrer) | Os zumbis ainda usam animações geradas |
+| 20 | ✅ 0.7.0 — Frente e costas dos 3 personagens (costas de Clara e Toro pintadas; folhas desenhadas pelo usuário substituem) | |
+| 21 | Animações desenhadas para os zumbis (andar, atacar, morrer) | Os zumbis ainda usam animações geradas (há 15 visuais diferentes desde a 0.7.0) |
 | 22 | Sons e músicas finais | Os atuais são sintetizados |
 | 23 | Decidir atributos dos personagens (D-01) e regras de morte (D-02, D-03) | Balanceamento |
 

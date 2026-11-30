@@ -1,5 +1,26 @@
 # Histórico de alterações
 
+## [0.7.0] — 2026-11-30 · Visual e primeiros minutos
+### Adicionado (pedidos do usuário)
+- **Correr para frente mostra as costas:** vistas de frente e de costas de verdade para os 3 personagens
+  (costas de Clara e Toro pintadas; Marcos usa a da referência), com ciclos de andar e correr.
+- **10 novos visuais de zumbi:** policial, médica, operário, fazendeiro, mulher de vestido, executivo,
+  presidiário, corredor de agasalho, soldado e bombeiro, sorteados por tipo (`variants`).
+- **Paisagem mais elaborada:** árvores com copas de folhas sombreadas, pinheiros em camadas, carvalho e
+  bétula novos, samambaias, flores, pedras, tocos e troncos caídos; grama com touceiras e trevos; terra com
+  pedrinhas; pedra em facetas; nuvens no céu.
+- **Início em área diferente a cada jogo:** 7 áreas; evita as 4 últimas e fica a 60 m ou mais do início
+  anterior. A história mostra o mapa inteiro e, no fim, dá zoom no local de início com o nome da área.
+- **Seta até a Base Segura** com a distância, e **dicas** nos primeiros minutos.
+- **Início calmo:** 2 minutos com bem menos zumbis e nenhum zumbi fixo perto do acidente.
+- **Projéteis visíveis** (flecha, virote, pedra) com sons próprios; o dano acontece quando acertam.
+- **Indicador da direção do dano** e **vibração** ao levar dano (desligável nas configurações).
+- **Ícones pixel art** nos botões, na arma do HUD e no inventário.
+### Corrigido
+- Árvores apareciam e sumiam: a vegetação era cortada em blocos de 96 m. Agora cada planta some
+  aos poucos com a distância, e a planta que tapa o personagem abre um buraco redondo em volta dele.
+- Objetos agrupados por bloco também sumiam perto do jogador.
+
 ## [0.6.0] — 2026-11-30 · Melhorias da fase inicial
 ### Adicionado (pedidos do usuário)
 - **Abertura:** cena de história com a ilustração do mapa (pode pular); vista aérea da região e descida da

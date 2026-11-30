@@ -29,6 +29,7 @@ e use os comandos abaixo em modo headless.
 - Pela linha de comando: `godot --path zombie-survival`
 - Controles no celular: joystick à esquerda (até a borda = correr), ATACAR (arrastar com ele pressionado
   ajusta a mira), ESQUIVA, TROCA; USAR e HABIL. aparecem quando servem; MAPA, MOCHILA e pausa no topo.
+  Todos com ícones pixel art.
 - Controles no PC (depuração): WASD mover · Shift correr · J atacar · K ou botão direito mirar ·
   E interagir · Espaço esquivar · Q trocar arma · R recarregar · F habilidade · I mochila · M mapa ·
   Esc pausa. O mouse simula o toque nos botões da tela.
@@ -38,7 +39,7 @@ e use os comandos abaixo em modo headless.
 ```bash
 cd zombie-survival
 godot --headless --import --path .                                                  # 1ª vez
-godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn        # 96 testes
+godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn        # 98 testes
 godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn -- test_save   # uma suíte
 godot --headless --fixed-fps 60 --path . res://scenes/tests/soak_run.tscn           # rodada longa
 xvfb-run -a godot --rendering-driver opengl3 --path . res://scenes/tests/visual_capture.tscn -- /tmp/caps
@@ -75,7 +76,9 @@ O APK não pede permissão de internet (o CI verifica isso).
 ```bash
 python3 -I tools/extract_sprites.py          # recorta os sprites da arte de referência
 python3 -I tools/extract_animation_sheets.py # recorta os quadros das folhas de animação enviadas (anim_*.jpg)
-python3 -I tools/build_character_sheets.py   # gera as folhas de animação
+python3 -I tools/paint_back_views.py         # pinta as costas de Clara e Toro
+python3 -I tools/build_character_sheets.py   # gera as folhas (personagens e 15 visuais de zumbi)
+python3 -I tools/generate_icons.py           # ícones pixel art (botões, armas, itens)
 python3 -I tools/generate_environment_art.py # texturas e vegetação provisórias
 python3 -I tools/fix_imports.py              # importação pixel perfect (após godot --import)
 godot --headless --path . res://scenes/tests/bake_navmesh.tscn   # navmesh pré-calculado (após mudar o mapa)

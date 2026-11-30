@@ -150,6 +150,34 @@ func test_hud_updates_and_touch_buttons() -> void:
 	tc._touch(6, tc.button_center(skill), false)
 
 
+func test_guide_tips_and_damage_direction() -> void:
+	await make_world(true)
+	var hud: Hud = world.hud
+	var b: Base = world.region.base
+	place(world.player, Vector3(-72, 0.2, 18))
+	await wait_physics(2)
+	await get_tree().process_frame
+	check(hud.guide_visible, "seta até a Base Segura com a base inativa e longe")
+	place(world.player, b.global_position + Vector3(3, 0, 3))
+	await get_tree().process_frame
+	check(not hud.guide_visible, "seta some perto da base")
+	Session.world_state.tips_done = false
+	hud.start_tips()
+	await wait_seconds(1.0)
+	check(hud._tip_panel.visible and hud._tip_label.text == tr("TIP_MOVE"), "primeira dica aparece")
+	# dano vindo da direita da câmera: indicador à direita
+	var cam := get_viewport().get_camera_3d()
+	var right := cam.global_transform.basis.x
+	Events.player_hit_from.emit(world.player.global_position + right * 5.0)
+	await get_tree().process_frame
+	check(hud._hits.size() == 1 and absf(hud._hits[0][0] - PI / 2.0) < 0.3, "indicador de dano aponta para a direita (%s)" % [hud._hits])
+	check(UiIcons.get_icon("btn_attack") != null and UiIcons.item("ammo_pistol") != null, "ícones carregam")
+	for id in Config.weapons:
+		check(UiIcons.get_icon(id) != null, "ícone da arma " + id)
+	for id in Config.items:
+		check(UiIcons.item(id) != null, "ícone do item " + id)
+
+
 func test_inventory_pause_and_settings_menus() -> void:
 	await make_world(true)
 	var hud: Hud = world.hud

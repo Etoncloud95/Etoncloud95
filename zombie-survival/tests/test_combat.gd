@@ -174,6 +174,15 @@ func test_innate_weapons_infinite_and_never_lost() -> void:
 	var z := _zombie("brute", OPEN + Vector3(0, 0, -6))
 	await wait_physics(3)
 	var hp := z.health.current
+	check(p.weapons.try_attack(), "primeira flecha")
+	check_eq(z.health.current, hp, "flecha ainda voando: dano só ao chegar")
+	var arrows := world.find_children("*", "Projectile", true, false)
+	check(arrows.size() == 1, "flecha visível no ar")
+	await wait_physics(30)
+	check(z.health.current < hp, "flecha chegou e causou dano")
+	check(world.find_children("*", "Projectile", true, false).is_empty(), "flecha some ao acertar")
+	hp = z.health.current
+	await wait_physics(int(ceil(Config.weapon("bow").fire_interval * 60.0)) + 1)
 	var shots := 0
 	for i in 12:
 		if p.weapons.try_attack():

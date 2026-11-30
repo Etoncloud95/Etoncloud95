@@ -13,6 +13,7 @@ func _ready() -> void:
 	if not w.is_built:
 		await w.built
 	w.day_night.day_length = 40.0  # dia inteiro em 40 s
+	w.spawner.calm_left = 0.0  # sem o início calmo: a rodada longa testa a população cheia
 	var p := w.player
 	p.health.invulnerable = true
 	var max_pop := 0

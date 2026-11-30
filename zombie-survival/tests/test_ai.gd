@@ -198,6 +198,24 @@ func test_dynamic_spawning_night_pool_and_lod() -> void:
 	Config.reload()
 
 
+func test_calm_start_and_varied_zombie_looks() -> void:
+	var sm := world.spawner
+	check(sm.calm_left > 0.0, "novo jogo começa calmo")
+	sm.calm_left = 0.0
+	var normal := sm.target_population()
+	sm.calm_left = 60.0
+	check(sm.target_population() < normal, "início calmo: menos zumbis (%d < %d)" % [sm.target_population(), normal])
+	sm.calm_left = 0.0
+	check_eq(sm.target_population(), normal, "depois volta ao normal")
+	var looks := {}
+	for i in 24:
+		var z := sm.spawn("walker", OPEN + Vector3(i % 6 * 2.0, 0, -10 - i / 6 * 2.0), true)
+		looks[z.sheet_id] = true
+	check(looks.size() >= 4, "zumbis comuns com visuais diferentes (%s)" % [looks.keys()])
+	for z in sm.active.duplicate():
+		sm._recycle(z)
+
+
 func test_performance_30_zombies_chasing() -> void:
 	var p := world.player
 	place(p, Vector3(0, 0.2, 26))
