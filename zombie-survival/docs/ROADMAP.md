@@ -64,6 +64,12 @@ Recomendadas para completar a fase inicial (em ordem de prioridade):
 | 22 | Sons e músicas finais | Os atuais são sintetizados |
 | 23 | Decidir atributos dos personagens (D-01) e regras de morte (D-02, D-03) | Balanceamento |
 
+## Versão 0.8.0 (pedidos do usuário)
+
+✅ esquiva sem fôlego · ✅ andar/correr novos + botão CORRER · ✅ 100 balas no início, 50 por coleta ·
+✅ chefe com 15 tiros · ✅ área nova a cada jogo · ✅ objetivo final aleatório (ponto amarelo) e vitória ·
+✅ casas melhores e todas com entrada · ✅ coletáveis em destaque · ✅ mais objetos na paisagem
+
 ## Próximo ciclo (proposta)
 
 1. Testar o APK num celular e ajustar controles e desempenho (perfis baixo, médio e alto).

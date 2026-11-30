@@ -199,6 +199,27 @@ func test_innate_weapons_infinite_and_never_lost() -> void:
 	check(p.inventory.has_weapon(p.inventory.equipped), "arma equipada válida após perder o resto")
 
 
+func test_boss_dies_with_15_pistol_shots() -> void:
+	var p := world.player
+	place(p, OPEN, 0.0)
+	var b := _zombie("colossus", OPEN + Vector3(0, 0, -6))
+	await wait_physics(3)
+	p.weapons.equip("pistol")
+	p.inventory.add("ammo_pistol", 50)
+	var shots := 0
+	for i in 20:
+		if not b.is_alive():
+			break
+		if p.weapons.magazine() == 0:
+			p.weapons._finish_reload()
+		p.weapons._cooldown = 0.0
+		if p.weapons.try_attack():
+			shots += 1
+		await wait_physics(2)
+	check(not b.is_alive(), "chefe derrotado")
+	check_eq(shots, 15, "chefe cai com 15 tiros de pistola")
+
+
 func test_weapon_switch_cycles() -> void:
 	var p := world.player
 	var first := p.weapons.current_id()

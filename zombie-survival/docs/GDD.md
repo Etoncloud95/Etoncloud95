@@ -15,6 +15,10 @@ Pilares: tensão (noite, hordas, perda de itens), diversão (combate arcade com 
 
 ## 2. Ciclo principal
 
+**Como zerar:** cada jogo sorteia um **objetivo final** (heliponto, antena, barco, comboio, bunker, posto
+militar ou sinalizador), marcado com ponto amarelo no mapa. Chegar até ele vence o jogo.
+
+
 ```
 explorar → coletar recursos → combater zumbis (XP, moedas) → ativar/usar a base
    ↑            (loja, armazém, oficina, descanso)                          │

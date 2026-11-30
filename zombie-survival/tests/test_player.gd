@@ -257,6 +257,30 @@ func test_loot_crates_and_zombie_drops() -> void:
 	check(get_tree().get_nodes_in_group("pickups").size() <= n0, "sem itens acumulando")
 
 
+func test_movement_speeds_free_dodge_and_start_ammo() -> void:
+	var p := _player()
+	var cfg: Dictionary = Config.balance.player
+	check(float(cfg.walk_speed) >= 7.0, "andar = velocidade da antiga corrida (7 m/s)")
+	check(float(cfg.run_speed) > float(cfg.walk_speed), "correr é mais rápido que andar")
+	check(float(cfg.run_energy_per_sec) < 12.0, "correr gasta fôlego mais devagar que antes (12/s)")
+	place(p, OPEN)
+	p.input_override = {"move": Vector2(0, -1)}
+	await wait_seconds(0.6)
+	var walk_v := Vector2(p.velocity.x, p.velocity.z).length()
+	p.input_override = {"move": Vector2(0, -1), "run": true}
+	await wait_seconds(0.6)
+	var run_v := Vector2(p.velocity.x, p.velocity.z).length()
+	check(walk_v > 6.5 and run_v > walk_v + 2.0, "andar %.1f m/s, correr %.1f m/s" % [walk_v, run_v])
+	p.input_override = {}
+	await wait_physics(2)
+	var en := p.energy.current
+	check(p.try_dodge(Vector3.FORWARD), "esquivou")
+	check_eq(p.energy.current, en, "esquiva não gasta fôlego")
+	var inv := Inventory.new()
+	inv.apply_loadout(Config.starting_loadout)
+	check_eq(inv.count("ammo_pistol") + int(inv.magazines.get("pistol", 0)), 100, "começa com 100 balas")
+
+
 func test_every_house_can_be_entered() -> void:
 	var p := _player()
 	var hs: Array = PropFactory.houses.filter(func(h): return is_instance_valid(h.root))

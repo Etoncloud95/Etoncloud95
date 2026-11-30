@@ -27,8 +27,9 @@ e use os comandos abaixo em modo headless.
 
 - No editor: **F5** (a cena principal é a tela inicial).
 - Pela linha de comando: `godot --path zombie-survival`
-- Controles no celular: joystick à esquerda (até a borda = correr), ATACAR (arrastar com ele pressionado
-  ajusta a mira), ESQUIVA, TROCA; USAR e HABIL. aparecem quando servem; MAPA, MOCHILA e pausa no topo.
+- Controles no celular: joystick à esquerda (andar), CORRER (liga/desliga), ATACAR (arrastar com ele
+  pressionado ajusta a mira), ESQUIVA, TROCA; USAR e HABIL. aparecem quando servem; MAPA, MOCHILA e pausa no topo.
+- Objetivo: chegar ao destino sorteado (ponto amarelo no mapa).
   Todos com ícones pixel art.
 - Controles no PC (depuração): WASD mover · Shift correr · J atacar · K ou botão direito mirar ·
   E interagir · Espaço esquivar · Q trocar arma · R recarregar · F habilidade · I mochila · M mapa ·
@@ -39,7 +40,7 @@ e use os comandos abaixo em modo headless.
 ```bash
 cd zombie-survival
 godot --headless --import --path .                                                  # 1ª vez
-godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn        # 98 testes
+godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn        # 101 testes
 godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn -- test_save   # uma suíte
 godot --headless --fixed-fps 60 --path . res://scenes/tests/soak_run.tscn           # rodada longa
 xvfb-run -a godot --rendering-driver opengl3 --path . res://scenes/tests/visual_capture.tscn -- /tmp/caps

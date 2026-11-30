@@ -1,5 +1,28 @@
 # Histórico de alterações
 
+## [0.8.0] — 2026-11-30 · Objetivo final, casas e paisagem
+### Adicionado (pedidos do usuário)
+- **Objetivo final aleatório:** cada jogo sorteia um destino (Heliponto de Resgate, Antena de Rádio, Barco de
+  Fuga, Comboio Militar, Bunker de Emergência, Posto Militar Avançado ou Sinalizador de Resgate), longe do
+  início e diferente do jogo anterior. Aparece na história, como **ponto amarelo** no mapa e no minimapa
+  (na borda quando está longe), no HUD e na seta guia (depois da base). Chegar lá **zera o jogo**: tela de
+  vitória com tempo, nível e mortes; dá para continuar explorando.
+- **Botão CORRER** próprio. O andar agora tem a velocidade da antiga corrida (7 m/s); a corrida nova é mais
+  rápida (10 m/s) e gasta fôlego mais devagar (7/s em vez de 12/s).
+- **Casas:** todas têm entrada (piso no nível do chão, porta aberta de 1,6 × 2,4 m) e móveis; visual com
+  varanda coberta, venezianas, janelas tapadas com tábuas, alicerce de pedra, quinas, floreiras e chaminé.
+- **Coletáveis em destaque:** ícone do item flutuando e anel amarelo pulsando no chão.
+- **Mais objetos na paisagem:** postes com fios, placas, cones, barreiras, caixas de correio, sacos de lixo,
+  caçambas, trator, poço, carrinho de mão, paletes, bancos, sacos de areia, fogueiras apagadas, pneus e papéis.
+### Mudado
+- **Esquiva não gasta fôlego.**
+- **Munição:** começa com 100 balas de pistola (12 + 88) e toda munição encontrada vem com 50.
+- **Chefe (Brutamontes):** cai com 15 tiros de pistola (vida 330).
+- **Início:** passa por todas as 7 áreas antes de repetir uma.
+### Corrigido
+- Não dava para entrar na maioria das casas: o piso tinha 30 cm (o personagem não sobe degrau) e algumas
+  tinham porta fechada.
+
 ## [0.7.0] — 2026-11-30 · Visual e primeiros minutos
 ### Adicionado (pedidos do usuário)
 - **Correr para frente mostra as costas:** vistas de frente e de costas de verdade para os 3 personagens
