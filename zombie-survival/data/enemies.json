@@ -1,5 +1,5 @@
 {
-  "_comment": "hearing_mult multiplica o raio do ruído. vision_angle_deg = campo de visão total. sheet = folha em assets/sprites/sheets. Robusto e Gritador são variações de cor do Zumbi Comum (provisório).",
+  "_comment": "hearing_mult multiplica o raio do ruído. vision_angle_deg = campo de visão total. sheet = folha em assets/sprites/sheets. Robusto e Gritador são variações de cor do Zumbi Comum (provisório). variants = visuais sorteados para o tipo (mesmo comportamento).",
   "walker": {
     "name_key": "ZMB_WALKER",
     "category": "common",
@@ -18,7 +18,17 @@
     "scale": 1.0,
     "xp": 10,
     "coins": 2,
-    "sheet": "zombie_common"
+    "sheet": "zombie_common",
+    "variants": [
+      "zombie_common",
+      "zombie_police",
+      "zombie_doctor",
+      "zombie_worker",
+      "zombie_farmer",
+      "zombie_woman",
+      "zombie_exec",
+      "zombie_prisoner"
+    ]
   },
   "runner": {
     "name_key": "ZMB_RUNNER",
@@ -38,7 +48,12 @@
     "scale": 1.0,
     "xp": 15,
     "coins": 3,
-    "sheet": "zombie_fast"
+    "sheet": "zombie_fast",
+    "variants": [
+      "zombie_fast",
+      "zombie_jogger",
+      "zombie_soldier"
+    ]
   },
   "brute": {
     "name_key": "ZMB_BRUTE",
@@ -58,7 +73,11 @@
     "scale": 1.3,
     "xp": 30,
     "coins": 6,
-    "sheet": "zombie_robust"
+    "sheet": "zombie_robust",
+    "variants": [
+      "zombie_robust",
+      "zombie_firefighter"
+    ]
   },
   "screamer": {
     "name_key": "ZMB_SCREAMER",

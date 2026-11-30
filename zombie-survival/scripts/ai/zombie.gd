@@ -46,6 +46,8 @@ var _charge_hit := false
 var _dead_time := 0.0
 var _growl_cd := 0.0
 var _rng := RandomNumberGenerator.new()
+## Folha de sprites em uso (uma das variações visuais do tipo).
+var sheet_id := ""
 var _stuck_t := 0.0
 var _stuck_from := Vector3.ZERO
 var _unstick_t := 0.0
@@ -93,10 +95,15 @@ func setup(id: String, spawn_pos: Variant = null) -> void:
 	cap.height = 1.7 * sc
 	_shape.position.y = 0.85 * sc
 	_shape.disabled = false
+	# visual sorteado entre as variações do tipo (roupas diferentes, mesmo comportamento)
+	sheet_id = String(def.sheet)
+	var variants: Array = def.get("variants", [])
+	if not variants.is_empty():
+		sheet_id = String(variants[_rng.randi_range(0, variants.size() - 1)])
 	if visual.sprite == null:
-		visual.setup(def.sheet, sc)
+		visual.setup(sheet_id, sc)
 	else:
-		visual.set_sheet(def.sheet, sc)
+		visual.set_sheet(sheet_id, sc)
 		visual.reset_state()
 	health.setup(float(def.health))
 	health.invulnerable = false

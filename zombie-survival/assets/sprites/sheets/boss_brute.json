@@ -1,7 +1,7 @@
 {
- "cell": 152,
- "baseline": 149,
- "sprite_height": 131,
+ "cell": 110,
+ "baseline": 107,
+ "sprite_height": 92,
  "height_m": 1.8,
  "anims": {
   "idle_front": {
@@ -111,42 +111,6 @@
    "frames": 4,
    "fps": 6,
    "loop": false
-  },
-  "climb_front": {
-   "row": 18,
-   "frames": 2,
-   "fps": 6,
-   "loop": true
-  },
-  "climb_back": {
-   "row": 19,
-   "frames": 2,
-   "fps": 6,
-   "loop": true
-  },
-  "climb_side": {
-   "row": 20,
-   "frames": 2,
-   "fps": 6,
-   "loop": true
-  },
-  "swim_front": {
-   "row": 21,
-   "frames": 2,
-   "fps": 4,
-   "loop": true
-  },
-  "swim_back": {
-   "row": 22,
-   "frames": 2,
-   "fps": 4,
-   "loop": true
-  },
-  "swim_side": {
-   "row": 23,
-   "frames": 2,
-   "fps": 4,
-   "loop": true
   }
  },
  "derived_back": true

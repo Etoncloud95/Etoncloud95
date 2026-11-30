@@ -11,7 +11,9 @@ Saída: assets/sprites/sheets/<id>.png + <id>.json
     python3 -I tools/build_character_sheets.py
 """
 from PIL import Image, ImageOps
-import colorsys, json, os
+import colorsys, json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from zombie_dress import dress
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SP = os.path.join(ROOT, "assets/sprites")
@@ -41,8 +43,20 @@ CHARACTERS = {
     "zombie_screamer": {"front": "zombies/common_front", "side": "zombies/common_reach", "back": None,
                         "hair": None, "height_m": 1.8, "tint": {"hue": 0.42, "sat": 0.55, "val": 1.05}},
     "boss_brute": {"front": "zombies/brute_front", "side": "zombies/brute_front", "back": None,
-                   "hair": None, "height_m": 1.8, "head_box": (0.36, 0.64, 0.3)},
+                   "hair": None, "height_m": 1.8, "head_box": (0.36, 0.64, 0.3), "shrink": 92},
 }
+# 10 visuais novos de zumbi (tools/zombie_dress.py)
+for _v, _base in (("police", "common"), ("doctor", "common"), ("worker", "common"), ("farmer", "common"),
+                  ("woman", "common"), ("exec", "common"), ("prisoner", "common"),
+                  ("jogger", "fast"), ("soldier", "fast"), ("firefighter", "robust")):
+    _spec = dict(CHARACTERS["zombie_" + _base])
+    _spec["dress"] = _v
+    CHARACTERS["zombie_" + _v] = _spec
+ZOMBIE_ANIMS = ["idle", "walk", "run", "attack", "hurt", "death"]
+for _id, _spec in CHARACTERS.items():
+    if _id.startswith("zombie_") or _id.startswith("boss_"):
+        _spec.setdefault("shrink", 68)
+        _spec["anims"] = ZOMBIE_ANIMS
 
 
 def load(name):
@@ -366,17 +380,25 @@ def build(cid, spec):
     for v in VIEWS:
         src = spec.get(v)
         views[v] = load(src) if src else None
+    if spec.get("dress"):
+        views = {k: (dress(v, spec["dress"]) if v is not None else None) for k, v in views.items()}
     if views["back"] is None:
         views["back"] = derive_back(views["front"], spec.get("hair"), spec.get("head_box", (0.0, 1.0, 0.2)))
     if spec.get("tint"):
         views = {k: tint(v, spec["tint"]) for k, v in views.items()}
     if spec.get("widen"):
         views = {k: widen(v, spec["widen"]) for k, v in views.items()}
+    if spec.get("shrink"):
+        # mesma densidade de pixels dos personagens (e folhas bem menores na memória)
+        k = spec["shrink"] / max(v.height for v in views.values())
+        views = {n: shrink(v, max(8, round(v.height * k))) for n, v in views.items()}
     S = canvas_size(views)
     rows = []
     meta = {"cell": S, "baseline": S - 3, "sprite_height": max(v.height for v in views.values()),
             "height_m": spec["height_m"], "anims": {}, "derived_back": spec.get("back") is None}
     for anim, (fps, loop, _n) in ANIMS.items():
+        if anim not in spec.get("anims", ANIMS.keys()):
+            continue
         for v in VIEWS:
             fr = frames_for(anim, v, views[v], S)
             meta["anims"]["%s_%s" % (anim, v)] = {"row": len(rows), "frames": len(fr), "fps": fps, "loop": loop}

@@ -181,13 +181,22 @@ func test_spawn_population_day_vs_night() -> void:
 
 func test_pixel_sprites_have_all_animations() -> void:
 	var sheets := []
+	var zombie_sheets := {}
 	for id in Config.characters:
 		sheets.append(Config.characters[id].sheet)
 	for id in Config.enemies:
-		sheets.append(Config.enemies[id].sheet)
+		zombie_sheets[Config.enemies[id].sheet] = true
+		for v in Config.enemies[id].get("variants", []):
+			zombie_sheets[v] = true
+	var new_looks := zombie_sheets.size() - Config.enemies.size()
+	check(new_looks >= 10, "pelo menos 10 visuais extras de zumbi (%d)" % new_looks)
+	sheets.append_array(zombie_sheets.keys())
 	for sheet in sheets:
 		var frames := PixelSpriteFactory.get_frames(sheet)
-		for anim in ["idle", "walk", "run", "attack", "hurt", "death", "climb", "swim"]:
+		var anims := ["idle", "walk", "run", "attack", "hurt", "death"]
+		if not zombie_sheets.has(sheet):
+			anims.append_array(["climb", "swim", "wake"])  # zumbis não escalam nem nadam
+		for anim in anims:
 			for view in ["front", "back", "side"]:
 				var n := "%s_%s" % [anim, view]
 				check(frames.has_animation(n) and frames.get_frame_count(n) > 0, "animação %s/%s" % [sheet, n])
