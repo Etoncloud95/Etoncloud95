@@ -474,22 +474,84 @@ static func loot_crate(parent: Node, pos: Vector3, table_id: String, id: String,
 	p.add_child(vis)
 	p.visual_root = vis
 	var mat := String(t.get("material", "wood"))
+	# cada caixa = 1 malha (corpo + tampa juntos) + detalhe: menos nós e chamadas de desenho
 	match table_id:
 		"equipment":
-			box(vis, Vector3(1.1, 0.45, 0.55), Vector3(0, 0.23, 0), mat, 0.0, false)
-			box(vis, Vector3(1.14, 0.08, 0.59), Vector3(0, 0.47, 0), "metal", 0.0, false)
+			merged_boxes(vis, [[Vector3(1.1, 0.45, 0.55), Vector3(0, 0.23, 0)], [Vector3(1.14, 0.08, 0.59), Vector3(0, 0.47, 0)],
+				[Vector3(0.1, 0.46, 0.57), Vector3(-0.35, 0.23, 0)], [Vector3(0.1, 0.46, 0.57), Vector3(0.35, 0.23, 0)]], mat)
 		"medical":
-			box(vis, Vector3(0.7, 0.5, 0.5), Vector3(0, 0.25, 0), mat, 0.0, false)
-			box(vis, Vector3(0.36, 0.1, 0.02), Vector3(0, 0.3, 0.26), "car_red", 0.0, false)
-			box(vis, Vector3(0.1, 0.36, 0.02), Vector3(0, 0.3, 0.26), "car_red", 0.0, false)
+			merged_boxes(vis, [[Vector3(0.7, 0.5, 0.5), Vector3(0, 0.25, 0)], [Vector3(0.74, 0.06, 0.54), Vector3(0, 0.5, 0)]], mat)
+			merged_boxes(vis, [[Vector3(0.36, 0.1, 0.02), Vector3(0, 0.3, 0.26)], [Vector3(0.1, 0.36, 0.02), Vector3(0, 0.3, 0.26)]], "car_red")
 		_:
-			box(vis, Vector3(0.9, 0.6, 0.6), Vector3(0, 0.3, 0), mat, 0.0, false)
-			box(vis, Vector3(0.95, 0.08, 0.65), Vector3(0, 0.62, 0), "wood", 0.0, false)
+			merged_boxes(vis, [[Vector3(0.9, 0.6, 0.6), Vector3(0, 0.3, 0)], [Vector3(0.95, 0.08, 0.65), Vector3(0, 0.62, 0)],
+				[Vector3(0.92, 0.08, 0.62), Vector3(0, 0.3, 0)]], mat)
 	# caixas pequenas: não desenha de longe (economiza chamadas de desenho no celular)
 	for mi in vis.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).visibility_range_end = 45.0
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var icon := {"supplies": "food_can", "equipment": "ammo_pistol", "medical": "medkit"}.get(table_id, "btn_inventory") as String
+	highlight(p, vis, icon, 1.35, 0.6)
 	return p
+
+
+## Várias caixas num só MeshInstance3D (mesmo material).
+static func merged_boxes(parent: Node3D, parts: Array, mat: String) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for part in parts:
+		var bm := BoxMesh.new()
+		bm.size = part[0]
+		st.append_from(bm, 0, Transform3D(Basis(), part[1]))
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = Materials.get_mat(mat)
+	parent.add_child(mi)
+	return mi
+
+
+## Destaque de coletável: ícone do item flutuando (billboard pixel art) e anel
+## brilhante pulsando no chão. Some junto com o item (fica em visual_root).
+const HIGHLIGHT_COLOR := Color(1.0, 0.86, 0.25)
+static var _ring_mesh: TorusMesh
+static var _ring_mat: StandardMaterial3D
+
+
+static func highlight(p: Pickup, vis: Node3D, icon_id: String, icon_y := 1.0, icon_m := 0.6) -> void:
+	var tex: Texture2D = UiIcons.item(icon_id) if Config.item(icon_id).size() > 0 else UiIcons.get_icon(icon_id)
+	if tex:
+		var spr := Sprite3D.new()
+		spr.texture = tex
+		spr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		spr.shaded = false
+		spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		spr.pixel_size = icon_m / float(tex.get_height())
+		spr.position.y = icon_y
+		spr.visibility_range_end = 40.0
+		spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		spr.render_priority = 1
+		vis.add_child(spr)
+		p.icon = spr
+		p.icon_base_y = icon_y
+	if _ring_mesh == null:
+		_ring_mesh = TorusMesh.new()
+		_ring_mesh.inner_radius = 0.62
+		_ring_mesh.outer_radius = 0.72
+		_ring_mesh.rings = 20
+		_ring_mesh.ring_segments = 3
+		_ring_mat = StandardMaterial3D.new()
+		_ring_mat.albedo_color = HIGHLIGHT_COLOR
+		_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_ring_mat.disable_fog = false
+	var ring := MeshInstance3D.new()
+	ring.mesh = _ring_mesh
+	ring.material_override = _ring_mat
+	ring.scale = Vector3(1.0, 0.12, 1.0)
+	ring.position.y = 0.05
+	ring.visibility_range_end = 40.0
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	vis.add_child(ring)
+	p.ring = ring
 
 
 static func pickup(parent: Node, pos: Vector3, items: Dictionary, crate_visual := false, respawn := 0.0, id := "") -> Pickup:
@@ -504,20 +566,11 @@ static func pickup(parent: Node, pos: Vector3, items: Dictionary, crate_visual :
 	p.add_child(vis)
 	p.visual_root = vis
 	if crate_visual:
-		box(vis, Vector3(0.9, 0.6, 0.6), Vector3(0, 0.3, 0), "wood", 0.0, false)
-		box(vis, Vector3(0.95, 0.08, 0.65), Vector3(0, 0.62, 0), "wood", 0.0, false)
+		merged_boxes(vis, [[Vector3(0.9, 0.6, 0.6), Vector3(0, 0.3, 0)], [Vector3(0.95, 0.08, 0.65), Vector3(0, 0.62, 0)]], "wood")
 	else:
+		# item solto: ícone grande do item flutuando (fácil de reconhecer) + anel
 		var first: String = items.keys()[0]
-		var col := Color(Config.item(first).get("color", "#ffffff"))
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.35, 0.25, 0.35) if Config.item(first).get("type") != "weapon" else Vector3(0.7, 0.15, 0.2)
-		var mi := MeshInstance3D.new()
-		mi.mesh = bm
-		var m := StandardMaterial3D.new()
-		m.albedo_color = col
-		m.emission_enabled = true
-		m.emission = col * 0.35
-		mi.material_override = m
-		vis.add_child(mi)
-		vis.set_meta("bob", true)
+		highlight(p, vis, first, 0.75, 0.75)
+	if crate_visual:
+		highlight(p, vis, "btn_inventory", 1.35, 0.6)
 	return p

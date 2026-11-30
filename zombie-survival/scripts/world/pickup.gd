@@ -18,6 +18,10 @@ signal collected(pickup: Pickup)
 
 var available := true
 var visual_root: Node3D
+## Destaque (PropFactory.highlight): ícone flutuante e anel no chão.
+var icon: Sprite3D
+var icon_base_y := 1.0
+var ring: MeshInstance3D
 var _respawn_left := 0.0
 var _bob_t := 0.0
 
@@ -99,10 +103,13 @@ func _process(delta: float) -> void:
 		if lifetime <= 0.0 or not available:
 			queue_free()
 			return
-	if available and visual_root and visual_root.has_meta("bob"):
+	if available and (icon or ring):
 		_bob_t += delta
-		visual_root.position.y = 0.15 + sin(_bob_t * 2.5) * 0.08
-		visual_root.rotation.y += delta * 1.2
+		if icon:
+			icon.position.y = icon_base_y + sin(_bob_t * 3.0) * 0.1
+		if ring:
+			var k := 1.0 + 0.12 * sin(_bob_t * 4.0)
+			ring.scale = Vector3(k, 0.12, k)
 	if not available and respawn_time > 0.0:
 		_respawn_left -= delta
 		if _respawn_left <= 0.0:
