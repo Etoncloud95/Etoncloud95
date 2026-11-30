@@ -107,16 +107,36 @@ static func gable_roof(parent: Node3D, w: float, d: float, base_y: float, rise: 
 	box(parent, Vector3(0.25, 0.25, d + 0.75), Vector3(0, base_y + rise + 0.02, 0), roof_mat, 0.0, false)
 
 
-static func _window(parent: Node3D, pos: Vector3, rot_y: float, lit := false) -> void:
+static func _window(parent: Node3D, pos: Vector3, rot_y: float, lit := false, shutter := "", boarded := false) -> void:
 	var r := _root(parent, pos, rot_y)
 	box(r, Vector3(1.1, 1.0, 0.08), Vector3.ZERO, "trim", 0.0, false)
 	var g := box(r, Vector3(0.9, 0.8, 0.1), Vector3(0, 0, 0.02), "window_glow" if lit else "glass", 0.0, false)
 	g.add_to_group("night_windows" if lit else "windows")
 	box(r, Vector3(0.06, 0.8, 0.12), Vector3(0, 0, 0.04), "trim", 0.0, false)
-	box(r, Vector3(1.2, 0.08, 0.2), Vector3(0, -0.52, 0.06), "trim", 0.0, false)
+	box(r, Vector3(0.9, 0.06, 0.12), Vector3(0, 0, 0.04), "trim", 0.0, false)
+	box(r, Vector3(1.3, 0.1, 0.24), Vector3(0, -0.54, 0.08), "trim", 0.0, false)  # peitoril
+	if shutter != "":
+		for sx in [-0.8, 0.8]:  # venezianas
+			box(r, Vector3(0.45, 1.05, 0.06), Vector3(sx, 0, 0.03), shutter, 0.0, false)
+	if boarded:
+		# tábuas pregadas (apocalipse)
+		var b1 := box(r, Vector3(1.25, 0.16, 0.06), Vector3(0, 0.12, 0.1), "wood", 0.0, false)
+		b1.rotation.z = 0.35
+		var b2 := box(r, Vector3(1.25, 0.16, 0.06), Vector3(0, -0.15, 0.12), "wood", 0.0, false)
+		b2.rotation.z = -0.28
 
 
-## Casa com telhado de duas águas, janelas, porta e (opcional) interior acessível.
+## Casas criadas (para testes de acesso): [{root, w, d}]. Limpo a cada região.
+static var houses: Array = []
+
+
+static func _hash01(v: Vector3) -> float:
+	return fposmod(sin(v.x * 12.9898 + v.z * 78.233) * 43758.5453, 1.0)
+
+
+## Casa com telhado de duas águas, janelas com venezianas (algumas tapadas com
+## tábuas), varanda coberta, chaminé, alicerce de pedra e INTERIOR SEMPRE
+## ACESSÍVEL: piso no nível do chão e porta aberta (1,6 × 2,4 m), com móveis.
 ## A porta fica no lado +Z local. Retorna o nó raiz.
 static func house(parent: Node, pos: Vector3, rot_y := 0.0, w := 8.0, d := 7.0, h := 3.0,
 		wall := "wood_white", roof := "roof_gray", accessible := false) -> Node3D:
@@ -124,33 +144,72 @@ static func house(parent: Node, pos: Vector3, rot_y := 0.0, w := 8.0, d := 7.0, 
 	if o:
 		return o
 	var root := _root(parent, pos, rot_y)
+	houses.append({"root": root, "w": w, "d": d})
 	var t := 0.25
-	var door := 1.5
-	box(root, Vector3(w + 0.4, 0.3, d + 0.4), Vector3(0, 0.15, 0), "concrete")  # base
-	box(root, Vector3(w, h, t), Vector3(0, h / 2 + 0.3, -d / 2), wall)
-	box(root, Vector3(t, h, d), Vector3(-w / 2, h / 2 + 0.3, 0), wall)
-	box(root, Vector3(t, h, d), Vector3(w / 2, h / 2 + 0.3, 0), wall)
+	var door := 1.6
+	var door_h := 2.4
+	var H := h + 0.3
+	var hv := _hash01(pos)
+	var shutters := ["car_blue", "wood_red", "roof_green", "trim"]
+	var shutter: String = shutters[int(hv * 4.0) % 4]
+	# paredes (do chão ao telhado) com vão de porta largo
+	box(root, Vector3(w, H, t), Vector3(0, H / 2, -d / 2), wall)
+	box(root, Vector3(t, H, d), Vector3(-w / 2, H / 2, 0), wall)
+	box(root, Vector3(t, H, d), Vector3(w / 2, H / 2, 0), wall)
 	var side_w := (w - door) / 2.0
-	box(root, Vector3(side_w, h, t), Vector3(-(door + side_w) / 2.0, h / 2 + 0.3, d / 2), wall)
-	box(root, Vector3(side_w, h, t), Vector3((door + side_w) / 2.0, h / 2 + 0.3, d / 2), wall)
-	box(root, Vector3(door, h - 2.2, t), Vector3(0, 2.5 + (h - 2.2) / 2.0, d / 2), wall)
-	if not accessible:
-		box(root, Vector3(door, 2.2, 0.12), Vector3(0, 1.4, d / 2 + 0.02), "wood")
-	box(root, Vector3(door + 0.3, 0.15, 0.2), Vector3(0, 2.55, d / 2 + 0.12), "trim", 0.0, false)
-	# janelas (decorativas)
+	box(root, Vector3(side_w, H, t), Vector3(-(door + side_w) / 2.0, H / 2, d / 2), wall)
+	box(root, Vector3(side_w, H, t), Vector3((door + side_w) / 2.0, H / 2, d / 2), wall)
+	box(root, Vector3(door, H - door_h, t), Vector3(0, door_h + (H - door_h) / 2.0, d / 2), wall)
+	# alicerce de pedra (visual, rente às paredes) e quinas/faixa de acabamento
+	for z in [-d / 2, d / 2]:
+		for sx in ([0.0] if z < 0.0 else [-(door + side_w) / 2.0, (door + side_w) / 2.0]):
+			var ww: float = w + 0.3 if z < 0.0 else side_w + 0.15
+			box(root, Vector3(ww, 0.45, t + 0.12), Vector3(sx, 0.22, z), "rock", 0.0, false)
+	for x in [-w / 2, w / 2]:
+		box(root, Vector3(t + 0.12, 0.45, d + 0.3), Vector3(x, 0.22, 0), "rock", 0.0, false)
+		for z in [-d / 2, d / 2]:
+			box(root, Vector3(0.32, H, 0.32), Vector3(x, H / 2, z), "trim", 0.0, false)
+	for z in [-d / 2, d / 2]:
+		box(root, Vector3(w + 0.35, 0.22, t + 0.14), Vector3(0, H - 0.11, z), "trim", 0.0, false)
+	# porta: batente e folha aberta para dentro (encostada na parede)
+	for sx in [-door / 2 - 0.06, door / 2 + 0.06]:
+		box(root, Vector3(0.14, door_h, t + 0.1), Vector3(sx, door_h / 2, d / 2), "trim", 0.0, false)
+	box(root, Vector3(door + 0.4, 0.18, t + 0.12), Vector3(0, door_h + 0.09, d / 2), "trim", 0.0, false)
+	var leaf := box(root, Vector3(door - 0.1, door_h - 0.1, 0.08), Vector3(-door / 2 - 0.02, (door_h - 0.1) / 2, d / 2 - (door - 0.1) / 2 - 0.2), "wood_red" if hv > 0.5 else "wood", 0.0, false)
+	leaf.rotation.y = PI / 2
+	# janelas (algumas tapadas com tábuas)
+	var k := 0
 	for x in [-w / 3.0, w / 3.0]:
-		_window(root, Vector3(x, 1.9, d / 2 + 0.14), 0.0)
-		_window(root, Vector3(x, 1.9, -d / 2 - 0.14), PI)
-	_window(root, Vector3(w / 2 + 0.14, 1.9, 0), PI / 2)
-	_window(root, Vector3(-w / 2 - 0.14, 1.9, 0), -PI / 2)
-	gable_roof(root, w + t, d + t, h + 0.3, w * 0.38, roof, wall)
-	box(root, Vector3(0.7, 1.4, 0.7), Vector3(w * 0.25, h + 0.3 + w * 0.3, -d * 0.2), "brick", 0.0, false)  # chaminé
-	# degrau / alpendre
-	box(root, Vector3(door + 1.2, 0.18, 1.0), Vector3(0, 0.09, d / 2 + 0.6), "wood")
-	if accessible:
-		box(root, Vector3(w - 0.6, 0.06, d - 0.6), Vector3(0, 0.33, 0), "wood", 0.0, false)  # piso
-		box(root, Vector3(1.6, 0.8, 0.8), Vector3(-w / 2 + 1.2, 0.7, -d / 2 + 0.8), "wood")  # mesa
-		box(root, Vector3(0.5, 1.8, 2.0), Vector3(w / 2 - 0.6, 1.2, -d / 2 + 1.4), "wood")  # estante
+		_window(root, Vector3(x, 1.75, d / 2 + 0.14), 0.0, false, shutter, _hash01(pos + Vector3(k, 0, 1)) < 0.3)
+		_window(root, Vector3(x, 1.75, -d / 2 - 0.14), PI, false, shutter, _hash01(pos + Vector3(k, 0, 2)) < 0.3)
+		k += 1
+	_window(root, Vector3(w / 2 + 0.14, 1.75, 0), PI / 2, false, shutter, hv < 0.25)
+	_window(root, Vector3(-w / 2 - 0.14, 1.75, 0), -PI / 2, false, shutter, hv > 0.75)
+	# floreiras sob as janelas da frente
+	for x in [-w / 3.0, w / 3.0]:
+		box(root, Vector3(1.1, 0.22, 0.25), Vector3(x, 1.08, d / 2 + 0.3), "wood", 0.0, false)
+		box(root, Vector3(1.0, 0.14, 0.2), Vector3(x, 1.24, d / 2 + 0.3), "leaves", 0.0, false)
+	gable_roof(root, w + t, d + t, H, w * 0.38, roof, wall)
+	# chaminé com tampa
+	box(root, Vector3(0.7, 1.6, 0.7), Vector3(w * 0.25, H + w * 0.3, -d * 0.2), "brick", 0.0, false)
+	box(root, Vector3(0.9, 0.12, 0.9), Vector3(w * 0.25, H + w * 0.3 + 0.86, -d * 0.2), "concrete", 0.0, false)
+	# varanda coberta (sem colisão nos postes: não atrapalha a entrada)
+	var pw := door + 1.8
+	box(root, Vector3(pw, 0.08, 1.6), Vector3(0, 0.04, d / 2 + 0.8), "wood", 0.0, false)
+	var proof := box(root, Vector3(pw + 0.3, 0.12, 1.9), Vector3(0, door_h + 0.45, d / 2 + 0.85), roof, 0.0, false)
+	proof.rotation.x = 0.18
+	for sx in [-pw / 2 + 0.1, pw / 2 - 0.1]:
+		box(root, Vector3(0.14, door_h + 0.4, 0.14), Vector3(sx, (door_h + 0.4) / 2, d / 2 + 1.5), "trim", 0.0, false)
+	# interior: piso, tapete e móveis (sem bloquear a porta)
+	box(root, Vector3(w - t, 0.05, d - t), Vector3(0, 0.025, 0), "wood", 0.0, false)
+	box(root, Vector3(2.0, 0.02, 1.4), Vector3(0, 0.06, -0.3), "cloth_bag", 0.0, false)
+	box(root, Vector3(1.4, 0.75, 0.8), Vector3(-w / 2 + 1.2, 0.375, -d / 2 + 1.0), "wood")  # mesa
+	box(root, Vector3(0.45, 0.45, 0.45), Vector3(-w / 2 + 1.2, 0.225, -d / 2 + 1.75), "wood_red", 0.0, false)  # cadeira
+	box(root, Vector3(0.45, 1.8, 1.8), Vector3(w / 2 - 0.45, 0.9, -d / 2 + 1.3), "wood")  # estante
+	box(root, Vector3(0.5, 0.1, 1.6), Vector3(w / 2 - 0.5, 1.3, -d / 2 + 1.3), "car_red", 0.0, false)  # livros
+	if d >= 6.0:
+		box(root, Vector3(1.0, 0.45, 2.0), Vector3(w / 2 - 0.75, 0.225, d / 2 - 1.5), "cloth_bag")  # cama
+		box(root, Vector3(0.8, 0.12, 0.4), Vector3(w / 2 - 0.75, 0.5, d / 2 - 2.3), "trim", 0.0, false)  # travesseiro
 	return root
 
 

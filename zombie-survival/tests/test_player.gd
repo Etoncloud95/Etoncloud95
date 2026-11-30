@@ -257,6 +257,33 @@ func test_loot_crates_and_zombie_drops() -> void:
 	check(get_tree().get_nodes_in_group("pickups").size() <= n0, "sem itens acumulando")
 
 
+func test_every_house_can_be_entered() -> void:
+	var p := _player()
+	var hs: Array = PropFactory.houses.filter(func(h): return is_instance_valid(h.root))
+	check(hs.size() >= 8, "casas no mapa (%d)" % hs.size())
+	var entered := 0
+	for h in hs:
+		var root: Node3D = h.root
+		var fwd: Vector3 = root.global_transform.basis.z  # a porta fica no +Z local
+		var outside: Vector3 = root.global_position + fwd * (h.d / 2.0 + 2.2) + Vector3(0, 0.3, 0)
+		place(p, outside)
+		var target := root.global_position
+		p.rotation.y = atan2(fwd.x, fwd.z)
+		world.camera_rig.yaw = p.rotation.y
+		world.camera_rig._manual_hold = 99.0
+		p.input_override = {"move": Vector2(0, -1)}
+		for i in 90:
+			await get_tree().physics_frame
+			if p.global_position.distance_to(target) < h.d / 2.0 - 1.0:
+				break
+		p.input_override = {}
+		if Vector2(p.global_position.x - target.x, p.global_position.z - target.z).length() < h.d / 2.0 - 0.8:
+			entered += 1
+		else:
+			failures.append("%s: não entrou na casa em %s (parou em %s)" % [current, target.round(), p.global_position.round()])
+	check_eq(entered, hs.size(), "entrou em todas as casas")
+
+
 func test_respawning_resource() -> void:
 	var p := _player()
 	var bandage: Pickup = null

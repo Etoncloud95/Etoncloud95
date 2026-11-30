@@ -9,7 +9,7 @@ extends RefCounted
 
 const HALF := 125.0
 ## Versão do layout: aumente ao mudar a geometria (invalida o navmesh pré-calculado).
-const LAYOUT_VERSION := 4
+const LAYOUT_VERSION := 5
 ## Área jogável (x, z, largura, profundidade) — inclui o Complexo Industrial.
 const BOUNDS := Rect2(-112, -122, 225, 268)
 const WATER_Y := -0.8
@@ -142,6 +142,7 @@ static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 
 func build(nav_region: Node3D) -> void:
 	_rng.seed = 2026
+	PropFactory.houses.clear()
 	terrain = Terrain.new()
 	terrain.name = "Terrain"
 	terrain.rect = Rect2(-140, -150, 290, 310)
