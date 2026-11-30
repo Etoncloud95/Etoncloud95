@@ -25,8 +25,8 @@ func setup(body: Node3D, inv: Inventory) -> void:
 	owner_body = body
 	inventory = inv
 	_aim_cfg = Config.balance.aim
-	if inventory.equipped == "" and inventory.weapons.size() > 0:
-		inventory.equipped = inventory.weapons[0]
+	if not inventory.has_weapon(inventory.equipped) and inventory.all_weapons().size() > 0:
+		inventory.equipped = inventory.all_weapons()[0]
 	weapon_changed.emit.call_deferred(inventory.equipped)
 	_emit_ammo.call_deferred()
 
@@ -41,6 +41,11 @@ func current_def() -> Dictionary:
 
 func is_firearm() -> bool:
 	return current_def().get("kind", "") == "firearm"
+
+
+## Arma de munição infinita (arco, besta, estilingue): sem carregador nem recarga.
+func is_infinite() -> bool:
+	return bool(current_def().get("infinite_ammo", false))
 
 
 func is_reloading() -> bool:
@@ -76,10 +81,11 @@ func equip(id: String) -> bool:
 
 
 func cycle() -> void:
-	if inventory.weapons.size() < 2:
+	var all := inventory.all_weapons()
+	if all.size() < 2:
 		return
-	var i := inventory.weapons.find(inventory.equipped)
-	equip(inventory.weapons[(i + 1) % inventory.weapons.size()])
+	var i := all.find(inventory.equipped)
+	equip(all[(i + 1) % all.size()])
 	Audio.play("ui_click")
 
 
@@ -146,13 +152,15 @@ func _fire() -> bool:
 	var def := current_def()
 	if is_reloading():
 		return false
-	if magazine() <= 0:
+	var infinite := is_infinite()
+	if not infinite and magazine() <= 0:
 		_cooldown = 0.25
 		Audio.play("dry_fire", owner_body.global_position)
 		if not start_reload():
 			Events.message("MSG_NO_AMMO")
 		return false
-	inventory.magazines[inventory.equipped] = magazine() - 1
+	if not infinite:
+		inventory.magazines[inventory.equipped] = magazine() - 1
 	_cooldown = float(def.fire_interval)
 	_attack_anim = 0.2
 	var origin := _origin()
@@ -180,14 +188,15 @@ func _fire() -> bool:
 			CombatFx.hit(world, hit.position, true)
 		else:
 			CombatFx.hit(world, hit.position, false)
-	CombatFx.muzzle(world, origin + aim_dir * 0.6)
+	if not def.get("no_muzzle", false):
+		CombatFx.muzzle(world, origin + aim_dir * 0.6)
 	Audio.play(def.get("sfx", "shot_pistol"), origin)
 	Events.noise(owner_body.global_position, float(def.get("noise_radius", 20.0)), owner_body)
 	Events.camera_shake.emit(0.12 * pellets / 3.0 + 0.1)
 	_play_attack_anim()
 	attacked.emit(inventory.equipped)
 	_emit_ammo()
-	if magazine() == 0:
+	if not infinite and magazine() == 0:
 		start_reload()
 	return true
 
@@ -263,7 +272,7 @@ func _play_attack_anim() -> void:
 
 func start_reload() -> bool:
 	var def := current_def()
-	if not is_firearm() or is_reloading():
+	if not is_firearm() or is_infinite() or is_reloading():
 		return false
 	if magazine() >= int(def.magazine) or reserve() <= 0:
 		return false

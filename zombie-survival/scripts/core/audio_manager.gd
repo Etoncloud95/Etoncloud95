@@ -95,6 +95,7 @@ func _build_placeholders() -> void:
 	_add("shot_pistol", func(): return _noise(0.22, 22.0, 0.15, 0.9, 0.0, 180.0))
 	_add("shot_shotgun", func(): return _noise(0.45, 9.0, 0.1, 1.0, 0.0, 90.0))
 	_add("shot_rifle", func(): return _noise(0.35, 14.0, 0.08, 1.0, 0.0, 120.0))
+	_add("shot_bow", func(): return _sweep(700.0, 160.0, 0.16, 0.5, true))
 	_add("dry_fire", func(): return _tone(1400.0, 0.04, 80.0, 0.3, "square"))
 	_add("reload", func(): return _clicks([0.0, 0.18, 0.32], 0.5))
 	_add("swing_light", func(): return _sweep(900.0, 300.0, 0.14, 0.35, true))

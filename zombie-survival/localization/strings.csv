@@ -74,6 +74,20 @@ WPN_RIFLE,Rifle,Rifle
 WPN_RIFLE_DESC,High damage at long range. Slow to fire.,Muito dano a longa distância. Disparo lento.
 WPN_KNIFE,Knife,Faca
 WPN_KNIFE_DESC,Silent and fast. Can be upgraded.,Silenciosa e rápida. Pode ser melhorada.
+WPN_BAT,Baseball bat,Taco de beisebol
+WPN_BAT_DESC,"Marcos's bat. Always with you, never lost.","O taco do Marcos. Sempre com você, nunca se perde."
+WPN_WRENCH,Wrench,Chave inglesa
+WPN_WRENCH_DESC,"Toro's wrench. Always with you, never lost.","A chave do Toro. Sempre com você, nunca se perde."
+WPN_MACHETE,Machete,Facão
+WPN_MACHETE_DESC,"Clara's machete. Always with you, never lost.","O facão da Clara. Sempre com você, nunca se perde."
+WPN_BOW,Bow,Arco
+WPN_BOW_DESC,"Infinite arrows and silent, but weaker than firearms.","Flechas infinitas e silencioso, mas mais fraco que armas de fogo."
+WPN_CROSSBOW,Crossbow,Besta
+WPN_CROSSBOW_DESC,"Infinite bolts and silent, but slow and weaker than firearms.","Virotes infinitos e silenciosa, mas lenta e mais fraca que armas de fogo."
+WPN_SLINGSHOT,Slingshot,Estilingue
+WPN_SLINGSHOT_DESC,"Infinite stones and fast, but weak.","Pedras infinitas e rápido, mas fraco."
+INV_INNATE,Always with you: infinite and never lost.,Sempre com você: infinita e nunca se perde.
+INV_INFINITE_STATS,Damage: %d  |  Ammo: infinite,Dano: %d  |  Munição: infinita
 WPN_AXE,Axe,Machado
 WPN_AXE_DESC,Heavy swings that hit several enemies. Can be upgraded.,Golpes pesados que atingem vários inimigos. Pode ser melhorado.
 ITEM_AMMO_PISTOL,Pistol ammo,Munição de pistola

@@ -8,11 +8,22 @@ func test_config_loads_all_data() -> void:
 	var firearms := 0
 	var melee := 0
 	for id in Config.weapons:
+		if Config.weapons[id].get("innate", false):
+			continue
 		match Config.weapons[id].kind:
 			"firearm": firearms += 1
 			"melee": melee += 1
 	check_eq(firearms, 3, "três armas de fogo no MVP")
 	check_eq(melee, 2, "duas armas corpo a corpo no MVP")
+	# armas inatas: cada personagem tem uma corpo a corpo e uma à distância infinita
+	for cid in Config.characters:
+		var innate: Array = Config.characters[cid].get("innate_weapons", [])
+		check_eq(innate.size(), 2, "%s tem 2 armas inatas" % cid)
+		check(Config.weapon(innate[0]).kind == "melee" and Config.weapon(innate[0]).innate, "%s: corpo a corpo inata" % cid)
+		var r: Dictionary = Config.weapon(innate[1])
+		check(r.get("infinite_ammo", false) and r.innate, "%s: arma à distância infinita" % cid)
+		check(float(r.damage) < float(Config.weapon("pistol").damage), "%s: arma infinita mais fraca que a pistola" % cid)
+		check(float(Config.weapon(innate[0]).damage) < float(Config.weapon("knife").damage), "%s: corpo a corpo inata mais fraca que a faca" % cid)
 	var cats := {}
 	for id in Config.enemies:
 		var c: String = Config.enemies[id].category
@@ -123,7 +134,7 @@ func test_energy_component() -> void:
 func test_inventory_basic_and_serialization() -> void:
 	var inv := Inventory.new()
 	inv.apply_loadout(Config.starting_loadout)
-	check(inv.has_weapon("pistol") and inv.has_weapon("knife"), "equipamento inicial")
+	check(inv.has_weapon("pistol"), "equipamento inicial")
 	check_eq(inv.equipped, "pistol", "arma equipada inicial")
 	check_eq(int(inv.magazines.pistol), int(Config.weapon("pistol").magazine), "pistola começa carregada")
 	inv.add("scrap", 5)

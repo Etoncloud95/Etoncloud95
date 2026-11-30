@@ -136,6 +136,7 @@ func test_manual_aim_adjustment() -> void:
 func test_melee_knife_and_upgrade() -> void:
 	var p := world.player
 	place(p, OPEN, 0.0)
+	p.inventory.add("knife")
 	p.weapons.equip("knife")
 	var z := _zombie("brute", OPEN + Vector3(0, 0, -1.6))
 	await wait_physics(3)
@@ -163,12 +164,41 @@ func test_axe_hits_multiple_targets() -> void:
 	check_eq(zs[2].health.current, zs[2].health.max_health, "não atinge quem está atrás")
 
 
+func test_innate_weapons_infinite_and_never_lost() -> void:
+	var p := world.player
+	place(p, OPEN, 0.0)
+	check(p.inventory.is_innate("bat") and p.inventory.is_innate("bow"), "Marcos começa com taco e arco")
+	check(not p.inventory.weapons.has("bow"), "inatas não ocupam o inventário")
+	check(p.weapons.equip("bow"), "equipa o arco")
+	check(p.weapons.is_infinite(), "arco é infinito")
+	var z := _zombie("brute", OPEN + Vector3(0, 0, -6))
+	await wait_physics(3)
+	var hp := z.health.current
+	var shots := 0
+	for i in 12:
+		if p.weapons.try_attack():
+			shots += 1
+		await wait_physics(int(ceil(Config.weapon("bow").fire_interval * 60.0)) + 1)
+	check_eq(shots, 12, "12 flechas sem munição nem recarga")
+	check(not p.weapons.is_reloading(), "nunca recarrega")
+	check(z.health.current < hp, "flechas causam dano")
+	# morte no modo Sobreviva (perde tudo): inatas continuam
+	var rng := RandomNumberGenerator.new()
+	var lost := DeathRules.apply(p.inventory, {"mode": "lose_all"}, rng)
+	check(not Array(lost.weapons).has("bow") and not Array(lost.weapons).has("bat"), "inatas não vão para o depósito")
+	check(p.inventory.has_weapon("bow") and p.inventory.has_weapon("bat"), "inatas continuam após a morte")
+	check(p.inventory.has_weapon(p.inventory.equipped), "arma equipada válida após perder o resto")
+
+
 func test_weapon_switch_cycles() -> void:
 	var p := world.player
 	var first := p.weapons.current_id()
+	var n := p.inventory.all_weapons().size()
+	check_eq(n, 3, "pistola + 2 armas inatas")
 	p.weapons.cycle()
 	check(p.weapons.current_id() != first, "trocou de arma")
-	p.weapons.cycle()
+	for i in n - 1:
+		p.weapons.cycle()
 	check_eq(p.weapons.current_id(), first, "ciclo volta à primeira")
 
 

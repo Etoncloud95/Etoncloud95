@@ -71,17 +71,39 @@ func bind(w: Node) -> void:
 	_energy_bar = _bar(UiTheme.ENERGY)
 	_energy_text = _bar_label(_energy_bar)
 	stats.add_child(_energy_bar)
+	# arma e munição: painel grande no centro-baixo (sempre visível)
+	var wpanel := PanelContainer.new()
+	var wsb := StyleBoxFlat.new()
+	wsb.bg_color = Color(0, 0, 0, 0.45)
+	wsb.set_corner_radius_all(10)
+	wsb.content_margin_left = 18
+	wsb.content_margin_right = 18
+	wsb.content_margin_top = 4
+	wsb.content_margin_bottom = 6
+	wpanel.add_theme_stylebox_override("panel", wsb)
+	wpanel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wpanel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	wpanel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	wpanel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	wpanel.offset_bottom = -14
+	root.add_child(wpanel)
+	var wcol := VBoxContainer.new()
+	wcol.add_theme_constant_override("separation", 0)
+	wpanel.add_child(wcol)
 	var wbox := HBoxContainer.new()
-	wbox.add_theme_constant_override("separation", 16)
+	wbox.add_theme_constant_override("separation", 18)
+	wbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	_weapon_label = UiTheme.label("", 24, UiTheme.ACCENT)
-	_ammo_label = UiTheme.label("", 26)
+	_weapon_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_ammo_label = UiTheme.label("", 40)
 	wbox.add_child(_weapon_label)
 	wbox.add_child(_ammo_label)
-	stats.add_child(wbox)
+	wcol.add_child(wbox)
 	_reload_bar = _bar(Color("#7fb3d5"))
-	_reload_bar.custom_minimum_size = Vector2(200, 10)
+	_reload_bar.custom_minimum_size = Vector2(200, 8)
+	_reload_bar.size_flags_horizontal = Control.SIZE_FILL
 	_reload_bar.visible = false
-	stats.add_child(_reload_bar)
+	wcol.add_child(_reload_bar)
 	var xp_row := HBoxContainer.new()
 	xp_row.add_theme_constant_override("separation", 10)
 	_level_label = UiTheme.label("", 20, UiTheme.ACCENT)
@@ -211,9 +233,13 @@ func _refresh_weapon() -> void:
 		_ammo_label.text = ""
 		return
 	_weapon_label.text = tr(w.current_def().name_key)
-	if w.is_firearm():
+	if w.is_infinite():
+		_ammo_label.text = "∞"
+		_ammo_label.add_theme_color_override("font_color", UiTheme.TEXT)
+	elif w.is_firearm():
 		_ammo_label.text = "%d / %d" % [w.magazine(), w.reserve()]
-		_ammo_label.add_theme_color_override("font_color", UiTheme.DANGER if w.magazine() == 0 else UiTheme.TEXT)
+		var low := w.magazine() == 0 or (w.magazine() + w.reserve()) <= int(w.current_def().magazine) / 3
+		_ammo_label.add_theme_color_override("font_color", UiTheme.DANGER if low else UiTheme.TEXT)
 	else:
 		_ammo_label.text = tr("INV_LEVEL") % (player.inventory.weapon_level(w.current_id()) + 1)
 		_ammo_label.add_theme_color_override("font_color", UiTheme.TEXT)
@@ -278,7 +304,7 @@ func _on_message(key: String, args: Array) -> void:
 
 
 func _on_drag(dx: float) -> void:
-	if player.aiming:
+	if player.aiming or touch.is_held("attack"):
 		player.weapons.adjust_aim(dx)
 	elif world.camera_rig:
 		world.camera_rig.drag(dx)
@@ -292,8 +318,8 @@ func _process(delta: float) -> void:
 		_reload_bar.max_value = _reload_total
 		_reload_bar.value = _reload_total - _reload_left
 	var sk := ("%d" % ceili(player.skill_cooldown_left())) if player.skill_cooldown_left() > 0.0 else ""
-	if touch.run_active != player.running or touch.skill_text != sk:
-		touch.run_active = player.running
+	player.auto_run = touch.visible and touch.wants_run()
+	if touch.skill_text != sk:
 		touch.skill_text = sk
 		touch.queue_redraw()
 	_marker.queue_redraw()

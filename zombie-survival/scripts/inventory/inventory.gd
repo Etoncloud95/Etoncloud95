@@ -14,6 +14,10 @@ var weapon_levels: Dictionary = {}
 ## arma de fogo -> balas no carregador
 var magazines: Dictionary = {}
 var equipped: String = ""
+## Armas inatas do personagem (corpo a corpo + à distância): infinitas, fora dos
+## espaços do inventário, nunca perdidas na morte nem guardadas/vendidas. Vêm de
+## data/characters.json (innate_weapons) e não são salvas (o personagem define).
+var innate: Array[String] = []
 
 
 func count(id: String) -> int:
@@ -46,11 +50,35 @@ func remove(id: String, amount: int = 1) -> int:
 
 
 func has_weapon(id: String) -> bool:
-	return weapons.has(id)
+	return weapons.has(id) or innate.has(id)
+
+
+func is_innate(id: String) -> bool:
+	return innate.has(id)
+
+
+## Todas as armas na ordem de troca: inatas primeiro, depois as encontradas.
+func all_weapons() -> Array[String]:
+	var out: Array[String] = innate.duplicate()
+	out.append_array(weapons)
+	return out
+
+
+func set_innate(ids: Array) -> void:
+	innate.clear()
+	for id in ids:
+		if not Config.weapon(String(id)).is_empty():
+			innate.append(String(id))
+			weapons.erase(String(id))
+			if Config.weapon(String(id)).kind == "melee" and not weapon_levels.has(String(id)):
+				weapon_levels[String(id)] = 0
+	if not has_weapon(equipped):
+		equipped = all_weapons()[0] if all_weapons().size() > 0 else ""
+	changed.emit()
 
 
 func add_weapon(id: String) -> void:
-	if weapons.has(id) or Config.weapon(id).is_empty():
+	if has_weapon(id) or Config.weapon(id).is_empty():
 		return
 	weapons.append(id)
 	if Config.weapon(id).kind == "melee" and not weapon_levels.has(id):
@@ -68,7 +96,7 @@ func remove_weapon(id: String) -> void:
 	weapons.erase(id)
 	magazines.erase(id)
 	if equipped == id:
-		equipped = weapons[0] if weapons.size() > 0 else ""
+		equipped = all_weapons()[0] if all_weapons().size() > 0 else ""
 	changed.emit()
 
 
@@ -90,6 +118,7 @@ func apply_loadout(loadout: Dictionary) -> void:
 		equipped = loadout.equipped
 	for w in magazines:
 		magazines[w] = int(Config.weapon(w).magazine)
+	changed.emit()
 
 
 func to_dict() -> Dictionary:

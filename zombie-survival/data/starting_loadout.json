@@ -1,6 +1,12 @@
 {
-  "_comment": "Equipamento inicial provisório (D-05). Demais armas são encontradas no mundo.",
-  "weapons": ["knife", "pistol"],
-  "equipped": "pistol",
-  "items": {"ammo_pistol": 24, "bandage": 2, "water_bottle": 1}
+ "_comment": "Equipamento inicial provisório (D-05). As armas inatas de cada personagem (data/characters.json, innate_weapons) vêm sempre, fora do inventário. Demais armas são encontradas no mundo.",
+ "weapons": [
+  "pistol"
+ ],
+ "equipped": "pistol",
+ "items": {
+  "ammo_pistol": 24,
+  "bandage": 2,
+  "water_bottle": 1
+ }
 }

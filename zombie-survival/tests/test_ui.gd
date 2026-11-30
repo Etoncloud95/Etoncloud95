@@ -55,10 +55,21 @@ func test_hud_updates_and_touch_buttons() -> void:
 	# joystick flutuante (metade esquerda)
 	var base := Vector2(200, tc.get_viewport_rect().size.y - 200)
 	tc._touch(4, base, true)
-	tc._drag(4, base + Vector2(0, -120), Vector2(0, -120))
+	tc._drag(4, base + Vector2(0, -50), Vector2(0, -50))
+	check(not tc.wants_run(), "joystick no meio: anda")
+	tc._drag(4, base + Vector2(0, -120), Vector2(0, -70))
 	check(Input.get_action_strength("move_forward") > 0.8, "joystick move para frente")
+	tc._drag(4, base + Vector2(0, -400), Vector2(0, -280))
+	await get_tree().process_frame
+	check(tc.wants_run() and world.player.auto_run, "joystick na borda: corre sozinho")
 	tc._touch(4, base, false)
 	check(Input.get_action_strength("move_forward") == 0.0, "soltar joystick para")
+	# controles enxutos: sem mirar/correr/recarregar; USAR só com algo por perto
+	check(TouchControls.button_def("aim").is_empty() and TouchControls.button_def("run").is_empty() and TouchControls.button_def("reload").is_empty(), "sem botões de mirar, correr e recarregar")
+	check(not tc.is_shown("interact") and not tc.is_shown("skill"), "USAR e HABIL. escondidos sem uso")
+	tc.highlight["interact"] = true
+	check(tc.is_shown("interact"), "USAR aparece perto de algo interagível")
+	tc.highlight["interact"] = false
 	# arrasto à direita gira a câmera
 	var yaw0 := world.camera_rig.yaw
 	tc._touch(5, Vector2(tc.get_viewport_rect().size.x * 0.6, 200), true)
@@ -66,7 +77,7 @@ func test_hud_updates_and_touch_buttons() -> void:
 	tc._touch(5, Vector2.ZERO, false)
 	check(absf(world.camera_rig.yaw - yaw0) > 0.1, "arrasto à direita gira a câmera")
 	# habilidade bloqueada não aciona a ação
-	var skill: Array = TouchControls.BUTTONS[7]
+	var skill: Array = TouchControls.button_def("skill")
 	tc._touch(6, tc.button_center(skill), true)
 	check(not Input.is_action_pressed("skill"), "habilidade bloqueada não dispara")
 	tc._touch(6, tc.button_center(skill), false)
@@ -86,6 +97,7 @@ func test_inventory_pause_and_settings_menus() -> void:
 	var hp := world.player.health.current
 	(inv._actions.get_child(0) as Button).pressed.emit()
 	check(world.player.health.current > hp, "botão Usar consome bandagem")
+	world.player.inventory.add("knife")
 	inv._show("knife")
 	await get_tree().process_frame
 	var equip := inv._actions.get_child(inv._actions.get_child_count() - 1) as Button

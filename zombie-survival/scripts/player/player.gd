@@ -34,6 +34,9 @@ var stat_mult := {"health": 1.0, "energy": 1.0, "speed": 1.0, "damage": 1.0, "ac
 var input_override: Variant = null
 var running := false
 var aiming := false
+## Corrida automática pelo joystick de toque (empurrado até a borda).
+var auto_run := false
+var _run_latched := false
 
 var _water_areas: Array[Area3D] = []
 var _climb_areas: Array[Area3D] = []
@@ -111,6 +114,7 @@ func _ready() -> void:
 	if inventory == null:
 		inventory = Inventory.new()
 		inventory.apply_loadout(Config.starting_loadout)
+	inventory.set_innate(character_def.get("innate_weapons", []))
 
 	weapons = WeaponController.new()
 	weapons.name = "Weapons"
@@ -220,11 +224,14 @@ func _handle_actions(move: Vector3) -> void:
 	# corrida: alternar (padrão mobile) ou segurar
 	if Settings.get_value("run_toggle") and input_override == null:
 		if _action_just_pressed("run"):
-			running = not running
+			_run_latched = not _run_latched
+		running = _run_latched
 	else:
 		running = _action_pressed("run")
 	if move.length() < 0.1:
 		running = running and Settings.get_value("run_toggle") and input_override == null
+	if auto_run and input_override == null and move.length() > 0.1:
+		running = true
 	aiming = _action_pressed("aim")
 
 	if _action_just_pressed("dodge") and move_state == MoveState.GROUND:

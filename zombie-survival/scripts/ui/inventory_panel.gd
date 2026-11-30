@@ -72,10 +72,12 @@ func refresh() -> void:
 		c.queue_free()
 	var inv := player.inventory
 	_list.add_child(UiTheme.label(tr("INV_WEAPONS"), 24, UiTheme.ACCENT))
-	for w in inv.weapons:
+	for w in inv.all_weapons():
 		var label := tr(Config.weapon(w).name_key)
 		if Config.weapon(w).kind == "melee":
 			label += "  " + tr("INV_LEVEL") % (inv.weapon_level(w) + 1)
+		elif Config.weapon(w).get("infinite_ammo", false):
+			label += "  [∞]"
 		else:
 			label += "  [%d]" % int(inv.magazines.get(w, 0))
 		if w == inv.equipped:
@@ -116,10 +118,14 @@ func _show(id: String) -> void:
 	var desc := tr(Config.item_desc_key(id))
 	var w := Config.weapon(id)
 	if not w.is_empty():
-		if w.kind == "firearm":
+		if w.get("infinite_ammo", false):
+			desc += "\n\n" + tr("INV_INFINITE_STATS") % w.damage
+		elif w.kind == "firearm":
 			desc += "\n\n" + tr("INV_FIREARM_STATS") % [w.damage, w.pellets, w.magazine, tr(Config.item_name_key(w.ammo))]
 		else:
 			desc += "\n\n" + tr("INV_MELEE_STATS") % [player.weapons.melee_damage(id), player.inventory.weapon_level(id) + 1, w.max_level + 1]
+		if player.inventory.is_innate(id):
+			desc += "\n" + tr("INV_INNATE")
 		if id != player.inventory.equipped:
 			_actions.add_child(UiTheme.big_button(tr("BTN_EQUIP"), func():
 				player.weapons.equip(id)

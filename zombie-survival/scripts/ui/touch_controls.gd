@@ -1,6 +1,10 @@
 ## Controles de toque (seção 6): joystick virtual flutuante à esquerda,
 ## botões de ação à direita e arrasto livre à direita para girar a câmera
-## (ou ajustar a mira enquanto o botão de mira estiver pressionado).
+## (ou ajustar a mira enquanto ATACAR estiver pressionado).
+## Controles enxutos (D-31): sem botões de mirar, correr e recarregar. A mira é
+## automática (arrastar com ATACAR pressionado ajusta), empurrar o joystick até a
+## borda corre e a recarga é automática. USAR só aparece perto de algo
+## interagível e HABIL. só depois de desbloquear a habilidade.
 ## Os botões acionam as mesmas ações do InputMap usadas no teclado.
 class_name TouchControls
 extends Control
@@ -12,15 +16,14 @@ const KNOB_RADIUS := 42.0
 
 ## [id, ação, rótulo (chave de tradução), offset a partir do canto inferior-direito, raio]
 const BUTTONS := [
-	["attack", "attack", "BTN_ATTACK", Vector2(-150, -150), 78.0],
-	["aim", "aim", "BTN_AIM", Vector2(-310, -235), 50.0],
-	["run", "run", "BTN_RUN", Vector2(-315, -95), 50.0],
-	["dodge", "dodge", "BTN_DODGE", Vector2(-150, -318), 50.0],
-	["interact", "interact", "BTN_INTERACT", Vector2(-450, -110), 50.0],
-	["reload", "reload", "BTN_RELOAD", Vector2(-58, -300), 40.0],
-	["switch", "switch_weapon", "BTN_SWITCH", Vector2(-58, -400), 40.0],
-	["skill", "skill", "BTN_SKILL", Vector2(-300, -380), 44.0],
+	["attack", "attack", "BTN_ATTACK", Vector2(-150, -150), 82.0],
+	["dodge", "dodge", "BTN_DODGE", Vector2(-310, -95), 50.0],
+	["switch", "switch_weapon", "BTN_SWITCH", Vector2(-95, -330), 44.0],
+	["interact", "interact", "BTN_INTERACT", Vector2(-300, -255), 56.0],
+	["skill", "skill", "BTN_SKILL", Vector2(-440, -95), 46.0],
 ]
+## Joystick além desta fração do raio = correr.
+const AUTO_RUN := 0.9
 ## Botões no topo-direito (offset a partir do canto superior-direito).
 const TOP_BUTTONS := [
 	["pause", "pause", "BTN_PAUSE", Vector2(-55, 55), 38.0],
@@ -35,7 +38,6 @@ var skill_text := ""  # recarga restante da habilidade
 var edit_mode := false
 var _edit_finger := -1
 var _edit_id := ""
-var run_active := false
 var highlight := {}  # id -> bool (ex.: interagir disponível)
 
 var _joy_finger := -1
@@ -69,8 +71,37 @@ func button_center(b: Array) -> Vector2:
 	return sz + off
 
 
+static func button_def(id: String) -> Array:
+	for b in BUTTONS + TOP_BUTTONS:
+		if b[0] == id:
+			return b
+	return []
+
+
+## Botões contextuais: USAR só com algo para interagir; HABIL. só desbloqueada.
+## No modo de edição todos aparecem (para poder posicioná-los).
+func is_shown(id: String) -> bool:
+	if edit_mode:
+		return true
+	match id:
+		"interact": return highlight.get("interact", false) or _pressed.has("interact")
+		"skill": return not skill_locked
+	return true
+
+
+func is_held(id: String) -> bool:
+	return _pressed.has(id)
+
+
+## O joystick está empurrado até a borda (corrida automática).
+func wants_run() -> bool:
+	return _joy_finger != -1 and joy_vector.length() >= AUTO_RUN
+
+
 func _button_at(pos: Vector2) -> Array:
 	for b in BUTTONS + TOP_BUTTONS:
+		if not is_shown(b[0]):
+			continue
 		if pos.distance_to(button_center(b)) <= float(b[4]) * _scale() * 1.1:
 			return b
 	return []
@@ -235,16 +266,19 @@ func _draw() -> void:
 	if _joy_finger != -1:
 		draw_circle(_joy_center, JOY_RADIUS * _scale(), Color(1, 1, 1, 0.12 * alpha / 0.75))
 		draw_arc(_joy_center, JOY_RADIUS * _scale(), 0, TAU, 40, Color(1, 1, 1, 0.5 * alpha), 3.0)
-		draw_circle(_joy_center + joy_vector * JOY_RADIUS * _scale(), KNOB_RADIUS * _scale(), Color(1, 1, 1, 0.45 * alpha))
+		var knob := Color(UiTheme.ACCENT, 0.7 * alpha) if wants_run() else Color(1, 1, 1, 0.45 * alpha)
+		draw_circle(_joy_center + joy_vector * JOY_RADIUS * _scale(), KNOB_RADIUS * _scale(), knob)
 	else:
 		var hint := Vector2(200, get_viewport_rect().size.y - 190)
 		draw_arc(hint, JOY_RADIUS * _scale(), 0, TAU, 40, Color(1, 1, 1, 0.22 * alpha), 3.0)
 		draw_circle(hint, KNOB_RADIUS * _scale(), Color(1, 1, 1, 0.15 * alpha))
 	# botões
 	for b in BUTTONS + TOP_BUTTONS:
+		if not is_shown(b[0]):
+			continue
 		var c := button_center(b)
 		var r := float(b[4]) * _scale()
-		var on: bool = _pressed.has(b[0]) or (b[0] == "run" and run_active)
+		var on: bool = _pressed.has(b[0])
 		var base := Color(0.1, 0.1, 0.1, 0.55 * alpha)
 		if on:
 			base = Color(UiTheme.ACCENT, 0.85 * alpha)

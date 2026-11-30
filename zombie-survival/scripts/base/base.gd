@@ -174,7 +174,7 @@ func transfer(player: Node, id: String, to_storage: bool, amount := -1) -> bool:
 	var dst: Inventory = storage if to_storage else player.inventory
 	if Config.item(id).get("type") == "weapon" or Config.weapons.has(id):
 		var w := String(Config.item(id).get("weapon", id))
-		if not src.has_weapon(w) or (to_storage and w == player.inventory.equipped):
+		if not src.has_weapon(w) or src.is_innate(w) or (to_storage and w == player.inventory.equipped):
 			return false
 		dst.add_weapon(w)
 		dst.set_weapon_level(w, src.weapon_level(w))

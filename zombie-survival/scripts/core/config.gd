@@ -66,6 +66,8 @@ func item_name_key(id: String) -> String:
 	var it := item(id)
 	if it.get("type", "") == "weapon":
 		return weapon(it.weapon).get("name_key", id)
+	if it.is_empty() and not weapon(id).is_empty():
+		return weapon(id).get("name_key", id)
 	return it.get("name_key", id)
 
 
@@ -73,6 +75,8 @@ func item_desc_key(id: String) -> String:
 	var it := item(id)
 	if it.get("type", "") == "weapon":
 		return weapon(it.weapon).get("desc_key", id)
+	if it.is_empty() and not weapon(id).is_empty():
+		return weapon(id).get("desc_key", id)
 	return it.get("desc_key", id)
 
 
