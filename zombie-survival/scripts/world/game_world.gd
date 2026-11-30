@@ -129,9 +129,16 @@ func _build() -> void:
 	spawner.enabled = dynamic_spawns
 	spawner.bounds = AABB(Vector3(-92, -10, -118), Vector3(188, 40, 210))  # Planície Central
 	add_child(spawner)
+	var new_game := not ps.has("position")
 	if spawn_fixed:
+		var clear := float(Config.b("spawning.calm_clear_radius", 40.0))
 		for fz in region.fixed_zombies:
+			# novo jogo: nenhum zumbi fixo colado no local do acidente (exceto o chefe)
+			if new_game and crash_site and fz[0] != "colossus" and (fz[1] as Vector3).distance_to(crash_site.global_position) < clear:
+				continue
 			spawner.spawn(fz[0], fz[1], true)
+	if new_game:
+		spawner.calm_left = float(Config.b("spawning.calm_seconds", 120.0))
 
 	_apply_pickup_states()
 	if Session.world_state.hour >= 0.0:

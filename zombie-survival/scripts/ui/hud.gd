@@ -30,6 +30,15 @@ var _reload_left := 0.0
 ## Clarão vermelho na tela ao levar dano.
 var damage_flash: ColorRect
 var _flash_tween: Tween
+## Indicadores de direção do dano: [[ângulo na tela, tempo restante]].
+var _hits: Array = []
+## Seta até a Base Segura (enquanto ela não estiver ativa).
+var guide_visible := false
+var _tip_panel: PanelContainer
+var _tip_label: Label
+var _tips: Array[String] = []
+var _tip_left := 0.0
+var _tip_loot_shown := false
 
 
 func _ready() -> void:
@@ -59,6 +68,28 @@ func bind(w: Node) -> void:
 	damage_flash.color = Color(0.85, 0.0, 0.0, 0.0)
 	damage_flash.visible = false
 	root.add_child(damage_flash)
+
+	# dicas iniciais (topo-centro, abaixo do relógio)
+	_tip_panel = PanelContainer.new()
+	var tsb := StyleBoxFlat.new()
+	tsb.bg_color = Color(0.05, 0.05, 0.04, 0.78)
+	tsb.border_color = UiTheme.ACCENT
+	tsb.set_border_width_all(2)
+	tsb.set_corner_radius_all(8)
+	tsb.content_margin_left = 16
+	tsb.content_margin_right = 16
+	tsb.content_margin_top = 8
+	tsb.content_margin_bottom = 8
+	_tip_panel.add_theme_stylebox_override("panel", tsb)
+	_tip_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_tip_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_tip_panel.offset_top = 118
+	_tip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip_panel.visible = false
+	_tip_label = UiTheme.label("", 22)
+	_tip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tip_panel.add_child(_tip_label)
+	root.add_child(_tip_panel)
 
 	# barras (topo-esquerda)
 	var stats := VBoxContainer.new()
@@ -186,6 +217,7 @@ func bind(w: Node) -> void:
 	player.died.connect(_on_player_died)
 	Events.hud_message.connect(_on_message)
 	Events.player_damaged.connect(_on_player_damaged)
+	Events.player_hit_from.connect(_on_hit_from)
 	Events.open_recovery.connect(open_recovery)
 	Events.open_base.connect(open_base)
 	Events.mission_updated.connect(func(_id): _refresh_tracker())
@@ -278,6 +310,68 @@ func _on_interaction_target(t: Node) -> void:
 	touch.queue_redraw()
 
 
+## Ângulo na tela (0 = para cima / à frente da câmera) de um ponto do mundo.
+func screen_angle_to(world_pos: Vector3) -> float:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return 0.0
+	var fwd := -cam.global_transform.basis.z
+	fwd.y = 0.0
+	var right := cam.global_transform.basis.x
+	right.y = 0.0
+	var v := world_pos - player.global_position
+	v.y = 0.0
+	return atan2(v.dot(right.normalized()), v.dot(fwd.normalized()))
+
+
+func _on_hit_from(pos: Vector3) -> void:
+	_hits.append([screen_angle_to(pos), 1.0, pos])
+	while _hits.size() > 4:
+		_hits.pop_front()
+
+
+## Dicas dos primeiros minutos (novo jogo).
+func start_tips() -> void:
+	if Session.world_state.tips_done:
+		return
+	_tips.assign(["TIP_MOVE", "TIP_ATTACK", "TIP_SWITCH", "TIP_BASE"])
+	_tip_left = 0.5
+
+
+func _show_tip(key: String) -> void:
+	_tip_label.text = tr(key)
+	_tip_panel.visible = true
+	_tip_panel.modulate.a = 1.0
+	_tip_left = 6.0
+
+
+func _update_tips(delta: float) -> void:
+	if not _tip_loot_shown and not Session.world_state.tips_done and _interaction_has_pickup():
+		_tip_loot_shown = true
+		_show_tip("TIP_LOOT")
+		return
+	if _tip_left <= 0.0:
+		return
+	_tip_left -= delta
+	if _tip_panel.visible:
+		_tip_panel.modulate.a = clampf(_tip_left / 0.6, 0.0, 1.0)
+	if _tip_left <= 0.0:
+		_tip_panel.visible = false
+		if not _tips.is_empty():
+			_show_tip(_tips.pop_front())
+		else:
+			Session.world_state.tips_done = true
+
+
+func _interaction_has_pickup() -> bool:
+	var t: Node = player.get_interaction_target() if player.has_method("get_interaction_target") else null
+	return t is Pickup
+
+
+func _base_node() -> Node3D:
+	return world.region.base if world and world.region else null
+
+
 func _on_player_damaged(amount: float) -> void:
 	if _flash_tween:
 		_flash_tween.kill()
@@ -322,6 +416,14 @@ func _process(delta: float) -> void:
 	if touch.skill_text != sk:
 		touch.skill_text = sk
 		touch.queue_redraw()
+	for h in _hits:
+		h[1] -= delta * 0.9
+		h[0] = screen_angle_to(h[2])
+	_hits = _hits.filter(func(h): return h[1] > 0.0)
+	var b := _base_node()
+	guide_visible = b != null and not b.is_active() and visible and _death == null \
+		and player.global_position.distance_to(b.global_position) > 14.0
+	_update_tips(delta)
 	_marker.queue_redraw()
 	if Input.is_action_just_pressed("pause"):
 		if _overlay:
@@ -344,6 +446,29 @@ func _draw_marker() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or player == null:
 		return
+	var sz := _marker.size
+	# direção do dano: arco vermelho na borda de um círculo ao redor do centro
+	for h in _hits:
+		var a: float = h[0] - PI / 2.0
+		var rad := minf(sz.x, sz.y) * 0.36
+		_marker.draw_arc(sz / 2.0, rad, a - 0.32, a + 0.32, 18, Color(1, 0.12, 0.08, 0.85 * h[1]), 16.0)
+	# seta até a Base Segura
+	if guide_visible:
+		var b := _base_node()
+		var ang := screen_angle_to(b.global_position)
+		var c := Vector2(sz.x / 2.0, 96)
+		var d := Vector2.from_angle(ang - PI / 2.0)
+		var side := Vector2(-d.y, d.x)
+		var tip := c + d * 22.0
+		var pts := PackedVector2Array([tip, c - d * 12.0 + side * 15.0, c - d * 4.0, c - d * 12.0 - side * 15.0])
+		_marker.draw_colored_polygon(pts, Color(0.35, 1.0, 0.45, 0.95))
+		pts.append(tip)
+		_marker.draw_polyline(pts, Color(0, 0, 0, 0.9), 2.5)
+		var txt := tr("GUIDE_BASE") % int(player.global_position.distance_to(b.global_position))
+		var font := ThemeDB.fallback_font
+		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		_marker.draw_string_outline(font, c + Vector2(30, 7), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 5, Color.BLACK)
+		_marker.draw_string(font, c + Vector2(30, 7), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.75, 1, 0.75))
 	var t := player.weapons.current_target
 	if t and is_instance_valid(t) and not cam.is_position_behind(AutoAim.aim_point(t)):
 		var p := cam.unproject_position(AutoAim.aim_point(t))

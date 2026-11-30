@@ -5,6 +5,8 @@ extends Node
 ## Ruído no mundo (tiros, passos de corrida, gritos). Zumbis escutam.
 signal noise_emitted(position: Vector3, radius: float, source: Node)
 signal player_damaged(amount: float)
+## Posição de quem causou o dano (indicador de direção no HUD).
+signal player_hit_from(source_pos: Vector3)
 signal player_died(player: Node)
 signal enemy_killed(enemy: Node, killer: Node)
 ## Mensagem curta para o HUD. key = chave de tradução; args = valores para format().

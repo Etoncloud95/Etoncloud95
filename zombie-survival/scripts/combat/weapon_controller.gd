@@ -178,6 +178,11 @@ func _fire() -> bool:
 		var q := PhysicsRayQueryParameters3D.create(origin, to, 1 | 4)
 		q.exclude = [owner_body.get_rid()]
 		var hit := space.intersect_ray(q)
+		if def.has("projectile"):
+			# arco, besta, estilingue: projétil visível; dano ao chegar
+			var end_pos: Vector3 = to if hit.is_empty() else hit.position
+			Projectile.fire(world, String(def.projectile), origin + dir * 0.5, end_pos, null if hit.is_empty() else hit.collider, dmg, owner_body)
+			continue
 		if hit.is_empty():
 			CombatFx.tracer(world, origin, to)
 			continue

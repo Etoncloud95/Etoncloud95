@@ -19,6 +19,9 @@ var _lod_timer := 0.0
 var _cfg: Dictionary
 var _rng := RandomNumberGenerator.new()
 var _night := false
+## Segundos de "início calmo" restantes (novo jogo): população bem menor e zumbis
+## surgindo mais longe, para o jogador aprender os controles.
+var calm_left := 0.0
 var bounds := AABB(Vector3(-90, -10, -90), Vector3(180, 40, 180))
 
 
@@ -29,7 +32,10 @@ func _ready() -> void:
 
 
 func target_population() -> int:
-	return mini(int(_cfg.max_night if _night else _cfg.max_day), int(_cfg.hard_cap))
+	var n := mini(int(_cfg.max_night if _night else _cfg.max_day), int(_cfg.hard_cap))
+	if calm_left > 0.0:
+		n = maxi(1, int(n * float(Config.b("spawning.calm_population_mult", 0.25))))
+	return n
 
 
 func set_night(n: bool) -> void:
@@ -85,6 +91,7 @@ func _physics_process(delta: float) -> void:
 	if _lod_timer <= 0.0:
 		_lod_timer = 0.5
 		_update_lod_and_despawn()
+	calm_left = maxf(calm_left - delta, 0.0)
 	if not enabled:
 		return
 	_timer -= delta
@@ -120,7 +127,8 @@ func find_spawn_point() -> Vector3:
 	var map: RID = player.get_world_3d().navigation_map
 	for attempt in 12:
 		var a := _rng.randf() * TAU
-		var d := _rng.randf_range(_cfg.spawn_min_dist, _cfg.spawn_max_dist)
+		var dmin := float(_cfg.spawn_min_dist) + (15.0 if calm_left > 0.0 else 0.0)
+		var d := _rng.randf_range(dmin, maxf(dmin + 5.0, float(_cfg.spawn_max_dist)))
 		var off := Vector3(cos(a), 0.0, sin(a))
 		if cam and off.dot(cam_fwd) > 0.35 and attempt < 9:
 			continue  # dentro do campo de visão: tenta outro

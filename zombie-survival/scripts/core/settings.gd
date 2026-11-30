@@ -18,6 +18,7 @@ const DEFAULTS := {
 	"quality": "auto",           # "auto", "low", "medium", "high" (ver docs/PERFORMANCE.md)
 	"button_offsets": {},        # id do botão -> [x, y] (posição personalizada)
 	"last_start": [],            # [x, z] do início do último jogo (o próximo começa longe)
+	"vibration": true,           # vibrar o celular ao levar dano
 	"start_history": [],         # áreas de início dos últimos jogos (evitadas no próximo)
 }
 

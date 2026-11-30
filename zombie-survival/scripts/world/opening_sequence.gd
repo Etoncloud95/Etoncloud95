@@ -122,6 +122,8 @@ func finish() -> void:
 	if world.hud:
 		world.hud.visible = true
 	Events.message("OPENING_WAKE")
+	if world.hud and world.hud.has_method("start_tips"):
+		world.hud.start_tips()
 	cam.queue_free()
 	finished.emit()
 	queue_free()

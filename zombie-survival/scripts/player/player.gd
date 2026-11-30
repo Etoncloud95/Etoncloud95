@@ -542,6 +542,10 @@ func take_damage(amount: float, source: Node = null, _hit_pos := Vector3.ZERO) -
 
 func _on_damaged(amount: float, source: Node) -> void:
 	visual.play_hurt()
+	if source is Node3D and is_instance_valid(source):
+		Events.player_hit_from.emit((source as Node3D).global_position)
+	if Settings.get_value("vibration") and OS.has_feature("mobile"):
+		Input.vibrate_handheld(int(clampf(40.0 + amount * 4.0, 40.0, 160.0)))
 	if source is Node3D and is_instance_valid(source) and move_state == MoveState.GROUND:
 		var away: Vector3 = global_position - (source as Node3D).global_position
 		away.y = 0.0

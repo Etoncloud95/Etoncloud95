@@ -16,6 +16,8 @@ var next_deposit_id := 1
 var deaths := 0
 ## Local do acidente onde este jogo começou ([] = ainda não escolhido).
 var start: Array = []
+## Dicas iniciais já mostradas neste jogo.
+var tips_done := false
 
 
 func _init() -> void:
@@ -72,7 +74,7 @@ func remove_deposit(id: int) -> void:
 func to_dict() -> Dictionary:
 	return {"discovered": discovered.duplicate(), "regions": regions.duplicate(), "bases": bases.duplicate(true),
 		"deposits": deposits.duplicate(true), "pickups": pickups.duplicate(true), "missions": missions.duplicate(true),
-		"hour": hour, "next_deposit_id": next_deposit_id, "deaths": deaths, "start": start.duplicate()}
+		"hour": hour, "next_deposit_id": next_deposit_id, "deaths": deaths, "start": start.duplicate(), "tips_done": tips_done}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -89,4 +91,5 @@ func from_dict(d: Dictionary) -> void:
 	next_deposit_id = int(d.get("next_deposit_id", 1))
 	deaths = int(d.get("deaths", 0))
 	start = Array(d.get("start", []))
+	tips_done = bool(d.get("tips_done", true))
 	changed.emit()

@@ -73,7 +73,10 @@
       "runner": 30,
       "brute": 12,
       "screamer": 8
-    }
+    },
+    "calm_seconds": 120.0,
+    "calm_population_mult": 0.25,
+    "calm_clear_radius": 40.0
   },
   "consumables": {
     "_comment": "Efeitos simples de comida/água/remédios (seção 7).",

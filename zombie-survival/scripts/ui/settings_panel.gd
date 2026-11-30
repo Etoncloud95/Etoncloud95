@@ -50,6 +50,11 @@ func _build() -> void:
 	run.toggled.connect(func(on): Settings.set_value("run_toggle", on))
 	_row(v, "SET_RUN_TOGGLE", run)
 
+	var vib := CheckButton.new()
+	vib.button_pressed = Settings.get_value("vibration")
+	vib.toggled.connect(func(on): Settings.set_value("vibration", on))
+	_row(v, "SET_VIBRATION", vib)
+
 	var q := OptionButton.new()
 	q.custom_minimum_size.y = 60
 	var qs := ["auto", "low", "medium", "high"]
