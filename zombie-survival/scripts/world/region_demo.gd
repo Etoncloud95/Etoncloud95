@@ -9,7 +9,7 @@ extends RefCounted
 
 const HALF := 125.0
 ## Versão do layout: aumente ao mudar a geometria (invalida o navmesh pré-calculado).
-const LAYOUT_VERSION := 5
+const LAYOUT_VERSION := 6
 ## Área jogável (x, z, largura, profundidade) — inclui o Complexo Industrial.
 const BOUNDS := Rect2(-112, -122, 225, 268)
 const WATER_Y := -0.8
@@ -168,6 +168,7 @@ func build(nav_region: Node3D) -> void:
 	_industrial(nav_region)
 	_bridges_and_barricades(nav_region)
 	_bounds(nav_region)
+	_scatter_props(nav_region)
 	_scatter_vegetation()
 	nav_region.add_child(vegetation)
 	vegetation.build()
@@ -500,6 +501,92 @@ func _free(p: Vector3, margin := 0.0) -> bool:
 		if r.grow(margin).has_point(q):
 			return false
 	return q.distance_to(Vector2(player_spawn.x, player_spawn.z)) > 5.0
+
+
+## Objetos de cenário (0.8.0): postes com fios, placas, cones e barreiras nas
+## estradas; caixas de correio, lixo e caçambas no subúrbio; trator, poço,
+## carrinho de mão e paletes nas fazendas; bancos e sacos de areia na base;
+## restos de fogueira, pneus e papéis espalhados. Gerador próprio (seed fixa).
+func _scatter_props(parent: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 515
+	# postes e fios ao longo das estradas
+	for line in [[Vector3(-92, 0, MAIN_ROAD_Z - 6.5), Vector3(18, 0, 0), 11], [Vector3(NS_ROAD_X + 6.5, 0, 26), Vector3(0, 0, 16), 4]]:
+		var prev: Variant = null
+		for i in int(line[2]):
+			var p: Vector3 = line[0] + line[1] * i
+			if not _free(p, 0.3):
+				prev = null
+				continue
+			p.y = height_at(p.x, p.z)
+			var top := PropFactory.power_pole(parent, p, 0.0 if (line[1] as Vector3).x > 0.0 else PI / 2)
+			if prev is Vector3 and (prev as Vector3).distance_to(top) < 26.0:
+				PropFactory.wire(parent, prev, top)
+			prev = top
+	# placas e cones
+	for c in [[Vector3(NS_ROAD_X - 5.5, 0, MAIN_ROAD_Z + 5.5), true], [Vector3(NS_ROAD_X + 5.5, 0, MAIN_ROAD_Z - 5.5), true],
+			[Vector3(-RIVER_W + 17, 0, MAIN_ROAD_Z + 5.0), false], [Vector3(CHANNEL_E - 17, 0, MAIN_ROAD_Z + 5.0), false],
+			[Vector3(NS_ROAD_X - 5.0, 0, RIVER_S - 16), false], [Vector3(-55 + 4.0, 0, MAIN_ROAD_Z + 7), false], [Vector3(55 - 4.0, 0, MAIN_ROAD_Z + 7), false]]:
+		PropFactory.road_sign(parent, c[0], rng.randf_range(-0.3, 0.3), c[1])
+	for i in 18:
+		var x := rng.randf_range(-85, 90)
+		var p := Vector3(x, 0, MAIN_ROAD_Z + rng.randf_range(-3.5, 3.5))
+		if _free(p, 0.0) or absf(p.z - MAIN_ROAD_Z) < 4.0:
+			PropFactory.traffic_cone(parent, p)
+	for b in [[Vector3(-RIVER_W + 20, 0, MAIN_ROAD_Z - 2.5), 0.2], [Vector3(CHANNEL_E - 20, 0, MAIN_ROAD_Z + 2.5), -0.2], [Vector3(NS_ROAD_X + 2.5, 0, RIVER_S - 19), 1.4]]:
+		PropFactory.road_barrier(parent, b[0], b[1])
+	# subúrbio: caixa de correio, lixo e caçamba por casa
+	var k := 0
+	for h in PropFactory.houses:
+		var root: Node3D = h.root
+		var t := root.transform
+		var d: float = h.d
+		var w: float = h.w
+		if absf(root.position.z - 52.0) > 26.0:
+			continue
+		PropFactory.mailbox(parent, t * Vector3(2.6, 0, d / 2 + 3.4), root.rotation.y)
+		PropFactory.trash_bags(parent, t * Vector3(-w / 2 - 0.9, 0, d / 2 - 0.8))
+		if k % 3 == 0:
+			PropFactory.dumpster(parent, t * Vector3(w / 2 + 1.9, 0, -0.5), root.rotation.y + PI / 2)
+		if k % 2 == 1:
+			PropFactory.papers(parent, t * Vector3(0.5, 0, d / 2 + 4.5))
+		k += 1
+	# fazendas
+	for f in [Vector3(-58, 0, -60), Vector3(60, 0, -60)]:
+		for item in [["tractor", Vector3(9, 0, -14)], ["well", Vector3(-10, 0, 4)], ["wheelbarrow", Vector3(5, 0, 5)], ["pallets", Vector3(-8, 0, -4)], ["pallets", Vector3(8, 0, 2)]]:
+			var p: Vector3 = f + (item[1] as Vector3) * Vector3(-1 if f.x > 0 else 1, 1, 1)
+			if not _free(p, 1.5):
+				continue
+			p.y = height_at(p.x, p.z)
+			match item[0]:
+				"tractor": PropFactory.tractor(parent, p, rng.randf() * TAU)
+				"well": PropFactory.well(parent, p)
+				"wheelbarrow": PropFactory.wheelbarrow(parent, p, rng.randf() * TAU)
+				_: PropFactory.pallets(parent, p, rng.randf() * TAU, rng.randi_range(2, 4))
+			_occupy(Rect2(p.x - 2, p.z - 2, 4, 4))
+	# base: sacos de areia no portão sul e bancos perto da fogueira
+	PropFactory.sandbags(parent, Vector3(BASE_RECT.position.x + 14.0, 0, BASE_RECT.end.y + 2.6))
+	PropFactory.sandbags(parent, Vector3(BASE_RECT.end.x - 14.0, 0, BASE_RECT.end.y + 2.6))
+	PropFactory.bench(parent, Vector3(5, 0, -6), 0.0)
+	PropFactory.bench(parent, Vector3(11, 0, -6), 0.0)
+	# espalhados pelo mapa
+	var spots := {"campfire": 8, "tires": 10, "papers": 18, "trash": 10, "pallets": 6}
+	for kind in spots:
+		var placed := 0
+		var tries := 0
+		while placed < int(spots[kind]) and tries < 400:
+			tries += 1
+			var p := Vector3(rng.randf_range(-90, 95), 0, rng.randf_range(-80, 92))
+			if not _free(p, 1.0):
+				continue
+			p.y = height_at(p.x, p.z)
+			match kind:
+				"campfire": PropFactory.campfire_remains(parent, p)
+				"tires": PropFactory.tire_pile(parent, p)
+				"papers": PropFactory.papers(parent, p)
+				"trash": PropFactory.trash_bags(parent, p)
+				_: PropFactory.pallets(parent, p, rng.randf() * TAU, rng.randi_range(1, 3))
+			placed += 1
 
 
 ## Caixas de saque espalhadas (data/loot.json, "count" por tipo). Usa um

@@ -345,6 +345,167 @@ static func barrel(parent: Node, pos: Vector3, mat := "rust") -> void:
 	cylinder(parent, 0.35, 1.0, pos + Vector3(0, 0.5, 0), mat, true, 8)
 
 
+# ------------------------------------------------------------ objetos de cenário (0.8.0)
+
+## Poste de madeira com travessa e isoladores (colisão fina). Retorna o topo (para fios).
+static func power_pole(parent: Node, pos: Vector3, rot_y := 0.0) -> Vector3:
+	var r := _root(parent, pos, rot_y)
+	cylinder(r, 0.14, 7.5, Vector3(0, 3.75, 0), "wood", true, 6)
+	box(r, Vector3(1.8, 0.14, 0.14), Vector3(0, 7.0, 0), "wood", 0.0, false)
+	for x in [-0.75, 0.0, 0.75]:
+		box(r, Vector3(0.08, 0.2, 0.08), Vector3(x, 7.17, 0), "trim", 0.0, false)
+	return pos + Vector3(0, 7.2, 0)
+
+
+## Fio entre dois postes (caimento leve em 2 segmentos).
+static func wire(parent: Node, a: Vector3, b: Vector3) -> void:
+	var mid := (a + b) / 2.0 - Vector3(0, 0.6, 0)
+	for seg in [[a, mid], [mid, b]]:
+		var p0: Vector3 = seg[0]
+		var p1: Vector3 = seg[1]
+		var c := (p0 + p1) / 2.0
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.03, 0.03, p0.distance_to(p1))
+		var mi := mesh(parent, bm, c, "plastic_black", true)
+		mi.basis = Basis.looking_at((p1 - p0).normalized(), Vector3.UP)
+
+
+static func mailbox(parent: Node, pos: Vector3, rot_y := 0.0) -> void:
+	var r := _root(parent, pos, rot_y)
+	box(r, Vector3(0.1, 1.1, 0.1), Vector3(0, 0.55, 0), "wood", 0.0, false)
+	box(r, Vector3(0.3, 0.28, 0.5), Vector3(0, 1.2, 0), "car_blue" if fposmod(pos.x, 2.0) < 1.0 else "car_red", 0.0, false)
+	box(r, Vector3(0.04, 0.16, 0.06), Vector3(0.17, 1.34, 0.12), "paint_yellow", 0.0, false)
+
+
+static func road_sign(parent: Node, pos: Vector3, rot_y := 0.0, stop := false) -> void:
+	var r := _root(parent, pos, rot_y)
+	box(r, Vector3(0.08, 2.4, 0.08), Vector3(0, 1.2, 0), "metal", 0.0, false)
+	if stop:
+		var c := CylinderMesh.new()
+		c.top_radius = 0.42
+		c.bottom_radius = 0.42
+		c.height = 0.05
+		c.radial_segments = 8
+		var mi := mesh(r, c, Vector3(0, 2.3, 0.05), "car_red")
+		mi.rotation.x = PI / 2
+	else:
+		var plate := box(r, Vector3(0.65, 0.65, 0.05), Vector3(0, 2.3, 0.05), "paint_yellow", 0.0, false)
+		plate.rotation.z = PI / 4
+
+
+static func trash_bags(parent: Node, pos: Vector3) -> void:
+	for i in 3:
+		var sm := SphereMesh.new()
+		sm.radius = 0.32 - i * 0.03
+		sm.height = 0.5 - i * 0.05
+		sm.radial_segments = 6
+		sm.rings = 3
+		mesh(parent, sm, pos + Vector3((i - 1) * 0.42, 0.22, fposmod(i * 0.37, 0.3)), "plastic_black", true)
+
+
+static func dumpster(parent: Node, pos: Vector3, rot_y := 0.0) -> void:
+	var r := _root(parent, pos, rot_y)
+	box(r, Vector3(1.9, 1.2, 1.2), Vector3(0, 0.7, 0), "paint_green")
+	var lid := box(r, Vector3(1.95, 0.08, 1.25), Vector3(0, 1.35, -0.1), "paint_green", 0.0, false)
+	lid.rotation.x = -0.25
+	trash_bags(r, Vector3(1.6, 0, 0.6))
+
+
+static func traffic_cone(parent: Node, pos: Vector3) -> void:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.03
+	c.bottom_radius = 0.2
+	c.height = 0.6
+	c.radial_segments = 6
+	mesh(parent, c, pos + Vector3(0, 0.3, 0), "paint_orange", true)
+	box(parent, Vector3(0.42, 0.04, 0.42), pos + Vector3(0, 0.02, 0), "paint_orange", 0.0, false)
+	box(parent, Vector3(0.24, 0.07, 0.24), pos + Vector3(0, 0.36, 0), "trim", 0.0, false)
+
+
+static func road_barrier(parent: Node, pos: Vector3, rot_y := 0.0) -> void:
+	var r := _root(parent, pos, rot_y)
+	box(r, Vector3(2.4, 0.35, 0.12), Vector3(0, 0.95, 0), "trim")
+	for i in 4:
+		box(r, Vector3(0.3, 0.36, 0.13), Vector3(-0.9 + i * 0.6, 0.95, 0), "car_red", 0.0, false)
+	for x in [-1.0, 1.0]:
+		box(r, Vector3(0.1, 0.9, 0.5), Vector3(x, 0.45, 0), "metal", 0.0, false)
+
+
+static func sandbags(parent: Node, pos: Vector3, rot_y := 0.0) -> void:
+	var r := _root(parent, pos, rot_y)
+	box(r, Vector3(2.6, 0.9, 0.7), Vector3(0, 0.45, 0), "canvas")
+	for row in 3:
+		for i in 4:
+			box(r, Vector3(0.62, 0.28, 0.72), Vector3(-0.96 + i * 0.64 + (0.32 if row % 2 else 0.0), 0.15 + row * 0.29, 0), "canvas", 0.0, false)
+
+
+static func bench(parent: Node, pos: Vector3, rot_y := 0.0) -> void:
+	var r := _root(parent, pos, rot_y)
+	box(r, Vector3(1.6, 0.08, 0.45), Vector3(0, 0.45, 0), "wood", 0.0, false)
+	box(r, Vector3(1.6, 0.4, 0.06), Vector3(0, 0.75, -0.2), "wood", 0.0, false)
+	for x in [-0.7, 0.7]:
+		box(r, Vector3(0.08, 0.45, 0.4), Vector3(x, 0.22, 0), "metal", 0.0, false)
+
+
+static func wheelbarrow(parent: Node, pos: Vector3, rot_y := 0.0) -> void:
+	var r := _root(parent, pos, rot_y)
+	box(r, Vector3(0.7, 0.3, 0.9), Vector3(0, 0.55, 0), "rust", 0.0, false)
+	cylinder(r, 0.22, 0.1, Vector3(0, 0.22, 0.55), "tire", false, 8).rotation.z = PI / 2
+	for x in [-0.25, 0.25]:
+		box(r, Vector3(0.05, 0.05, 1.0), Vector3(x, 0.45, -0.55), "wood", 0.0, false)
+
+
+static func tractor(parent: Node, pos: Vector3, rot_y := 0.0) -> void:
+	var r := _root(parent, pos, rot_y)
+	box(r, Vector3(1.4, 1.1, 2.4), Vector3(0, 1.1, 0.4), "car_red")
+	box(r, Vector3(1.2, 1.2, 1.1), Vector3(0, 2.0, -0.6), "glass", 0.0, false)
+	box(r, Vector3(1.3, 0.1, 1.2), Vector3(0, 2.65, -0.6), "car_red", 0.0, false)
+	box(r, Vector3(0.12, 0.9, 0.12), Vector3(0.4, 2.1, 1.2), "metal", 0.0, false)
+	for x in [-0.95, 0.95]:
+		cylinder(r, 0.85, 0.45, Vector3(x, 0.85, -0.7), "tire", false, 10).rotation.z = PI / 2
+		cylinder(r, 0.45, 0.3, Vector3(x * 0.85, 0.45, 1.3), "tire", false, 8).rotation.z = PI / 2
+
+
+static func well(parent: Node, pos: Vector3) -> void:
+	var r := _root(parent, pos, 0.0)
+	cylinder(r, 0.9, 0.9, Vector3(0, 0.45, 0), "rock", true, 10)
+	cylinder(r, 0.7, 0.05, Vector3(0, 0.88, 0), "water", false, 10)
+	for x in [-0.8, 0.8]:
+		box(r, Vector3(0.12, 2.0, 0.12), Vector3(x, 1.0, 0), "wood", 0.0, false)
+	gable_roof(r, 1.6, 1.4, 1.9, 0.5, "roof_red", "wood")
+	box(r, Vector3(1.6, 0.08, 0.08), Vector3(0, 1.6, 0), "wood", 0.0, false)
+
+
+static func pallets(parent: Node, pos: Vector3, rot_y := 0.0, n := 3) -> void:
+	var r := _root(parent, pos, rot_y)
+	for i in n:
+		box(r, Vector3(1.2, 0.14, 1.0), Vector3(0, 0.07 + i * 0.16, 0), "wood", 0.0, i == 0)
+
+
+static func tire_pile(parent: Node, pos: Vector3) -> void:
+	for i in 3:
+		var t := TorusMesh.new()
+		t.inner_radius = 0.2
+		t.outer_radius = 0.38
+		t.rings = 8
+		t.ring_segments = 4
+		mesh(parent, t, pos + Vector3(fposmod(i * 0.13, 0.2), 0.12 + i * 0.17, 0), "tire", true)
+
+
+static func campfire_remains(parent: Node, pos: Vector3) -> void:
+	box(parent, Vector3(1.4, 0.03, 1.4), pos + Vector3(0, 0.015, 0), "ash", 0.0, false)
+	for i in 6:
+		var a := i * TAU / 6.0
+		box(parent, Vector3(0.3, 0.2, 0.3), pos + Vector3(cos(a) * 0.75, 0.1, sin(a) * 0.75), "rock", a, false)
+	for a in [0.3, 1.6]:
+		box(parent, Vector3(0.9, 0.12, 0.12), pos + Vector3(0, 0.08, 0), "wood_red", a, false)
+
+
+static func papers(parent: Node, pos: Vector3) -> void:
+	for i in 3:
+		box(parent, Vector3(0.3, 0.01, 0.22), pos + Vector3((i - 1) * 0.5, 0.01, fposmod(i * 0.47, 0.6) - 0.3), "paper", i * 0.9, false)
+
+
 static func crate(parent: Node, pos: Vector3, s := 0.9, rot_y := 0.0) -> void:
 	box(parent, Vector3(s, s, s), pos + Vector3(0, s / 2, 0), "wood", rot_y)
 

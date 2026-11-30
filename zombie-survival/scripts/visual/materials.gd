@@ -23,6 +23,9 @@ const SPECS := {
 	"canvas": ["canvas", "#ffffff", 2.0], "bark": ["wood", "#8a7a6a", 1.0], "barricade": ["wood", "#c9b9a0", 1.2],
 	"car_red": ["car_paint", "#b8463a", 2.0], "car_blue": ["car_paint", "#4f6f9e", 2.0], "car_white": ["car_paint", "#e6e2d6", 2.0],
 	"glass": ["car_paint", "#26313b", 2.0], "tire": ["asphalt", "#7a7a7a", 1.0], "cloth_bag": ["canvas", "#5a7aa0", 1.0], "trim": ["wood_white", "#ffffff", 1.0],
+	"paint_orange": ["car_paint", "#e0752a", 1.0], "paint_green": ["car_paint", "#3f6e3a", 1.0],
+	"paint_yellow": ["car_paint", "#e8c43a", 1.0], "plastic_black": ["asphalt", "#4a4a4a", 1.0],
+	"paper": ["wood_white", "#f2efe4", 1.0], "ash": ["asphalt", "#5a554f", 1.0],
 	"crate_supply": ["wood", "#d8b06a", 1.0], "crate_military": ["metal", "#6f8a4a", 1.0], "crate_medical": ["wood_white", "#ffffff", 1.0],
 	"snow": ["concrete", "#eef3f6", 4.0], "mountain": ["rock", "#8f9aa3", 8.0],
 }

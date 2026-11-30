@@ -208,7 +208,11 @@ func test_mobile_optimizations() -> void:
 	# geometria estática agrupada: poucas malhas para desenhar
 	var meshes := world.nav_region.find_children("*", "MeshInstance3D", true, false).size()
 	check(world.batch_stats[0] > 500 and world.batch_stats[1] < 150, "malhas agrupadas (%s)" % [world.batch_stats])
-	check(meshes < 300, "poucas MeshInstance3D no cenário (%d)" % meshes)
+	# os coletáveis (~70, com anel de destaque) não podem ser agrupados: somem ao coletar
+	var pickup_meshes := 0
+	for pk in world.get_tree().get_nodes_in_group("pickups"):
+		pickup_meshes += pk.find_children("*", "MeshInstance3D", true, false).size()
+	check(meshes - pickup_meshes < 220, "poucas MeshInstance3D fixas no cenário (%d, + %d de coletáveis)" % [meshes - pickup_meshes, pickup_meshes])
 	var mmis := world.region.vegetation.find_children("*", "MultiMeshInstance3D", true, false).size()
 	check(mmis <= 40, "vegetação em poucos lotes (%d)" % mmis)
 	# navmesh pré-calculado em uso e equivalente a um cálculo novo
