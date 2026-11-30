@@ -1,0 +1,47 @@
+{
+  "_comment": "Locais descobríveis e regiões (layout: assets/reference/mapa_do_mundo.jpg). Posições no construtor da região.",
+  "pois": {
+    "base_segura": {
+      "name_key": "POI_BASE"
+    },
+    "fazenda_oeste": {
+      "name_key": "POI_FARM_W"
+    },
+    "fazenda_leste": {
+      "name_key": "POI_FARM_E"
+    },
+    "suburbio_oeste": {
+      "name_key": "POI_SUBURB_W"
+    },
+    "suburbio_leste": {
+      "name_key": "POI_SUBURB_E"
+    },
+    "lago_horda": {
+      "name_key": "POI_LAKE"
+    },
+    "complexo_industrial": {
+      "name_key": "POI_INDUSTRIAL"
+    }
+  },
+  "regions": {
+    "central": {
+      "name_key": "REG_CENTRAL",
+      "unlocked": true
+    },
+    "industrial": {
+      "name_key": "REG_INDUSTRIAL",
+      "unlocked": false,
+      "unlock_by": "mission:hunt_colossus"
+    },
+    "quarantine": {
+      "name_key": "REG_QUARANTINE",
+      "unlocked": false,
+      "unlock_by": "future"
+    },
+    "city": {
+      "name_key": "REG_CITY",
+      "unlocked": false,
+      "unlock_by": "future"
+    }
+  }
+}

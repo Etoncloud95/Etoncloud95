@@ -1,0 +1,12 @@
+{
+  "_comment": "MODO SOBREVIVA (seção 20): regras próprias. Só a perda total está definida; progressão, duração e encerramento estão PENDENTES (D-10).",
+  "death": {
+    "mode": "lose_all",
+    "create_deposit": false,
+    "coins_lost_fraction": 1.0,
+    "respawn_health_fraction": 1.0,
+    "respawn_energy_fraction": 1.0,
+    "respawn_with_starting_loadout": true,
+    "_respawn_note": "PROVISÓRIO: após perda total, renasce com o equipamento inicial (D-10)."
+  }
+}

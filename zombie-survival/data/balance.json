@@ -1,0 +1,100 @@
+{
+  "_comment": "Parâmetros centrais de balanceamento. Valores provisórios; editar aqui, nunca no código.",
+  "player": {
+    "max_health": 100,
+    "max_energy": 100,
+    "walk_speed": 7.0,
+    "run_speed": 10.0,
+    "swim_speed": 2.6,
+    "climb_speed": 2.4,
+    "acceleration": 30.0,
+    "gravity": 22.0,
+    "turn_speed": 12.0,
+    "run_energy_per_sec": 7.0,
+    "swim_energy_per_sec": 5.0,
+    "climb_energy_per_sec": 8.0,
+    "min_energy_to_run": 5.0,
+    "energy_regen_per_sec": 14.0,
+    "energy_regen_delay": 1.2,
+    "dodge_energy": 0.0,
+    "dodge_speed": 13.0,
+    "dodge_time": 0.25,
+    "drown_damage_per_sec": 6.0,
+    "swim_chest_depth": 1.25,
+    "walk_noise_radius": 0.0,
+    "run_noise_radius": 9.0,
+    "interaction_radius": 2.2,
+    "melee_without_energy_damage_mult": 0.5
+  },
+  "camera": {
+    "distance": 6.2,
+    "height": 2.2,
+    "pitch_deg": -24.0,
+    "fov": 58.0,
+    "follow_lerp": 10.0,
+    "auto_rotate_speed": 2.2,
+    "auto_rotate_delay": 0.35,
+    "drag_yaw_deg_per_px": 0.3,
+    "collision_margin": 0.25,
+    "shake_decay": 6.0
+  },
+  "aim": {
+    "auto_aim_range": 28.0,
+    "auto_aim_cone_deg": 50.0,
+    "manual_adjust_deg_per_px": 0.25,
+    "max_manual_adjust_deg": 40.0
+  },
+  "day_night": {
+    "day_length_sec": 720.0,
+    "start_hour": 9.0,
+    "night_start_hour": 19.0,
+    "night_end_hour": 6.0
+  },
+  "spawning": {
+    "max_day": 10,
+    "max_night": 22,
+    "hard_cap": 40,
+    "spawn_min_dist": 24.0,
+    "spawn_max_dist": 42.0,
+    "despawn_dist": 70.0,
+    "spawn_interval": 1.5,
+    "corpse_time": 6.0,
+    "ai_near_tick": 0.1,
+    "ai_far_tick": 0.5,
+    "ai_far_dist": 35.0,
+    "weights_day": {
+      "walker": 70,
+      "runner": 15,
+      "brute": 10,
+      "screamer": 5
+    },
+    "weights_night": {
+      "walker": 50,
+      "runner": 30,
+      "brute": 12,
+      "screamer": 8
+    },
+    "calm_seconds": 120.0,
+    "calm_population_mult": 0.25,
+    "calm_clear_radius": 40.0
+  },
+  "consumables": {
+    "_comment": "Efeitos simples de comida/água/remédios (seção 7).",
+    "bandage": {
+      "heal": 20
+    },
+    "medkit": {
+      "heal": 60
+    },
+    "food_can": {
+      "heal": 10,
+      "energy": 30
+    },
+    "water_bottle": {
+      "energy": 45
+    }
+  },
+  "save": {
+    "autosave_interval_sec": 60.0
+  }
+}

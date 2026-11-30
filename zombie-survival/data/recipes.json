@@ -1,0 +1,8 @@
+{
+  "_comment": "Fabricação simples (seção 17): só medicamentos e munições por enquanto. Adicione receitas aqui.",
+  "craft_bandage":     {"category": "medicine", "inputs": {"cloth": 2}, "outputs": {"bandage": 1}},
+  "craft_medkit":      {"category": "medicine", "inputs": {"cloth": 2, "chemicals": 2}, "outputs": {"medkit": 1}},
+  "craft_ammo_pistol": {"category": "ammo", "inputs": {"scrap": 1, "gunpowder": 1}, "outputs": {"ammo_pistol": 12}},
+  "craft_ammo_shells": {"category": "ammo", "inputs": {"scrap": 1, "gunpowder": 2}, "outputs": {"ammo_shells": 6}},
+  "craft_ammo_rifle":  {"category": "ammo", "inputs": {"scrap": 2, "gunpowder": 2}, "outputs": {"ammo_rifle": 6}}
+}

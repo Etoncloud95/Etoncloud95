@@ -1,0 +1,305 @@
+keys,en,pt_BR
+GAME_TITLE,Zombie Apocalypse: Last Light,Apocalipse Zumbi: Última Luz
+GAME_SUBTITLE,Survive. Explore. Get stronger.,Sobreviva. Explore. Fique mais forte.
+BUILD_NOTE,Prototype build — provisional art and audio,Versão protótipo — arte e áudio provisórios
+BTN_PLAY,Play,Jogar
+BTN_SETTINGS,Settings,Configurações
+BTN_QUIT,Quit,Sair
+BTN_SURVIVE_MODE,Survive Mode,Modo Sobreviva
+SURVIVE_SOON,Coming in a future update,Em uma atualização futura
+BTN_BACK,Back,Voltar
+BTN_CLOSE,Close,Fechar
+BTN_SELECT,Select,Escolher
+BTN_RESUME,Resume,Continuar
+BTN_QUIT_TITLE,Main menu,Menu principal
+BTN_RESTART,Try again,Tentar de novo
+BTN_EQUIP,Equip,Equipar
+BTN_USE,Use,Usar
+BTN_ATTACK,ATTACK,ATACAR
+BTN_AIM,AIM,MIRA
+BTN_RUN,RUN,CORRER
+BTN_DODGE,DODGE,ESQUIVA
+BTN_INTERACT,USE,USAR
+BTN_RELOAD,RLD,RECAR
+BTN_SWITCH,SWAP,TROCA
+BTN_SKILL,SKILL,HABIL.
+BTN_PAUSE,II,II
+BTN_INVENTORY,BAG,MOCHILA
+SELECT_TITLE,Choose your survivor,Escolha seu sobrevivente
+SELECT_STATS_TBD,Attributes: identical for now (balance not yet defined),Atributos: iguais por enquanto (balanceamento ainda não definido)
+SETTINGS_TITLE,Settings,Configurações
+SET_LANGUAGE,Language,Idioma
+LANG_AUTO,Automatic,Automático
+LANG_PT_BR,Português,Português
+LANG_EN,English,English
+SET_MUSIC,Music volume,Volume da música
+SET_SFX,Effects volume,Volume dos efeitos
+SET_CAMERA_SENS,Camera sensitivity,Sensibilidade da câmera
+SET_AIM_SENS,Aim adjust sensitivity,Sensibilidade do ajuste de mira
+SET_AUTO_AIM,Aim assist,Assistência de mira
+SET_CONTROLS_SCALE,Button size,Tamanho dos botões
+SET_CONTROLS_OPACITY,Button opacity,Opacidade dos botões
+SET_RUN_TOGGLE,Run button toggles,Botão de correr alterna
+SET_QUALITY,Graphics quality,Qualidade gráfica
+QUALITY_LOW,Low,Baixa
+QUALITY_MEDIUM,Medium,Média
+QUALITY_HIGH,High,Alta
+PAUSE_TITLE,Paused,Pausado
+DEATH_TITLE,You died,Você morreu
+HUD_DAY,DAY,DIA
+HUD_NIGHT,NIGHT,NOITE
+INV_TITLE,Inventory,Inventário
+INV_WEAPONS,Weapons,Armas
+INV_ITEMS,Items,Itens
+INV_EMPTY,No items,Nenhum item
+INV_LEVEL,Lv %d,Nv %d
+INV_FIREARM_STATS,Damage: %d x%d  |  Magazine: %d  |  Ammo: %s,Dano: %d x%d  |  Carregador: %d  |  Munição: %s
+INV_MELEE_STATS,Damage: %d  |  Level %d of %d,Dano: %d  |  Nível %d de %d
+PROMPT_PICKUP,Pick up,Pegar
+PROMPT_SEARCH,Search,Vasculhar
+MSG_NO_AMMO,No ammo!,Sem munição!
+MSG_NO_ENERGY,Not enough energy,Energia insuficiente
+MSG_ALREADY_FULL,Already full,Já está cheio
+MSG_USED,Used: %s,Usado: %s
+MSG_PICKED,+%s x%d,+%s x%d
+MSG_GOT_WEAPON,New weapon: %s,Nova arma: %s
+MSG_NIGHT_FALLS,Night falls... more of them are coming out.,A noite caiu... mais deles estão saindo.
+MSG_DAY_BREAKS,The sun is rising.,O sol está nascendo.
+MSG_SCREAM,A Screamer is calling the horde!,Um Gritador está chamando a horda!
+WPN_PISTOL,Pistol,Pistola
+WPN_PISTOL_DESC,"Reliable sidearm. Quick shots, small magazine.","Arma confiável. Disparos rápidos, carregador pequeno."
+WPN_SHOTGUN,Shotgun,Escopeta
+WPN_SHOTGUN_DESC,Devastating up close. Loud — attracts zombies.,Devastadora de perto. Barulhenta — atrai zumbis.
+WPN_RIFLE,Rifle,Rifle
+WPN_RIFLE_DESC,High damage at long range. Slow to fire.,Muito dano a longa distância. Disparo lento.
+WPN_KNIFE,Knife,Faca
+WPN_KNIFE_DESC,Silent and fast. Can be upgraded.,Silenciosa e rápida. Pode ser melhorada.
+WPN_BAT,Baseball bat,Taco de beisebol
+WPN_BAT_DESC,"Marcos's bat. Always with you, never lost.","O taco do Marcos. Sempre com você, nunca se perde."
+WPN_WRENCH,Wrench,Chave inglesa
+WPN_WRENCH_DESC,"Toro's wrench. Always with you, never lost.","A chave do Toro. Sempre com você, nunca se perde."
+WPN_MACHETE,Machete,Facão
+WPN_MACHETE_DESC,"Clara's machete. Always with you, never lost.","O facão da Clara. Sempre com você, nunca se perde."
+WPN_BOW,Bow,Arco
+WPN_BOW_DESC,"Infinite arrows and silent, but weaker than firearms.","Flechas infinitas e silencioso, mas mais fraco que armas de fogo."
+WPN_CROSSBOW,Crossbow,Besta
+WPN_CROSSBOW_DESC,"Infinite bolts and silent, but slow and weaker than firearms.","Virotes infinitos e silenciosa, mas lenta e mais fraca que armas de fogo."
+WPN_SLINGSHOT,Slingshot,Estilingue
+WPN_SLINGSHOT_DESC,"Infinite stones and fast, but weak.","Pedras infinitas e rápido, mas fraco."
+INV_INNATE,Always with you: infinite and never lost.,Sempre com você: infinita e nunca se perde.
+INV_INFINITE_STATS,Damage: %d  |  Ammo: infinite,Dano: %d  |  Munição: infinita
+WPN_AXE,Axe,Machado
+WPN_AXE_DESC,Heavy swings that hit several enemies. Can be upgraded.,Golpes pesados que atingem vários inimigos. Pode ser melhorado.
+ITEM_AMMO_PISTOL,Pistol ammo,Munição de pistola
+ITEM_AMMO_PISTOL_DESC,9mm rounds for the pistol.,Balas 9mm para a pistola.
+ITEM_AMMO_SHELLS,Shotgun shells,Cartuchos de escopeta
+ITEM_AMMO_SHELLS_DESC,Shells for the shotgun.,Cartuchos para a escopeta.
+ITEM_AMMO_RIFLE,Rifle ammo,Munição de rifle
+ITEM_AMMO_RIFLE_DESC,Heavy rounds for the rifle.,Balas pesadas para o rifle.
+ITEM_BANDAGE,Bandage,Bandagem
+ITEM_BANDAGE_DESC,Restores a little health.,Recupera um pouco de vida.
+ITEM_MEDKIT,Medkit,Kit médico
+ITEM_MEDKIT_DESC,Restores a lot of health.,Recupera muita vida.
+ITEM_FOOD_CAN,Canned food,Comida enlatada
+ITEM_FOOD_CAN_DESC,Restores energy and a little health.,Recupera energia e um pouco de vida.
+ITEM_WATER,Water bottle,Garrafa de água
+ITEM_WATER_DESC,Restores energy.,Recupera energia.
+ITEM_SCRAP,Scrap metal,Sucata
+ITEM_SCRAP_DESC,Used to upgrade melee weapons and craft.,Usada para melhorar armas corpo a corpo e fabricar.
+ITEM_CLOTH,Cloth,Tecido
+ITEM_CLOTH_DESC,Crafting material for bandages.,Material para fabricar bandagens.
+ITEM_GUNPOWDER,Gunpowder,Pólvora
+ITEM_GUNPOWDER_DESC,Crafting material for ammunition.,Material para fabricar munição.
+ITEM_CHEMICALS,Chemicals,Químicos
+ITEM_CHEMICALS_DESC,Crafting material for medicine.,Material para fabricar remédios.
+ZMB_WALKER,Common Zombie,Zumbi Comum
+ZMB_RUNNER,Fast Zombie,Zumbi Veloz
+ZMB_BRUTE,Bloated Zombie,Zumbi Robusto
+ZMB_SCREAMER,Screamer,Gritador
+ZMB_COLOSSUS,The Brute,O Brutamontes
+MSG_SKILL_LOCKED,No skill yet — the first one unlocks at level 3,Nenhuma habilidade ainda — a primeira desbloqueia no nível 3
+BANNER_HORDE,HORDE INCOMING IN %d s — PREPARE THE BASE!,HORDA CHEGANDO EM %d s — PREPARE A BASE!
+BANNER_HORDE_BREAK,Next wave in %d s,Próxima onda em %d s
+BTN_BUY,Buy,Comprar
+BTN_SELL,Sell 1,Vender 1
+BTN_CONFIRM,Confirm,Confirmar
+BTN_CONTINUE,Continue,Continuar
+BTN_CONTINUE_INFO,"Continue (%s, Lv %d)","Continuar (%s, Nv %d)"
+BTN_NEW_GAME,New game,Novo jogo
+BTN_CRAFT,Craft,Fabricar
+BTN_MAP,MAP,MAPA
+BTN_MISSIONS,Missions,Missões
+BTN_RESPAWN,Respawn,Renascer
+BTN_REST,Rest,Descansar
+BTN_SAVE,Save game,Salvar jogo
+BTN_START_MISSION,Start mission,Iniciar missão
+BTN_STORE,Store,Guardar
+BTN_WITHDRAW,Take,Retirar
+BTN_TAKE,Take,Pegar
+BTN_TAKE_ALL,Take everything,Pegar tudo
+BTN_UPGRADE,Upgrade,Melhorar
+DEATH_DEPOSIT,%d items were left where you fell (recovery point #%d). Go back and get them!,%d itens ficaram onde você caiu (ponto de recuperação nº %d). Volte para buscá-los!
+DEATH_NOTHING_LOST,You were carrying nothing that could be lost.,Você não carregava nada que pudesse ser perdido.
+DEATH_SURVIVE_ALL_LOST,Survive Mode: all items were lost.,Modo Sobreviva: todos os itens foram perdidos.
+DEATH_RESPAWN_BASE,You will respawn at your base.,Você renascerá na sua base.
+DEATH_RESPAWN_START,You will respawn at the starting point (activate a base to respawn there).,Você renascerá no ponto inicial (ative uma base para renascer nela).
+HUD_COINS,%d coins,%d moedas
+HUD_LEVEL,Lv %d,Nv %d
+INV_EQUIPPED,(equipped),(equipada)
+LOAD_FAILED_CHECKSUM_MISMATCH,The save file is damaged and no valid backup was found. The damaged file was kept (nothing was deleted).,O arquivo de salvamento está danificado e não há backup válido. O arquivo danificado foi preservado (nada foi apagado).
+LOAD_FAILED_INVALID_DATA,The save data is invalid and no valid backup was found. The file was kept for analysis.,Os dados salvos são inválidos e não há backup válido. O arquivo foi preservado para análise.
+LOAD_FAILED_INVALID_FORMAT,The save file is not in a recognized format. It was kept and not overwritten.,O arquivo de salvamento não está em um formato reconhecido. Ele foi preservado e não foi sobrescrito.
+LOAD_FAILED_NEWER_VERSION,This save was made by a newer version of the game. Update the game to load it — your save was not changed.,Este salvamento foi feito por uma versão mais nova do jogo. Atualize o jogo para carregá-lo — seu save não foi alterado.
+LOAD_FAILED_GENERIC,Could not load the save (%s). Nothing was deleted.,Não foi possível carregar o save (%s). Nada foi apagado.
+NEW_GAME_CONFIRM,Start a new game? Your current progress will be archived as a backup file (not deleted).,Começar um novo jogo? Seu progresso atual será arquivado como cópia de segurança (não será apagado).
+MAP_TITLE,Map,Mapa
+MAP_LEG_PLAYER,You,Você
+MAP_LEG_BASE,Base (green = active),Base (verde = ativa)
+MAP_LEG_DEPOSIT,Item recovery point,Ponto de recuperação de itens
+MAP_LEG_POI,Discovered location,Local descoberto
+MAP_LEG_UNKNOWN,Undiscovered location (?),Local não descoberto (?)
+MAP_LEG_LOCKED,Locked area,Área bloqueada
+MAP_LEG_BOSS,Boss,Chefe
+MISSIONS_TITLE,Missions,Missões
+MISSIONS_NONE,No missions available yet. Activate a base to unlock more.,Nenhuma missão disponível ainda. Ative uma base para liberar mais.
+MISSION_REWARDS,Rewards: %s,Recompensas: %s
+REWARD_UNLOCK,unlocks %s,desbloqueia %s
+MIS_EXPLORE,Scouting the Plains,Reconhecimento da Planície
+MIS_EXPLORE_DESC,Find both abandoned farms and both deserted suburbs around the Safe Base.,Encontre as duas fazendas abandonadas e os dois subúrbios desertos ao redor da Base Segura.
+MIS_COLOSSUS,Hunt the Brute,Caçada ao Brutamontes
+MIS_COLOSSUS_DESC,"The Brute lurks by the north-east lake, in the horde zone. Take it down and clear the area to open the bridge to the Industrial Complex.","O Brutamontes ronda o lago a nordeste, na zona de horda. Derrube-o e limpe a área para abrir a ponte do Complexo Industrial."
+MIS_HORDE,Hold the Safe Base,Defenda a Base Segura
+MIS_HORDE_DESC,A horde is heading to the Safe Base. You will have time to prepare. Protect the generator through every wave.,Uma horda vem em direção à Base Segura. Você terá tempo para se preparar. Proteja o gerador em todas as ondas.
+MSTATE_LOCKED,locked,bloqueada
+MSTATE_AVAILABLE,available,disponível
+MSTATE_ACTIVE,active,em andamento
+MSTATE_COMPLETED,completed,concluída
+MSTATE_FAILED,failed,falhou
+MSG_BASE_ACTIVATED,Base activated: %s! You will respawn here.,Base ativada: %s! Você renascerá aqui.
+MSG_BASE_NEED,To activate you still need: %s,Para ativar ainda faltam: %s
+MSG_DEPOSIT_RECOVERED,Recovery point #%d emptied,Ponto de recuperação nº %d esvaziado
+MSG_DISCOVERED,Location discovered: %s (+%d XP),Local descoberto: %s (+%d XP)
+MSG_FAIL_CORE,the generator was destroyed,o gerador foi destruído
+MSG_FAIL_PLAYER_DIED,you fell,você caiu
+MSG_HORDE_WARNING,WARNING: horde arrives in %d seconds!,ATENÇÃO: a horda chega em %d segundos!
+MSG_HORDE_WAVE,Wave %d!,Onda %d!
+MSG_HORDE_WAVE_CLEARED,Wave cleared! Catch your breath.,Onda eliminada! Recupere o fôlego.
+MSG_LEVEL_UP,LEVEL UP! You are now level %d,SUBIU DE NÍVEL! Agora você é nível %d
+MSG_MISSION_COMPLETE,Mission complete: %s,Missão concluída: %s
+MSG_MISSION_FAILED,Mission failed: %s (%s),Missão falhou: %s (%s)
+MSG_MISSION_STARTED,Mission started: %s,Missão iniciada: %s
+MSG_NO_COINS,Not enough coins,Moedas insuficientes
+MSG_REGION_LOCKED_HINT,Blocked. Complete the mission 'Hunt the Brute' to open it.,Bloqueado. Conclua a missão 'Caçada ao Brutamontes' para abrir.
+MSG_REGION_UNLOCKED,New area unlocked: %s,Nova área desbloqueada: %s
+MSG_RESTED,You rested. Health and energy restored.,Você descansou. Vida e energia recuperadas.
+MSG_SAVED,Game saved,Jogo salvo
+MSG_SAVE_FAILED,Could not save the game!,Não foi possível salvar o jogo!
+MSG_SKILL_COOLDOWN,Skill recharging (%d s),Habilidade recarregando (%d s)
+MSG_SKILL_UNLOCKED,New skill: %s,Nova habilidade: %s
+MSG_SKILL_USED,%s!,%s!
+MSG_STORAGE_FULL,Storage is full,Armazém cheio
+OBJ_ANY_ZOMBIE,zombies,zumbis
+OBJ_DISCOVER,Locations found: %d/%d,Locais encontrados: %d/%d
+OBJ_KILL,Defeat: %s,Derrote: %s
+OBJ_HORDE_PREP,Prepare! Horde in %d s,Prepare-se! Horda em %d s
+OBJ_HORDE_WAVE,Wave %d/%d — %d remaining,Onda %d/%d — restam %d
+OBJ_HORDE_BREAK,Next wave in %d s,Próxima onda em %d s
+OBJ_HORDE_DEFEND,Defend the generator through %d waves,Defenda o gerador por %d ondas
+PROMPT_BASE_ACTIVATE,Activate %s (%s),Ativar %s (%s)
+PROMPT_BASE_OPEN,Open %s,Abrir %s
+PROMPT_LOCKED,Locked: %s,Bloqueado: %s
+PROMPT_RECOVER,"Recover items (death #%d, %d items)","Recuperar itens (morte nº %d, %d itens)"
+RECOVERY_TITLE,Recovery point #%d,Ponto de recuperação nº %d
+RECOVERY_DONE,Everything was recovered.,Tudo foi recuperado.
+REST_DESC,Rest fully restores health and energy. Time advances %d hours.,Descansar recupera totalmente vida e energia. O tempo avança %d horas.
+SHOP_BUY,Buy,Comprar
+SHOP_SELL,Sell,Vender
+SKILL_ADRENALINE,Adrenaline,Adrenalina
+SKILL_ADRENALINE_DESC,For a few seconds: faster and stronger melee hits. Costs energy.,Por alguns segundos: mais rápido e golpes corpo a corpo mais fortes. Gasta energia.
+SKILL_EAGLE_EYE,Eagle Eye,Olho de Águia
+SKILL_EAGLE_EYE_DESC,Passive: aim assist reaches farther.,Passiva: a assistência de mira alcança mais longe.
+STORAGE_BACKPACK,Backpack,Mochila
+STORAGE_BASE,Base storage,Armazém da base
+TAB_MISSIONS,Missions,Missões
+TAB_REST,Rest,Descanso
+TAB_SHOP,Shop,Loja
+TAB_STORAGE,Storage,Armazém
+TAB_WORKSHOP,Workshop,Oficina
+UPGRADE_FIREARM_NOTE,Firearms are never upgraded: every weapon of the same type is identical.,Armas de fogo nunca recebem melhorias: toda arma do mesmo tipo é idêntica.
+UPGRADE_MAX,%s is at maximum level,%s está no nível máximo
+UPGRADE_NONE,You have no melee weapons.,Você não tem armas corpo a corpo.
+UPGRADE_ROW,"%s Lv %d → %d (scrap %d, you have %d)","%s Nv %d → %d (sucata %d, você tem %d)"
+WORKSHOP_CRAFT,Crafting,Fabricação
+WORKSHOP_UPGRADE,Melee upgrades,Melhorias corpo a corpo
+BTN_EDIT_CONTROLS,Move buttons,Posicionar botões
+BTN_RESET_LAYOUT,Default layout,Posições padrão
+BTN_DONE,Done,Concluir
+EDIT_CONTROLS_HINT,Drag the buttons to new positions,Arraste os botões para novas posições
+CHAR_MARCOS,Marcos,Marcos
+CHAR_MARCOS_TITLE,The Survivor,O Sobrevivente
+CHAR_MARCOS_DESC,Has crossed the region on foot since the first day. Never lets go of his bat.,Atravessou a região a pé desde o primeiro dia. Não larga o taco.
+CHAR_CLARA,Clara,Clara
+CHAR_CLARA_TITLE,The Marksman,A Atiradora
+CHAR_CLARA_DESC,Silent and precise. Knows the forests north of the base.,Silenciosa e precisa. Conhece as florestas ao norte da base.
+CHAR_TORO,Toro,Toro
+CHAR_TORO_TITLE,The Fighter,O Combatente
+CHAR_TORO_DESC,Welder from the industrial complex. Fixes anything — and breaks zombies.,Soldador do complexo industrial. Conserta qualquer coisa — e quebra zumbis.
+BASE_SAFE,Initial Safe Base,Base Segura Inicial
+POI_BASE,Initial Safe Base,Base Segura Inicial
+POI_FARM_W,Abandoned Farm (west),Fazenda Abandonada (oeste)
+POI_FARM_E,Abandoned Farm (east),Fazenda Abandonada (leste)
+POI_SUBURB_W,Deserted Suburb (west),Subúrbio Deserto (oeste)
+POI_SUBURB_E,Deserted Suburb (east),Subúrbio Deserto (leste)
+POI_LAKE,Horde Zone — North Lake,Zona de Horda — Lago Norte
+POI_INDUSTRIAL,Industrial Complex,Complexo Industrial
+REG_CENTRAL,Central Plains,Planície Central
+REG_INDUSTRIAL,Industrial Complex,Complexo Industrial
+REG_QUARANTINE,Military Quarantine Zone,Zona de Quarentena Militar
+REG_CITY,Ruined City,Cidade Arruinada
+MSG_REGION_FUTURE,This region will open in a future update.,Esta região será aberta em uma atualização futura.
+MAP_LEG_REGION,Explorable area,Área explorável
+QUALITY_AUTO,Automatic (low on phones),Automática (baixa no celular)
+MSG_SAFE_MODE,The game closed unexpectedly last time. Graphics quality was set to Low.,O jogo fechou inesperadamente da última vez. A qualidade gráfica foi ajustada para Baixa.
+LOADING,Loading...,Carregando...
+LOADING_TIP,Tip: activate the Safe Base to respawn there.,Dica: ative a Base Segura para renascer nela.
+LOOT_SUPPLIES,Supply crate,Caixa de suprimentos
+LOOT_EQUIPMENT,Equipment crate,Caixa de equipamento
+LOOT_MEDICAL,Medical crate,Caixa de remédios
+OPENING_REGION,Central Plain,Planície Central
+OPENING_WAKE,You wake up among the wreckage. Find shelter and supplies.,Você acorda entre os destroços. Procure abrigo e suprimentos.
+OPENING_SKIP,Tap to skip,Toque para pular
+BTN_SKIP,Skip,Pular
+INTRO_1,"Forty days ago, the infection began.","Faz quarenta dias que a infecção começou."
+INTRO_2,An evacuation convoy was carrying the last survivors north.,Um comboio de evacuação levava os últimos sobreviventes para o norte.
+INTRO_3,"On the Central Plain road, something crossed our path...","Na estrada da Planície Central, algo atravessou o caminho..."
+INTRO_4,"The car rolled over. Now you are on your own.","O carro capotou. Agora você está por conta própria."
+AREA_fazenda_oeste,West Farms,Fazendas do Oeste
+AREA_fazenda_leste,East Farms,Fazendas do Leste
+AREA_suburbio_oeste,West Suburbs,Subúrbio Oeste
+AREA_suburbio_leste,East Suburbs,Subúrbio Leste
+AREA_estrada_leste,East Road,Estrada Leste
+AREA_campos_sul,Southern Fields,Campos do Sul
+AREA_beira_rio_oeste,West Riverbank,Margem do Rio Oeste
+INTRO_HERE,You wake up here,Você acorda aqui
+SET_VIBRATION,Vibrate on damage,Vibrar ao levar dano
+GUIDE_BASE,Safe Base %d m,Base Segura %d m
+TIP_MOVE,Drag the joystick to walk. RUN turns sprinting on and off.,Arraste o joystick para andar. CORRER liga e desliga a corrida.
+TIP_ATTACK,ATTACK aims by itself. Drag while holding it to adjust the aim.,ATACAR mira sozinho. Arraste com ele pressionado para ajustar a mira.
+TIP_SWITCH,SWITCH changes weapon. Your melee weapon and your bow never run out.,TROCA muda de arma. Sua arma corpo a corpo e a de longe nunca acabam.
+TIP_BASE,Follow the green arrow to the Safe Base.,Siga a seta verde até a Base Segura.
+TIP_LOOT,Tap USE to search crates and bags.,Toque em USAR para vasculhar caixas e mochilas.
+OBJ_heliponto,Rescue Helipad,Heliponto de Resgate
+OBJ_antena,Radio Antenna,Antena de Rádio
+OBJ_barco,Escape Boat,Barco de Fuga
+OBJ_caminhao,Military Convoy,Comboio Militar
+OBJ_bunker,Emergency Bunker,Bunker de Emergência
+OBJ_posto_militar,Forward Outpost,Posto Militar Avançado
+OBJ_sinalizador,Rescue Flare,Sinalizador de Resgate
+INTRO_5,"A radio message points to a way out. Reach it to escape.","Uma mensagem de rádio aponta uma saída. Chegue até ela para escapar."
+INTRO_GOAL,Goal: %s (yellow dot),Objetivo: %s (ponto amarelo)
+HUD_FINAL_GOAL,Final goal: %s,Objetivo final: %s
+GUIDE_GOAL,%s %d m,%s %d m
+WIN_TITLE,YOU ESCAPED!,VOCÊ ESCAPOU!
+WIN_TEXT,Destination reached: %s. You survived the apocalypse.,Destino alcançado: %s. Você sobreviveu ao apocalipse.
+WIN_STATS,Time: %d min  |  Level %d  |  Deaths: %d,Tempo: %d min  |  Nível %d  |  Mortes: %d
+BTN_KEEP_EXPLORING,Keep exploring,Continuar explorando

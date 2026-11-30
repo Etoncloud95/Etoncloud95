@@ -1,0 +1,48 @@
+{
+ "_comment": "Atributos ainda não definidos pelo design: todos os multiplicadores = 1.0 (ver docs/PENDING_DECISIONS.md D-01). Arte: assets/reference/personagens.jpg.",
+ "marcos": {
+  "name_key": "CHAR_MARCOS",
+  "title_key": "CHAR_MARCOS_TITLE",
+  "desc_key": "CHAR_MARCOS_DESC",
+  "sheet": "marcos",
+  "health_mult": 1.0,
+  "energy_mult": 1.0,
+  "speed_mult": 1.0,
+  "damage_mult": 1.0,
+  "accuracy_mult": 1.0,
+  "innate_weapons": [
+   "bat",
+   "bow"
+  ]
+ },
+ "clara": {
+  "name_key": "CHAR_CLARA",
+  "title_key": "CHAR_CLARA_TITLE",
+  "desc_key": "CHAR_CLARA_DESC",
+  "sheet": "clara",
+  "health_mult": 1.0,
+  "energy_mult": 1.0,
+  "speed_mult": 1.0,
+  "damage_mult": 1.0,
+  "accuracy_mult": 1.0,
+  "innate_weapons": [
+   "machete",
+   "crossbow"
+  ]
+ },
+ "toro": {
+  "name_key": "CHAR_TORO",
+  "title_key": "CHAR_TORO_TITLE",
+  "desc_key": "CHAR_TORO_DESC",
+  "sheet": "toro",
+  "health_mult": 1.0,
+  "energy_mult": 1.0,
+  "speed_mult": 1.0,
+  "damage_mult": 1.0,
+  "accuracy_mult": 1.0,
+  "innate_weapons": [
+   "wrench",
+   "slingshot"
+  ]
+ }
+}
