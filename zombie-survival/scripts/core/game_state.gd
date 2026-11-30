@@ -19,7 +19,28 @@ func start_game(character_id: String, game_mode: String = MODE_NORMAL) -> void:
 	mode = game_mode
 	SaveSystem.archive_current()
 	Session.new_game(character_id, game_mode)
+	choose_start()
 	goto(INTRO_SCENE)
+
+
+## Sorteia o local do acidente deste jogo (área diferente das últimas e longe do
+## início anterior) e lembra no aparelho para o próximo jogo.
+func choose_start() -> Dictionary:
+	var hist: Array = Settings.get_value("start_history")
+	var prev: Variant = null
+	var ls: Array = Settings.get_value("last_start")
+	if ls.size() == 2:
+		prev = Vector2(float(ls[0]), float(ls[1]))
+	var st := RegionDemo.choose_start(hist, prev)
+	var pos: Vector2 = st.pos
+	Session.world_state.start = [pos.x, 0.0, pos.y]
+	hist = hist.duplicate()
+	hist.append(st.area)
+	while hist.size() > 8:
+		hist.pop_front()
+	Settings.values.start_history = hist
+	Settings.set_value("last_start", [pos.x, pos.y])
+	return st
 
 
 ## Continuar: carrega o save (com fallback para o backup). Retorna o relatório do carregamento.

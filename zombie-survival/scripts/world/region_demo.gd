@@ -45,8 +45,19 @@ var _occupied: Array[Rect2] = []
 ## Pontos possíveis para o início do jogo (acidente). Cada novo jogo começa num
 ## deles, longe do anterior (ver pick_start).
 var start_spots: Array[Vector3] = []
-const START_CANDIDATES := [Vector2(-75, -32), Vector2(-30, -74), Vector2(30, -76), Vector2(86, -38),
-	Vector2(88, 46), Vector2(-84, 74), Vector2(30, 80), Vector2(-24, 62), Vector2(44, -18), Vector2(-34, 30)]
+## Áreas de início (cada novo jogo começa numa área diferente das últimas).
+## Pontos validados por teste (livres de construções, longe do rio e da base).
+const START_AREAS := {
+	"fazenda_oeste": [Vector2(-75, -33), Vector2(-44, -85)],
+	"fazenda_leste": [Vector2(33, -74), Vector2(87, -41)],
+	"suburbio_oeste": [Vector2(-84, 74), Vector2(-30, 70)],
+	"suburbio_leste": [Vector2(87, 50), Vector2(34, 78)],
+	"estrada_leste": [Vector2(46, -14), Vector2(72, 6)],
+	"campos_sul": [Vector2(-16, 80), Vector2(24, 60)],
+	"beira_rio_oeste": [Vector2(-84, -22), Vector2(-62, -14)],
+}
+## Quantas áreas recentes são evitadas.
+const START_HISTORY := 4
 const START_MIN_DIST := 60.0
 ## Posições das caixas de saque espalhadas.
 var loot_spots: Array[Vector3] = []
@@ -144,11 +155,12 @@ func build(nav_region: Node3D) -> void:
 	vegetation.build()
 	_backdrop(nav_region)
 	_scatter_loot(nav_region)
-	for c in START_CANDIDATES:
-		var sp := Vector3(c.x, 0, c.y)
-		if _free(sp, 4.0):
-			sp.y = height_at(sp.x, sp.z)
-			start_spots.append(sp)
+	for area in START_AREAS:
+		for c in START_AREAS[area]:
+			var sp := Vector3(c.x, 0, c.y)
+			if _free(sp, 4.0):
+				sp.y = height_at(sp.x, sp.z)
+				start_spots.append(sp)
 
 	_poi(nav_region, "base_segura", Vector3(8, 1, -10), 16.0)
 	_poi(nav_region, "fazenda_oeste", Vector3(-58, 1, -60), 13.0)
@@ -501,21 +513,39 @@ func _scatter_loot(parent: Node3D) -> void:
 			n += 1
 
 
-## Escolhe o ponto de início: aleatório entre os candidatos a pelo menos
-## START_MIN_DIST metros do início anterior (se houver algum assim).
-func pick_start(previous: Variant, rng: RandomNumberGenerator = null) -> Vector3:
-	if start_spots.is_empty():
-		return player_spawn
+## Escolhe o início de um novo jogo: uma área fora das últimas START_HISTORY
+## usadas e, dentro dela, um ponto a START_MIN_DIST m ou mais do início anterior.
+## Não precisa da região montada (a abertura usa antes de carregar o mundo).
+## Retorna {"area": String, "pos": Vector2 (x, z)}.
+static func choose_start(history: Array, previous: Variant = null, rng: RandomNumberGenerator = null) -> Dictionary:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
-	var options: Array[Vector3] = []
-	for sp in start_spots:
-		if not (previous is Vector3) or Vector2(sp.x, sp.z).distance_to(Vector2(previous.x, previous.z)) >= START_MIN_DIST:
-			options.append(sp)
-	if options.is_empty():
-		options = start_spots
-	return options[rng.randi_range(0, options.size() - 1)]
+	var recent := history.slice(maxi(0, history.size() - START_HISTORY))
+	var areas: Array = []
+	for a in START_AREAS:
+		if not recent.has(a):
+			areas.append(a)
+	if areas.is_empty():
+		areas = START_AREAS.keys()
+	areas.shuffle()
+	for a in areas:
+		var spots: Array = START_AREAS[a].duplicate()
+		spots.shuffle()
+		for sp in spots:
+			if not (previous is Vector2) or (sp as Vector2).distance_to(previous) >= START_MIN_DIST:
+				return {"area": a, "pos": sp}
+	var a0: String = areas[0]
+	return {"area": a0, "pos": START_AREAS[a0][0]}
+
+
+## Área de um ponto de início (ou "").
+static func area_of(p: Vector2) -> String:
+	for a in START_AREAS:
+		for sp in START_AREAS[a]:
+			if (sp as Vector2).distance_to(p) < 1.0:
+				return a
+	return ""
 
 
 func _scatter_vegetation() -> void:

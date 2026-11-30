@@ -176,16 +176,11 @@ func _build() -> void:
 func _place_crash_site(new_game: bool) -> void:
 	var ws: WorldState = Session.world_state
 	if new_game and random_start and ws.start.is_empty():
-		var prev: Variant = null
-		var ls: Array = Settings.get_value("last_start")
-		if ls.size() == 2:
-			prev = Vector3(float(ls[0]), 0.0, float(ls[1]))
-		var sp := region.pick_start(prev)
-		ws.start = [sp.x, sp.y, sp.z]
-		Settings.set_value("last_start", [sp.x, sp.z])
+		Game.choose_start()  # mundo aberto direto (sem passar pela abertura)
 	if ws.start.size() != 3:
 		return
-	var at := Vector3(float(ws.start[0]), float(ws.start[1]), float(ws.start[2]))
+	var at := Vector3(float(ws.start[0]), 0.0, float(ws.start[2]))
+	at.y = region.height_at(at.x, at.z)
 	var rot := fposmod(at.x * 0.37 + at.z * 0.11, TAU)
 	crash_site = CrashSite.build(self, at, rot)
 	if new_game:

@@ -273,3 +273,11 @@ INTRO_1,"Forty days ago, the infection began.","Faz quarenta dias que a infecç�
 INTRO_2,An evacuation convoy was carrying the last survivors north.,Um comboio de evacuação levava os últimos sobreviventes para o norte.
 INTRO_3,"On the Central Plain road, something crossed our path...","Na estrada da Planície Central, algo atravessou o caminho..."
 INTRO_4,"The car rolled over. Now you are on your own.","O carro capotou. Agora você está por conta própria."
+AREA_fazenda_oeste,West Farms,Fazendas do Oeste
+AREA_fazenda_leste,East Farms,Fazendas do Leste
+AREA_suburbio_oeste,West Suburbs,Subúrbio Oeste
+AREA_suburbio_leste,East Suburbs,Subúrbio Leste
+AREA_estrada_leste,East Road,Estrada Leste
+AREA_campos_sul,Southern Fields,Campos do Sul
+AREA_beira_rio_oeste,West Riverbank,Margem do Rio Oeste
+INTRO_HERE,You wake up here,Você acorda aqui

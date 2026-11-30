@@ -48,7 +48,13 @@ func start(w: Node) -> void:
 	_layer = CanvasLayer.new()
 	_layer.layer = 20
 	add_child(_layer)
-	_title = UiTheme.label(tr("OPENING_REGION"), 56, UiTheme.ACCENT)
+	var title := tr("OPENING_REGION")
+	var st: Array = Session.world_state.start
+	if st.size() == 3:
+		var area := RegionDemo.area_of(Vector2(float(st[0]), float(st[2])))
+		if area != "":
+			title += " · " + tr("AREA_" + area)
+	_title = UiTheme.label(title, 48, UiTheme.ACCENT)
 	_title.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_title.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

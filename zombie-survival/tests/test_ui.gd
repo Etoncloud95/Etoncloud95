@@ -37,6 +37,7 @@ func test_character_choice_reaches_player() -> void:
 
 func test_opening_new_game_and_random_start() -> void:
 	var saved_last: Variant = Settings.get_value("last_start")
+	var saved_hist: Variant = Settings.get_value("start_history")
 	Settings.values.last_start = [8.0, 26.0]
 	Session.new_game("toro", "normal")
 	world = load("res://scenes/world/demo_region.tscn").instantiate()
@@ -62,14 +63,23 @@ func test_opening_new_game_and_random_start() -> void:
 	check(not is_instance_valid(world.opening_seq), "abertura terminou")
 	check(p.input_override == null and not p.health.invulnerable, "controle devolvido")
 	check(world.hud.visible and world.camera_rig.camera.current, "interface e câmera do jogo de volta")
-	# próximos jogos: sempre longe do anterior
-	var prev := cs
-	for i in 12:
-		var sp: Vector3 = world.region.pick_start(prev)
-		check(Vector2(sp.x, sp.z).distance_to(Vector2(prev.x, prev.z)) >= RegionDemo.START_MIN_DIST, "novo início longe do anterior")
-		prev = sp
-	check(world.region.start_spots.size() >= 6, "vários pontos de início possíveis (%d)" % world.region.start_spots.size())
+	# próximos jogos: área diferente das últimas e longe do anterior
+	var hist: Array = []
+	var prev := Vector2(cs.x, cs.z)
+	for i in 14:
+		var st := RegionDemo.choose_start(hist, prev)
+		check(not hist.slice(maxi(0, hist.size() - RegionDemo.START_HISTORY)).has(st.area), "área nova (%s, últimas %s)" % [st.area, hist])
+		check((st.pos as Vector2).distance_to(prev) >= RegionDemo.START_MIN_DIST, "novo início longe do anterior")
+		hist.append(st.area)
+		prev = st.pos
+	var bad := []
+	for a in RegionDemo.START_AREAS:
+		for sp in RegionDemo.START_AREAS[a]:
+			if not world.region._free(Vector3(sp.x, 0, sp.y), 4.0):
+				bad.append(sp)
+	check(bad.is_empty(), "todos os pontos de início são livres (construções, rio, base): bloqueados %s" % [bad])
 	Settings.values.last_start = saved_last
+	Settings.values.start_history = saved_hist
 	Settings.save_settings()
 
 
@@ -80,6 +90,13 @@ func test_intro_cutscene_and_menu_music() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check_eq(intro._text.text, tr("INTRO_1"), "primeira frase da abertura")
+	var fit: Rect2 = intro._fit()
+	check(intro._map.size.distance_to(fit.size) < 1.0, "mostra o mapa inteiro durante a história")
+	intro._t = intro.LINES.size() * intro.LINE_TIME + intro.ZOOM_TIME
+	await get_tree().process_frame
+	check(intro._map.size.x > fit.size.x * 3.0, "zoom no fim")
+	check(intro.marker_pos().distance_to(intro.size / 2.0) < 4.0, "local de início no centro da tela")
+	intro.set_process(false)
 	check_eq(Audio._music.stream, Audio.streams["music_menu"], "música do menu tocando")
 	intro.queue_free()
 	await get_tree().process_frame
