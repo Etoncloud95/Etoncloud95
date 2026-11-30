@@ -288,3 +288,18 @@ TIP_ATTACK,ATTACK aims by itself. Drag while holding it to adjust the aim.,ATACA
 TIP_SWITCH,SWITCH changes weapon. Your melee weapon and your bow never run out.,TROCA muda de arma. Sua arma corpo a corpo e a de longe nunca acabam.
 TIP_BASE,Follow the green arrow to the Safe Base.,Siga a seta verde até a Base Segura.
 TIP_LOOT,Tap USE to search crates and bags.,Toque em USAR para vasculhar caixas e mochilas.
+OBJ_heliponto,Rescue Helipad,Heliponto de Resgate
+OBJ_antena,Radio Antenna,Antena de Rádio
+OBJ_barco,Escape Boat,Barco de Fuga
+OBJ_caminhao,Military Convoy,Comboio Militar
+OBJ_bunker,Emergency Bunker,Bunker de Emergência
+OBJ_posto_militar,Forward Outpost,Posto Militar Avançado
+OBJ_sinalizador,Rescue Flare,Sinalizador de Resgate
+INTRO_5,"A radio message points to a way out. Reach it to escape.","Uma mensagem de rádio aponta uma saída. Chegue até ela para escapar."
+INTRO_GOAL,Goal: %s (yellow dot),Objetivo: %s (ponto amarelo)
+HUD_FINAL_GOAL,Final goal: %s,Objetivo final: %s
+GUIDE_GOAL,%s %d m,%s %d m
+WIN_TITLE,YOU ESCAPED!,VOCÊ ESCAPOU!
+WIN_TEXT,Destination reached: %s. You survived the apocalypse.,Destino alcançado: %s. Você sobreviveu ao apocalipse.
+WIN_STATS,Time: %d min  |  Level %d  |  Deaths: %d,Tempo: %d min  |  Nível %d  |  Mortes: %d
+BTN_KEEP_EXPLORING,Keep exploring,Continuar explorando

@@ -156,6 +156,25 @@ func _draw() -> void:
 				var zp := to_local_map(Vector2(z.global_position.x, z.global_position.z))
 				if Rect2(Vector2.ZERO, size).has_point(zp):
 					draw_circle(zp, 6.0 if boss else 3.0, Color(0.9, 0.15, 0.1))
+	# objetivo final: ponto amarelo pulsando (na borda do minimapa se estiver longe)
+	var op: Variant = world.objective_position() if world.has_method("objective_position") else null
+	if op is Vector3:
+		var o2 := to_local_map(Vector2(op.x, op.z))
+		var inside := Rect2(Vector2(10, 10), size - Vector2(20, 20)).has_point(o2)
+		if not inside and not full:
+			var c0 := size / 2.0
+			var d := o2 - c0
+			var k := minf((size.x / 2.0 - 10.0) / maxf(absf(d.x), 0.01), (size.y / 2.0 - 10.0) / maxf(absf(d.y), 0.01))
+			o2 = c0 + d * minf(k, 1.0)
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
+		var rr := (10.0 if full else 6.5) + pulse * 2.0
+		draw_circle(o2, rr + 2.5, Color.BLACK)
+		draw_circle(o2, rr, Color(1.0, 0.85, 0.1))
+		draw_string(font, o2 + Vector2(-3.5, 5.5) * (1.4 if full else 1.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18 if full else 13, Color.BLACK)
+		if full:
+			var oname := tr("OBJ_" + Session.world_state.objective)
+			draw_string_outline(font, o2 + Vector2(16, 6), oname, HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 2, 5, Color.BLACK)
+			draw_string(font, o2 + Vector2(16, 6), oname, HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 2, Color(1.0, 0.88, 0.25))
 	# jogador (seta)
 	var pl: Node3D = world.player
 	var pp := to_local_map(Vector2(pl.global_position.x, pl.global_position.z))

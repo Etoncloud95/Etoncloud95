@@ -57,6 +57,12 @@ func test_opening_new_game_and_random_start() -> void:
 	var ls: Array = Settings.get_value("last_start")
 	check(ls.size() == 2 and is_equal_approx(float(ls[0]), cs.x), "início lembrado para o próximo jogo")
 	check(world.opening_seq != null and not world.hud.visible, "abertura em andamento, interface escondida")
+	var obj := Session.world_state.objective
+	check(RegionDemo.OBJECTIVES.has(obj) and world.final_objective != null, "objetivo final sorteado e colocado (%s)" % obj)
+	check(Vector2(world.final_objective.global_position.x, world.final_objective.global_position.z).distance_to(Vector2(cs.x, cs.z)) >= RegionDemo.OBJECTIVE_MIN_DIST, "objetivo longe do início")
+	check(world.objective_position() is Vector3, "objetivo aparece no mapa")
+	for i in 10:
+		check(RegionDemo.choose_objective(Vector2(cs.x, cs.z), obj) != obj, "próximo jogo tem outro objetivo")
 	check(p.input_override is Dictionary and p.health.invulnerable, "sem controle e invulnerável na abertura")
 	await wait_seconds(OpeningSequence.HOLD + OpeningSequence.GLIDE + 0.3)
 	check_eq(p.visual.state, "wake", "personagem se levantando")
@@ -64,6 +70,13 @@ func test_opening_new_game_and_random_start() -> void:
 	check(not is_instance_valid(world.opening_seq), "abertura terminou")
 	check(p.input_override == null and not p.health.invulnerable, "controle devolvido")
 	check(world.hud.visible and world.camera_rig.camera.current, "interface e câmera do jogo de volta")
+	# chegar ao objetivo final = vitória
+	place(p, world.final_objective.global_position + Vector3(0, 0.3, 0))
+	await wait_physics(4)
+	check(Session.world_state.won, "chegou ao objetivo: jogo zerado")
+	await get_tree().process_frame
+	check(world.hud._won_panel != null and get_tree().paused, "tela de vitória")
+	get_tree().paused = false
 	# próximos jogos: área diferente das últimas e longe do anterior
 	var hist: Array = []
 	var prev := Vector2(cs.x, cs.z)

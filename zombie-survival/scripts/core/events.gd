@@ -35,3 +35,6 @@ func message(key: String, args: Array = []) -> void:
 func noise(position: Vector3, radius: float, source: Node = null) -> void:
 	if radius > 0.0:
 		noise_emitted.emit(position, radius, source)
+
+## O jogador chegou ao objetivo final (vitória).
+signal objective_reached(objective_id: String)

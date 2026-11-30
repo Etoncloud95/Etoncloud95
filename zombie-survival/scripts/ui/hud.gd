@@ -35,6 +35,9 @@ var _flash_tween: Tween
 var _hits: Array = []
 ## Seta até a Base Segura (enquanto ela não estiver ativa).
 var guide_visible := false
+var _guide_target: Node3D
+var _guide_goal := false
+var _won_panel: Control
 var _tip_panel: PanelContainer
 var _tip_label: Label
 var _tips: Array[String] = []
@@ -225,6 +228,7 @@ func bind(w: Node) -> void:
 	Events.hud_message.connect(_on_message)
 	Events.player_damaged.connect(_on_player_damaged)
 	Events.player_hit_from.connect(_on_hit_from)
+	Events.objective_reached.connect(_on_objective_reached)
 	Events.open_recovery.connect(open_recovery)
 	Events.open_base.connect(open_base)
 	Events.mission_updated.connect(func(_id): _refresh_tracker())
@@ -299,6 +303,8 @@ func _refresh_tracker() -> void:
 		return
 	for c in _tracker.get_children():
 		c.queue_free()
+	if Session.world_state.objective != "" and not Session.world_state.won:
+		_tracker.add_child(UiTheme.label("★ " + tr("HUD_FINAL_GOAL") % tr("OBJ_" + Session.world_state.objective), 18, Color(1, 0.86, 0.3)))
 	for id in world.missions.active_missions():
 		var l := UiTheme.label("▶ %s: %s" % [tr(world.missions.def(id).name_key), world.missions.objective_text(id)], 18, Color("#cfe3a0"))
 		_tracker.add_child(l)
@@ -428,9 +434,16 @@ func _process(delta: float) -> void:
 		h[1] -= delta * 0.9
 		h[0] = screen_angle_to(h[2])
 	_hits = _hits.filter(func(h): return h[1] > 0.0)
+	_guide_target = null
+	_guide_goal = false
 	var b := _base_node()
-	guide_visible = b != null and not b.is_active() and visible and _death == null \
-		and player.global_position.distance_to(b.global_position) > 14.0
+	if b != null and not b.is_active():
+		_guide_target = b
+	elif world.final_objective and not Session.world_state.won:
+		_guide_target = world.final_objective
+		_guide_goal = true
+	guide_visible = _guide_target != null and visible and _death == null and _won_panel == null \
+		and player.global_position.distance_to(_guide_target.global_position) > (14.0 if not _guide_goal else 5.0)
 	_update_tips(delta)
 	_marker.queue_redraw()
 	if Input.is_action_just_pressed("pause"):
@@ -462,21 +475,23 @@ func _draw_marker() -> void:
 		_marker.draw_arc(sz / 2.0, rad, a - 0.32, a + 0.32, 18, Color(1, 0.12, 0.08, 0.85 * h[1]), 16.0)
 	# seta até a Base Segura
 	if guide_visible:
-		var b := _base_node()
+		var b := _guide_target
 		var ang := screen_angle_to(b.global_position)
 		var c := Vector2(sz.x / 2.0, 96)
 		var d := Vector2.from_angle(ang - PI / 2.0)
 		var side := Vector2(-d.y, d.x)
 		var tip := c + d * 22.0
 		var pts := PackedVector2Array([tip, c - d * 12.0 + side * 15.0, c - d * 4.0, c - d * 12.0 - side * 15.0])
-		_marker.draw_colored_polygon(pts, Color(0.35, 1.0, 0.45, 0.95))
+		var gcol := Color(1.0, 0.85, 0.15, 0.95) if _guide_goal else Color(0.35, 1.0, 0.45, 0.95)
+		_marker.draw_colored_polygon(pts, gcol)
 		pts.append(tip)
 		_marker.draw_polyline(pts, Color(0, 0, 0, 0.9), 2.5)
-		var txt := tr("GUIDE_BASE") % int(player.global_position.distance_to(b.global_position))
+		var dist := int(player.global_position.distance_to(b.global_position))
+		var txt := (tr("GUIDE_GOAL") % [tr("OBJ_" + Session.world_state.objective), dist]) if _guide_goal else tr("GUIDE_BASE") % dist
 		var font := ThemeDB.fallback_font
 		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 		_marker.draw_string_outline(font, c + Vector2(30, 7), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 5, Color.BLACK)
-		_marker.draw_string(font, c + Vector2(30, 7), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.75, 1, 0.75))
+		_marker.draw_string(font, c + Vector2(30, 7), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 0.92, 0.5) if _guide_goal else Color(0.75, 1, 0.75))
 	var t := player.weapons.current_target
 	if t and is_instance_valid(t) and not cam.is_position_behind(AutoAim.aim_point(t)):
 		var p := cam.unproject_position(AutoAim.aim_point(t))
@@ -651,6 +666,44 @@ func _on_player_died() -> void:
 	v.add_child(where)
 	v.add_child(UiTheme.big_button(tr("BTN_RESPAWN"), func(): world.respawn_player()))
 	v.add_child(UiTheme.big_button(tr("BTN_QUIT_TITLE"), func(): Game.goto(Game.TITLE_SCENE)))
+
+
+## Vitória: chegou ao objetivo final.
+func _on_objective_reached(_id: String) -> void:
+	touch.release_all()
+	_refresh_tracker()
+	_won_panel = ColorRect.new()
+	(_won_panel as ColorRect).color = Color(0.05, 0.04, 0.0, 0.75)
+	_won_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_won_panel.theme = UiTheme.get_theme()
+	add_child(_won_panel)
+	get_tree().paused = true
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_CENTER)
+	v.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	v.grow_vertical = Control.GROW_DIRECTION_BOTH
+	v.add_theme_constant_override("separation", 16)
+	_won_panel.add_child(v)
+	var t := UiTheme.label(tr("WIN_TITLE"), 60, Color(1, 0.86, 0.3))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var sub := UiTheme.label(tr("WIN_TEXT") % tr("OBJ_" + Session.world_state.objective), 26)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.custom_minimum_size.x = 760
+	v.add_child(sub)
+	var mins := int(Session.play_time / 60.0)
+	var stats := UiTheme.label(tr("WIN_STATS") % [mins, Session.progression.level, Session.world_state.deaths], 22, Color(1, 1, 1, 0.85))
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(stats)
+	v.add_child(UiTheme.big_button(tr("BTN_NEW_GAME"), func():
+		get_tree().paused = false
+		Game.goto(Game.SELECT_SCENE)))
+	v.add_child(UiTheme.big_button(tr("BTN_KEEP_EXPLORING"), func():
+		get_tree().paused = false
+		_won_panel.queue_free()
+		_won_panel = null))
+	Audio.play("heal")
 
 
 func _on_respawned() -> void:

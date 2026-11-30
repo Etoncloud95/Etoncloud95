@@ -39,6 +39,10 @@ func choose_start() -> Dictionary:
 	while hist.size() > 8:
 		hist.pop_front()
 	Settings.values.start_history = hist
+	# objetivo final: muda a cada jogo e fica longe do início
+	var obj := RegionDemo.choose_objective(pos, String(Settings.get_value("last_objective")))
+	Session.world_state.objective = obj
+	Settings.values.last_objective = obj
 	Settings.set_value("last_start", [pos.x, pos.y])
 	return st
 

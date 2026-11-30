@@ -9,7 +9,7 @@ extends RefCounted
 
 const HALF := 125.0
 ## Versão do layout: aumente ao mudar a geometria (invalida o navmesh pré-calculado).
-const LAYOUT_VERSION := 3
+const LAYOUT_VERSION := 4
 ## Área jogável (x, z, largura, profundidade) — inclui o Complexo Industrial.
 const BOUNDS := Rect2(-112, -122, 225, 268)
 const WATER_Y := -0.8
@@ -56,6 +56,17 @@ const START_AREAS := {
 	"campos_sul": [Vector2(-16, 80), Vector2(24, 60)],
 	"beira_rio_oeste": [Vector2(-84, -22), Vector2(-62, -14)],
 }
+## Objetivo final (sorteado na abertura): chegar a um destes locais "zera" o jogo.
+const OBJECTIVES := {
+	"heliponto": Vector2(-66, -100),
+	"antena": Vector2(0, -104),
+	"barco": Vector2(-33, 83),
+	"caminhao": Vector2(57, 83),
+	"bunker": Vector2(-84, 50),
+	"posto_militar": Vector2(-84, -66),
+	"sinalizador": Vector2(87, 7),
+}
+const OBJECTIVE_MIN_DIST := 110.0
 ## Quantas áreas recentes são evitadas: todas menos uma (percorre o mapa
 ## inteiro antes de repetir uma área).
 const START_HISTORY := 6
@@ -144,6 +155,8 @@ func build(nav_region: Node3D) -> void:
 	for area in START_AREAS:
 		for sp in START_AREAS[area]:
 			vegetation.exclusions.append(sp)
+	for id in OBJECTIVES:
+		vegetation.exclusions.append(OBJECTIVES[id])
 	_map_base_shapes()
 	_water(nav_region)
 	_roads(nav_region)
@@ -547,6 +560,23 @@ static func choose_start(history: Array, previous: Variant = null, rng: RandomNu
 			if best.is_empty() or d > best.d:
 				best = {"area": a, "pos": sp, "d": d}
 	return {"area": best.area, "pos": best.pos}
+
+
+## Sorteia o objetivo final: longe do início e diferente do jogo anterior.
+static func choose_objective(start: Vector2, previous_id := "", rng: RandomNumberGenerator = null) -> String:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var far: Array = []
+	var any: Array = []
+	for id in OBJECTIVES:
+		if id == previous_id:
+			continue
+		any.append(id)
+		if (OBJECTIVES[id] as Vector2).distance_to(start) >= OBJECTIVE_MIN_DIST:
+			far.append(id)
+	var pool := far if not far.is_empty() else any
+	return pool[rng.randi_range(0, pool.size() - 1)]
 
 
 ## Área de um ponto de início (ou "").

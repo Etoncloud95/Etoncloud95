@@ -38,6 +38,7 @@ var batch_stats := [0, 0]
 var navmesh_prebaked := false
 var _loading: CanvasLayer
 var crash_site: CrashSite
+var final_objective: FinalObjective
 var opening_seq: OpeningSequence
 
 
@@ -106,6 +107,7 @@ func _build() -> void:
 		player.global_position = Vector3(float(ps.position[0]), float(ps.position[1]), float(ps.position[2]))
 		player.rotation.y = float(ps.get("yaw", 0.0))
 	_place_crash_site(not ps.has("position"))
+	_place_objective()
 	player.refresh_stats()
 	if ps.has("health"):
 		player.health.current = clampf(float(ps.health), 1.0, player.health.max_health)
@@ -200,6 +202,29 @@ func _place_crash_site(new_game: bool) -> void:
 		player.global_position = p
 		var d := at - p
 		player.rotation.y = atan2(-d.x, -d.z)
+
+
+## Objetivo final do jogo (ponto amarelo no mapa). Alcançá-lo = vitória.
+func _place_objective() -> void:
+	var id := Session.world_state.objective
+	if id == "" or not RegionDemo.OBJECTIVES.has(id):
+		return
+	var p2: Vector2 = RegionDemo.OBJECTIVES[id]
+	final_objective = FinalObjective.build(self, id, Vector3(p2.x, region.height_at(p2.x, p2.y), p2.y))
+	final_objective.reached.connect(_on_objective_reached)
+
+
+func objective_position() -> Variant:
+	return final_objective.global_position if final_objective else null
+
+
+func _on_objective_reached() -> void:
+	if Session.world_state.won:
+		return
+	Session.world_state.won = true
+	Events.objective_reached.emit(Session.world_state.objective)
+	if autosave:
+		SaveSystem.save_game("victory")
 
 
 func _add_vignette() -> void:

@@ -4,7 +4,7 @@
 ## frase) vai direto ao jogo.
 extends Control
 
-const LINES := ["INTRO_1", "INTRO_2", "INTRO_3", "INTRO_4"]
+const LINES := ["INTRO_1", "INTRO_2", "INTRO_3", "INTRO_4", "INTRO_5"]
 const LINE_TIME := 3.4
 const ZOOM_TIME := 3.2
 const ZOOM := 3.6
@@ -19,6 +19,9 @@ var _line := -1
 var _leaving := false
 ## Local de início (pixels da ilustração).
 var _target_px := MAP_SIZE / 2.0
+## Objetivo final (pixels da ilustração) e nome.
+var _goal_px := Vector2(-1, -1)
+var _goal_name := ""
 
 
 func _ready() -> void:
@@ -74,6 +77,12 @@ func _ready() -> void:
 		var area := RegionDemo.area_of(p)
 		if area != "":
 			_area.text = tr("INTRO_HERE") + ": " + tr("AREA_" + area)
+	var obj: String = Session.world_state.objective
+	if RegionDemo.OBJECTIVES.has(obj):
+		var g: Vector2 = RegionDemo.OBJECTIVES[obj]
+		_goal_px = MapView.IMG_ORIGIN + (g - MapView.WORLD_ORIGIN) * MapView.IMG_SCALE
+		_goal_name = tr("OBJ_" + obj)
+		_area.text += "\n" + tr("INTRO_GOAL") % _goal_name
 	Audio.play_music("music_menu")
 
 
@@ -119,11 +128,24 @@ func marker_pos() -> Vector2:
 	return _map.position + _target_px * (_map.size.x / MAP_SIZE.x)
 
 
+func goal_pos() -> Vector2:
+	return _map.position + _goal_px * (_map.size.x / MAP_SIZE.x)
+
+
 func _draw_marker() -> void:
+	var pulse := 0.5 + 0.5 * sin(_t * 6.0)
+	# objetivo final: ponto amarelo (aparece com a última frase da história)
+	if _goal_px.x >= 0.0 and _t > (LINES.size() - 1) * LINE_TIME:
+		var g := goal_pos()
+		var ga := clampf((_t - (LINES.size() - 1) * LINE_TIME) / 0.6, 0.0, 1.0)
+		_marker.draw_circle(g, 13.0 + pulse * 4.0, Color(0, 0, 0, ga))
+		_marker.draw_circle(g, 10.0 + pulse * 4.0, Color(1, 0.85, 0.1, ga))
+		var font := ThemeDB.fallback_font
+		_marker.draw_string_outline(font, g + Vector2(20, 8), _goal_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 6, Color(0, 0, 0, ga))
+		_marker.draw_string(font, g + Vector2(20, 8), _goal_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1, 0.88, 0.3, ga))
 	if _zoom_t() <= 0.0:
 		return
 	var p := marker_pos()
-	var pulse := 0.5 + 0.5 * sin(_t * 6.0)
 	var a := clampf(_zoom_t() * 2.0, 0.0, 1.0)
 	_marker.draw_circle(p, 9.0, Color(1, 0.2, 0.15, a))
 	_marker.draw_arc(p, 16.0 + pulse * 10.0, 0, TAU, 32, Color(1, 0.3, 0.2, a * (1.0 - pulse * 0.6)), 3.0)
