@@ -124,9 +124,13 @@ func test_climb_container_wall() -> void:
 	world.camera_rig.yaw = atan2(n.x, n.z)
 	world.camera_rig._manual_hold = 99.0
 	p.input_override = {"move": Vector2(0, -1)}
+	var top := false
 	for i in 300:
 		await get_tree().physics_frame
-		if p.global_position.y > 2.5 and p.is_on_floor():
+		if p.global_position.y > 2.6 and not top:
+			top = true
+			p.input_override = {"move": Vector2.ZERO}  # chegou no alto: para (o contêiner é estreito)
+		if top and p.is_on_floor():
 			break
 	check(p.global_position.y > 2.5, "subiu no contêiner (y=%.2f)" % p.global_position.y)
 

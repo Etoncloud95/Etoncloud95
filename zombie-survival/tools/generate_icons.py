@@ -323,6 +323,18 @@ def inventory():
     return img
 
 
+def run_icon():
+    img, d = new()
+    # tênis com linhas de velocidade
+    d.polygon([(7, 10), (12, 10), (14, 14), (21, 15), (21, 19), (6, 19)], fill=col("red"))
+    d.rectangle([6, 18, 21, 20], fill=col("white"))
+    d.line([(8, 11), (11, 11)], fill=col("white"))
+    d.line([(12, 15), (15, 15)], fill=col("red_d"))
+    for y, x0 in ((8, 1), (12, 0), (16, 1)):
+        d.line([(x0, y), (x0 + 4, y)], fill=col("steel"))
+    return img
+
+
 def pause():
     img, d = new()
     d.rectangle([6, 4, 9, 19], fill=col("white"))
@@ -337,7 +349,7 @@ ICONS = {
     "medkit": medkit, "food_can": food_can, "water_bottle": water_bottle, "scrap": scrap, "cloth": cloth,
     "gunpowder": gunpowder, "chemicals": chemicals,
     "btn_attack": attack, "btn_dodge": dodge, "btn_switch": switch, "btn_interact": interact,
-    "btn_skill": skill, "btn_map": map_icon, "btn_inventory": inventory, "btn_pause": pause,
+    "btn_skill": skill, "btn_run": run_icon, "btn_map": map_icon, "btn_inventory": inventory, "btn_pause": pause,
 }
 
 if __name__ == "__main__":

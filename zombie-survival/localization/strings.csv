@@ -283,7 +283,7 @@ AREA_beira_rio_oeste,West Riverbank,Margem do Rio Oeste
 INTRO_HERE,You wake up here,Você acorda aqui
 SET_VIBRATION,Vibrate on damage,Vibrar ao levar dano
 GUIDE_BASE,Safe Base %d m,Base Segura %d m
-TIP_MOVE,Drag the joystick to walk. Push it to the edge to run.,Arraste o joystick para andar. Empurre até a borda para correr.
+TIP_MOVE,Drag the joystick to walk. RUN turns sprinting on and off.,Arraste o joystick para andar. CORRER liga e desliga a corrida.
 TIP_ATTACK,ATTACK aims by itself. Drag while holding it to adjust the aim.,ATACAR mira sozinho. Arraste com ele pressionado para ajustar a mira.
 TIP_SWITCH,SWITCH changes weapon. Your melee weapon and your bow never run out.,TROCA muda de arma. Sua arma corpo a corpo e a de longe nunca acabam.
 TIP_BASE,Follow the green arrow to the Safe Base.,Siga a seta verde até a Base Segura.

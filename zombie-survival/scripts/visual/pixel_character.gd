@@ -55,6 +55,12 @@ func play(new_state: String) -> void:
 
 
 ## Dano: pisca em vermelho (3 piscadas) e recua; o personagem não cai.
+## Velocidade da animação (andar mais rápido = passos mais rápidos).
+func set_speed(k: float) -> void:
+	if sprite:
+		sprite.speed_scale = k
+
+
 func play_hurt() -> void:
 	_flash = HURT_BLINK
 	if state not in ["attack", "death", "wake"]:

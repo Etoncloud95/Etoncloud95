@@ -420,9 +420,9 @@ func _process(delta: float) -> void:
 		_reload_bar.max_value = _reload_total
 		_reload_bar.value = _reload_total - _reload_left
 	var sk := ("%d" % ceili(player.skill_cooldown_left())) if player.skill_cooldown_left() > 0.0 else ""
-	player.auto_run = touch.visible and touch.wants_run()
-	if touch.skill_text != sk:
+	if touch.skill_text != sk or touch.run_active != player.running:
 		touch.skill_text = sk
+		touch.run_active = player.running
 		touch.queue_redraw()
 	for h in _hits:
 		h[1] -= delta * 0.9

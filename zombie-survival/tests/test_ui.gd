@@ -123,16 +123,23 @@ func test_hud_updates_and_touch_buttons() -> void:
 	var base := Vector2(200, tc.get_viewport_rect().size.y - 200)
 	tc._touch(4, base, true)
 	tc._drag(4, base + Vector2(0, -50), Vector2(0, -50))
-	check(not tc.wants_run(), "joystick no meio: anda")
 	tc._drag(4, base + Vector2(0, -120), Vector2(0, -70))
 	check(Input.get_action_strength("move_forward") > 0.8, "joystick move para frente")
-	tc._drag(4, base + Vector2(0, -400), Vector2(0, -280))
-	await get_tree().process_frame
-	check(tc.wants_run() and world.player.auto_run, "joystick na borda: corre sozinho")
 	tc._touch(4, base, false)
 	check(Input.get_action_strength("move_forward") == 0.0, "soltar joystick para")
 	# controles enxutos: sem mirar/correr/recarregar; USAR só com algo por perto
-	check(TouchControls.button_def("aim").is_empty() and TouchControls.button_def("run").is_empty() and TouchControls.button_def("reload").is_empty(), "sem botões de mirar, correr e recarregar")
+	check(TouchControls.button_def("aim").is_empty() and TouchControls.button_def("reload").is_empty(), "sem botões de mirar e recarregar")
+	var runb: Array = TouchControls.button_def("run")
+	check(not runb.is_empty(), "botão CORRER próprio")
+	tc._touch(7, tc.button_center(runb), true)
+	tc._touch(7, tc.button_center(runb), false)
+	world.player.input_override = null
+	await wait_physics(2)
+	check(world.player.running, "CORRER liga a corrida")
+	tc._touch(7, tc.button_center(runb), true)
+	tc._touch(7, tc.button_center(runb), false)
+	await wait_physics(2)
+	check(not world.player.running, "CORRER de novo desliga")
 	check(not tc.is_shown("interact") and not tc.is_shown("skill"), "USAR e HABIL. escondidos sem uso")
 	tc.highlight["interact"] = true
 	check(tc.is_shown("interact"), "USAR aparece perto de algo interagível")

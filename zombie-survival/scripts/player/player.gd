@@ -34,8 +34,6 @@ var stat_mult := {"health": 1.0, "energy": 1.0, "speed": 1.0, "damage": 1.0, "ac
 var input_override: Variant = null
 var running := false
 var aiming := false
-## Corrida automática pelo joystick de toque (empurrado até a borda).
-var auto_run := false
 var _run_latched := false
 
 var _water_areas: Array[Area3D] = []
@@ -230,8 +228,7 @@ func _handle_actions(move: Vector3) -> void:
 		running = _action_pressed("run")
 	if move.length() < 0.1:
 		running = running and Settings.get_value("run_toggle") and input_override == null
-	if auto_run and input_override == null and move.length() > 0.1:
-		running = true
+
 	aiming = _action_pressed("aim")
 
 	if _action_just_pressed("dodge") and move_state == MoveState.GROUND:
@@ -271,7 +268,7 @@ func _ground_move(move: Vector3, delta: float) -> void:
 
 func try_dodge(move: Vector3) -> bool:
 	var dir := move if move.length() > 0.1 else -global_transform.basis.z
-	if not energy.consume(_cfg.dodge_energy):
+	if float(_cfg.dodge_energy) > 0.0 and not energy.consume(_cfg.dodge_energy):
 		Events.message("MSG_NO_ENERGY")
 		return false
 	_dodge_dir = dir.normalized()
@@ -412,12 +409,17 @@ func _update_animation(move: Vector3) -> void:
 		MoveState.DODGE: visual.play("run")
 		_:
 			var hspeed := Vector2(velocity.x, velocity.z).length()
-			if hspeed > 5.0:
+			var run_at := (float(_cfg.walk_speed) + float(_cfg.run_speed)) / 2.0
+			if hspeed > run_at:
 				visual.play("run")
+				visual.set_speed(hspeed / float(_cfg.run_speed))
 			elif hspeed > 0.3:
 				visual.play("walk")
+				# andar ficou mais rápido: a animação acompanha a velocidade
+				visual.set_speed(clampf(hspeed / 4.5, 0.6, 1.7))
 			else:
 				visual.play("idle")
+				visual.set_speed(1.0)
 	visual.set_paused(move_state == MoveState.CLIMB and velocity.length() < 0.1)
 
 
@@ -430,7 +432,7 @@ func _footsteps(delta: float) -> void:
 		_step_timer = 1.6
 		var water := move_state == MoveState.SWIM
 		Audio.play("step_water" if water else "step", global_position, randf_range(0.9, 1.1), -6.0)
-		var r: float = _cfg.run_noise_radius if hspeed > 5.0 else _cfg.walk_noise_radius
+		var r: float = _cfg.run_noise_radius if hspeed > (float(_cfg.walk_speed) + float(_cfg.run_speed)) / 2.0 else _cfg.walk_noise_radius
 		Events.noise(global_position, r, self)
 
 
