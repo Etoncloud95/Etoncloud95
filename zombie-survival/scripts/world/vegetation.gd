@@ -3,7 +3,8 @@
 ##   recorta o sprite de cada instância (INSTANCE_CUSTOM);
 ## - um MultiMesh por bloco de 96 m para plantas altas (com sombra) e outro para
 ##   plantas baixas (sem sombra, distância menor): ~2 chamadas de desenho por bloco;
-## - dissolve em pontilhado perto da câmera (não bloqueia a visão).
+## - desvanece planta a planta com a distância (sem "pipocar" blocos inteiros);
+## - a planta entre a câmera e o jogador fica semitransparente (não some toda).
 ## Árvores ganham um tronco com colisão.
 class_name Vegetation
 extends Node3D
@@ -46,8 +47,8 @@ static func _build_atlas() -> void:
 	_atlas = ImageTexture.create_from_image(atlas)
 
 
-static func _material(shadow_fade: bool) -> ShaderMaterial:
-	var key := "tall" if shadow_fade else "short"
+static func _material(tall: bool) -> ShaderMaterial:
+	var key := "tall" if tall else "short"
 	if _materials.has(key):
 		return _materials[key]
 	var sh := Shader.new()
@@ -55,9 +56,15 @@ static func _material(shadow_fade: bool) -> ShaderMaterial:
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled, skip_vertex_transform;
 uniform sampler2D atlas : source_color, filter_nearest;
-uniform float fade_min = 2.5;
-uniform float fade_max = 6.0;
+// posição da câmera e do jogador (atualizadas pelo GameWorld a cada quadro)
+uniform vec3 cam_pos = vec3(0.0);
+uniform vec3 player_pos = vec3(0.0);
+uniform float far_start = 70.0;
+uniform float far_end = 90.0;
+uniform float occlude_radius = 2.2;
+uniform float occlude_keep = 0.3;
 varying vec4 region;
+varying float keep;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
 	region = INSTANCE_CUSTOM;
@@ -66,7 +73,21 @@ void vertex() {
 	float sy = length(MODEL_MATRIX[1].xyz);
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	right = normalize(vec3(right.x, 0.0, right.z) + vec3(1e-5, 0.0, 0.0));
+	// some aos poucos com a distância (planta a planta, não o bloco inteiro)
+	float d = length(origin.xz - cam_pos.xz);
+	keep = clamp((far_end - d) / max(far_end - far_start, 0.01), 0.0, 1.0);
+	// planta entre a câmera e o jogador fica transparente (não esconde o personagem)
+	vec2 a = cam_pos.xz;
+	vec2 ab = player_pos.xz - a;
+	float t = dot(origin.xz - a, ab) / max(dot(ab, ab), 0.01);
+	float lat = length(origin.xz - (a + ab * clamp(t, 0.0, 1.0)));
+	if (t > 0.0 && t < 0.92 && lat < occlude_radius * sx) {
+		keep *= occlude_keep;
+	}
 	vec3 world = origin + right * VERTEX.x * sx + vec3(0.0, 1.0, 0.0) * VERTEX.y * sy;
+	if (keep <= 0.0) {
+		world = origin;  // longe demais: triângulo degenerado (não custa pixels)
+	}
 	VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
 	vec3 to_cam = normalize(vec3(INV_VIEW_MATRIX[2].x, 0.0, INV_VIEW_MATRIX[2].z) + vec3(1e-5, 0.0, 0.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(to_cam, 0.0)).xyz);
@@ -75,8 +96,7 @@ void vertex() {
 void fragment() {
 	vec4 c = texture(atlas, UV);
 	if (c.a < 0.5) discard;
-	float f = clamp((length(VERTEX) - fade_min) / max(fade_max - fade_min, 0.01), 0.0, 1.0);
-	if (f < h21(floor(FRAGCOORD.xy))) discard;
+	if (keep < 0.999 && keep < h21(floor(FRAGCOORD.xy))) discard;
 	ALBEDO = c.rgb;
 	ROUGHNESS = 1.0;
 }
@@ -84,11 +104,18 @@ void fragment() {
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("atlas", _atlas)
-	if not shadow_fade:
-		m.set_shader_parameter("fade_min", 0.0)
-		m.set_shader_parameter("fade_max", 0.01)
+	if not tall:
+		m.set_shader_parameter("occlude_radius", 0.0)
 	_materials[key] = m
 	return m
+
+
+## Atualiza câmera/jogador nos materiais (transparência de quem tapa o jogador
+## e desvanecimento por distância). Chamado pelo GameWorld a cada quadro.
+static func update_view(cam: Vector3, player: Vector3) -> void:
+	for m in _materials.values():
+		m.set_shader_parameter("cam_pos", cam)
+		m.set_shader_parameter("player_pos", player)
 
 
 func add(sprite_name: String, pos: Vector3, height_m: float, trunk_radius := 0.0, scale_factor := 1.0) -> void:
@@ -118,6 +145,11 @@ func add(sprite_name: String, pos: Vector3, height_m: float, trunk_radius := 0.0
 
 
 func build() -> void:
+	for t in [true, false]:
+		var m := _material(t)
+		var far := view_distance * (1.0 if t else 0.5)
+		m.set_shader_parameter("far_end", far)
+		m.set_shader_parameter("far_start", far * 0.75)
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	quad.center_offset = Vector3(0, 0.5 - 0.02, 0)
@@ -140,7 +172,8 @@ func build() -> void:
 			var mmi := MultiMeshInstance3D.new()
 			mmi.multimesh = mm
 			mmi.material_override = _material(bucket == "tall")
-			mmi.visibility_range_end = view_distance * (1.0 if bucket == "tall" else 0.45)
-			mmi.visibility_range_end_margin = 6.0
+			# sem corte por bloco (fazia o bloco inteiro aparecer/sumir): o shader
+			# desvanece planta a planta; o corte do bloco só acontece bem depois
+			mmi.visibility_range_end = view_distance * (1.0 if bucket == "tall" else 0.5) + CHUNK * 0.75
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bucket == "tall" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mmi)

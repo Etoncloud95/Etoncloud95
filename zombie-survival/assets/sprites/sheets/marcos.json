@@ -13,13 +13,13 @@
   "idle_front": {
    "row": 1,
    "frames": 3,
-   "fps": 4,
+   "fps": 3,
    "loop": true
   },
   "idle_back": {
    "row": 2,
    "frames": 3,
-   "fps": 4,
+   "fps": 3,
    "loop": true
   },
   "walk_side": {
@@ -30,13 +30,13 @@
   },
   "walk_front": {
    "row": 4,
-   "frames": 5,
+   "frames": 4,
    "fps": 9,
    "loop": true
   },
   "walk_back": {
    "row": 5,
-   "frames": 5,
+   "frames": 4,
    "fps": 9,
    "loop": true
   },
@@ -48,13 +48,13 @@
   },
   "run_front": {
    "row": 7,
-   "frames": 5,
+   "frames": 4,
    "fps": 12,
    "loop": true
   },
   "run_back": {
    "row": 8,
-   "frames": 5,
+   "frames": 4,
    "fps": 12,
    "loop": true
   },
@@ -72,8 +72,8 @@
   },
   "attack_back": {
    "row": 11,
-   "frames": 4,
-   "fps": 14,
+   "frames": 3,
+   "fps": 12,
    "loop": false
   },
   "death_side": {
@@ -167,6 +167,6 @@
    "loop": true
   }
  },
- "derived_back": true,
+ "derived_back": false,
  "drawn": true
 }

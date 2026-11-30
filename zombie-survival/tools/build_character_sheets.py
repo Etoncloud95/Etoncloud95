@@ -26,11 +26,11 @@ ANIMS = {
 
 # id -> fontes das vistas + opções
 CHARACTERS = {
-    "marcos": {"frames": "marcos", "front": "characters/marcos_front", "back": "characters/marcos_back", "side": "characters/marcos_front",
+    "marcos": {"frames": "marcos", "backview": "characters/marcos_back", "front": "characters/marcos_front", "back": "characters/marcos_back", "side": "characters/marcos_front",
                "hair": (92, 56, 38), "height_m": 1.8},
-    "clara": {"frames": "clara", "front": "characters/clara_front", "side": "characters/clara_back", "back": None,
+    "clara": {"frames": "clara", "backview": "characters/clara_backview", "front": "characters/clara_front", "side": "characters/clara_back", "back": None,
               "hair": (96, 66, 44), "height_m": 1.72, "head_box": (0.15, 0.85, 0.2)},
-    "toro": {"frames": "toro", "front": "characters/toro_front", "back": None, "side": "characters/toro_front",
+    "toro": {"frames": "toro", "backview": "characters/toro_backview", "frontview": "characters/toro_frontview", "front": "characters/toro_front", "back": None, "side": "characters/toro_front",
              "hair": (96, 96, 100), "height_m": 1.85, "head_box": (0.3, 0.7, 0.24)},
     "zombie_common": {"front": "zombies/common_front", "side": "zombies/common_reach", "back": None,
                       "hair": None, "height_m": 1.8},
@@ -267,12 +267,49 @@ def back_of(img, hair):
     return tint(out, {"val": 0.85})
 
 
+def shrink(img, height):
+    """Reduz a arte de referência para a altura dos quadros desenhados, mantendo
+    o aspecto pixel art (alfa binário e paleta reduzida)."""
+    k = height / img.height
+    out = img.resize((max(1, round(img.width * k)), height), Image.LANCZOS)
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            px[x, y] = (r, g, b, 255) if a > 110 else (0, 0, 0, 0)
+    alpha = out.getchannel("A")
+    q = out.convert("RGB").quantize(colors=40, method=Image.Quantize.MEDIANCUT).convert("RGBA")
+    q.putalpha(alpha)
+    return q
+
+
+def bob(img, dy):
+    """Sobe/desce o tronco (cabeça e ombros) — respiração e passada."""
+    return shift_region(img, (0, 0, img.width, int(img.height * 0.55)), 0, dy)
+
+
+def views_cycle(img, anim, view, S):
+    """Ciclos de frente/costas (a folha desenhada só tem o lado): pernas
+    alternando, balanço do tronco e passada mais longa na corrida."""
+    if anim == "idle":
+        return [place(img, S), place(img, S), place(bob(img, 1), S)]
+    a = 2 if anim == "walk" else 3
+    fr = []
+    for step, dy in ((a, -1), (0, 0), (-a, -1), (0, 0)) if anim == "walk" else ((a, -2), (a // 2, -1), (-a, -2), (-a // 2, -1)):
+        f = legs_step(img, view, step) if step != 0 else img
+        fr.append(place(bob(f, 1 if dy == 0 else 0), S, 0, dy))
+    return fr
+
+
 def build_drawn(cid, spec):
     drawn = load_drawn(cid)
     hair = spec.get("hair") or (80, 70, 60)
-    all_frames = [f for fr in drawn.values() for f in fr]
-    S = max(max(f.width, f.height) for f in all_frames) + 10
     idle0 = drawn["idle"][0]
+    H = idle0.height
+    front = shrink(load(spec.get("frontview", spec["front"])), H)
+    back = shrink(load(spec["backview"]), H) if spec.get("backview") else back_of(idle0, hair)
+    all_frames = [f for fr in drawn.values() for f in fr] + [front, back]
+    S = max(max(f.width, f.height) for f in all_frames) + 10
     rows, anims = [], {}
 
     def add(name, frames, fps, loop):
@@ -282,26 +319,33 @@ def build_drawn(cid, spec):
     for src, (anim, fps, loop) in DRAWN.items():
         upright = src != "fall"
         side = [place_anchor(f, S, upright) for f in drawn[src]]
-        back = [place_anchor(back_of(f, hair), S, upright) for f in drawn[src]]
         add(anim + "_side", side, fps, loop)
-        add(anim + "_front", side, fps, loop)  # o desenho é de 3/4: serve de frente
-        add(anim + "_back", back if src != "fall" else side, fps, loop)
+        if anim in ("idle", "walk", "run"):
+            # frente e costas de verdade (arte de referência), com ciclo próprio
+            add(anim + "_front", views_cycle(front, anim, "front", S), fps if anim != "idle" else 3, loop)
+            add(anim + "_back", views_cycle(back, anim, "back", S), fps if anim != "idle" else 3, loop)
+        elif anim == "attack":
+            add("attack_front", side, fps, loop)  # o golpe desenhado mostra a arma
+            add("attack_back", frames_for("attack", "back", back, S), 12, False)
+        else:
+            add(anim + "_front", side, fps, loop)
+            add(anim + "_back", side, fps, loop)
     # levantar (abertura do jogo): queda ao contrário
     wake = [place_anchor(f, S, False) for f in reversed(drawn["fall"])] + [place_anchor(idle0, S)]
     for v in VIEWS:
         add("wake_" + v, wake, 5, False)
     # dano: pisca e recua, sem cair
-    for v, base in (("side", idle0), ("front", idle0), ("back", back_of(idle0, hair))):
+    for v, base in (("side", idle0), ("front", front), ("back", back)):
         add("hurt_" + v, [place_anchor(flash(base, (255, 255, 255), 0.7), S, True, -2),
                           place_anchor(flash(base, (255, 60, 60), 0.45), S, True, -1)], 12, False)
     # escalar e nadar continuam procedurais (a folha não tem essas linhas)
     for anim in ("climb", "swim"):
         fps, loop, _n = ANIMS[anim]
-        add(anim + "_front", frames_for(anim, "front", idle0, S), fps, loop)
+        add(anim + "_front", frames_for(anim, "front", front, S), fps, loop)
         add(anim + "_side", frames_for(anim, "side", idle0, S), fps, loop)
-        add(anim + "_back", frames_for(anim, "back", back_of(idle0, hair), S), fps, loop)
-    meta = {"cell": S, "baseline": S - 3, "sprite_height": idle0.height, "height_m": spec["height_m"],
-            "anims": anims, "derived_back": True, "drawn": True}
+        add(anim + "_back", frames_for(anim, "back", back, S), fps, loop)
+    meta = {"cell": S, "baseline": S - 3, "sprite_height": H, "height_m": spec["height_m"],
+            "anims": anims, "derived_back": not spec.get("backview"), "drawn": True}
     cols = max(len(r) for r in rows)
     sheet = Image.new("RGBA", (cols * S, len(rows) * S), (0, 0, 0, 0))
     for ri, r in enumerate(rows):

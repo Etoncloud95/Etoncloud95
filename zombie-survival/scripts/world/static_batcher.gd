@@ -43,8 +43,10 @@ static func batch(root: Node3D) -> Array:
 		mi.material_override = g.mat
 		mi.cast_shadow = g.shadow
 		if g.far > 0.0:
-			mi.visibility_range_end = g.far
-			mi.visibility_range_end_margin = 5.0
+			# a distância é medida até o centro do bloco: soma meia diagonal para os
+			# objetos da borda não sumirem/aparecerem de repente perto do jogador
+			mi.visibility_range_end = g.far + CHUNK * 0.71
+			mi.visibility_range_end_margin = 10.0
 		holder.add_child(mi)
 	for mi in originals:
 		mi.get_parent().remove_child(mi)

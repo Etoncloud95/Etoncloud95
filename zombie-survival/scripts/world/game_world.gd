@@ -314,6 +314,10 @@ func capture_to_session() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_built and player:
+		var cam := get_viewport().get_camera_3d()
+		if cam:
+			Vegetation.update_view(cam.global_position, player.global_position)
 	if not autosave:
 		return
 	_autosave_left -= delta
