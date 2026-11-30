@@ -39,12 +39,20 @@ func can_interact(_who: Node) -> bool:
 	return available
 
 
+## Quantidade de um item ao coletar: munição encontrada vem sempre com
+## data/loot.json > ammo_per_find unidades (50).
+static func amount_of(id: String, listed: int) -> int:
+	if Config.item(id).get("type", "") == "ammo":
+		return int(Config.loot.get("ammo_per_find", listed))
+	return listed
+
+
 func get_prompt() -> String:
 	if loot_table != "":
 		return tr(prompt_key) + ": " + tr(LootTables.container(loot_table).get("name_key", loot_table))
 	var names: PackedStringArray = []
 	for id in items:
-		names.append("%s x%d" % [tr(Config.item_name_key(id)), items[id]])
+		names.append("%s x%d" % [tr(Config.item_name_key(id)), amount_of(id, int(items[id]))])
 	return tr(prompt_key) + ": " + ", ".join(names)
 
 
@@ -57,12 +65,13 @@ func interact(who: Node) -> void:
 		if items.is_empty():
 			items = {"scrap": 1}
 	for id in items:
-		inv.add(id, int(items[id]))
-		Events.item_picked.emit(id, int(items[id]))
+		var n := amount_of(id, int(items[id]))
+		inv.add(id, n)
+		Events.item_picked.emit(id, n)
 		if Config.item(id).get("type") == "weapon":
 			Events.message("MSG_GOT_WEAPON", [tr(Config.item_name_key(id))])
 		else:
-			Events.message("MSG_PICKED", [tr(Config.item_name_key(id)), items[id]])
+			Events.message("MSG_PICKED", [tr(Config.item_name_key(id)), n])
 	if who.get("weapons"):
 		who.weapons._emit_ammo()
 	Audio.play("pickup", global_position)

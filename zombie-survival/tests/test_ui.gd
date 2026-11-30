@@ -39,6 +39,7 @@ func test_opening_new_game_and_random_start() -> void:
 	var saved_last: Variant = Settings.get_value("last_start")
 	var saved_hist: Variant = Settings.get_value("start_history")
 	Settings.values.last_start = [8.0, 26.0]
+	Settings.values.start_history = []
 	Session.new_game("toro", "normal")
 	world = load("res://scenes/world/demo_region.tscn").instantiate()
 	world.autosave = false
@@ -69,9 +70,17 @@ func test_opening_new_game_and_random_start() -> void:
 	for i in 14:
 		var st := RegionDemo.choose_start(hist, prev)
 		check(not hist.slice(maxi(0, hist.size() - RegionDemo.START_HISTORY)).has(st.area), "área nova (%s, últimas %s)" % [st.area, hist])
-		check((st.pos as Vector2).distance_to(prev) >= RegionDemo.START_MIN_DIST, "novo início longe do anterior")
+		check((st.pos as Vector2).distance_to(prev) >= 40.0, "novo início longe do anterior (%.0f m)" % (st.pos as Vector2).distance_to(prev))
 		hist.append(st.area)
 		prev = st.pos
+	# 7 jogos seguidos: 7 áreas diferentes (só repete depois de passar por todas)
+	var seen := {}
+	var h2: Array = []
+	for i in RegionDemo.START_AREAS.size():
+		var st2 := RegionDemo.choose_start(h2)
+		seen[st2.area] = true
+		h2.append(st2.area)
+	check_eq(seen.size(), RegionDemo.START_AREAS.size(), "passa por todas as áreas antes de repetir")
 	var bad := []
 	for a in RegionDemo.START_AREAS:
 		for sp in RegionDemo.START_AREAS[a]:

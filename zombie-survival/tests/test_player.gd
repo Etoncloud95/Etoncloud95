@@ -200,7 +200,7 @@ func test_interact_with_pickup() -> void:
 	await wait_physics(1)
 	p.input_override = {}
 	check(p.inventory.has_weapon("shotgun"), "coletou a escopeta")
-	check_eq(p.inventory.count("ammo_shells"), 12, "coletou cartuchos")
+	check_eq(p.inventory.count("ammo_shells"), 50, "munição encontrada vem com 50")
 	check(not crate.available, "caixa esvaziada (recurso limitado)")
 	await wait_physics(2)
 	check(p.get_interaction_target() != crate, "caixa vazia não é mais interagível")

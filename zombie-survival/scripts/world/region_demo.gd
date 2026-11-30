@@ -56,8 +56,9 @@ const START_AREAS := {
 	"campos_sul": [Vector2(-16, 80), Vector2(24, 60)],
 	"beira_rio_oeste": [Vector2(-84, -22), Vector2(-62, -14)],
 }
-## Quantas áreas recentes são evitadas.
-const START_HISTORY := 4
+## Quantas áreas recentes são evitadas: todas menos uma (percorre o mapa
+## inteiro antes de repetir uma área).
+const START_HISTORY := 6
 const START_MIN_DIST := 60.0
 ## Posições das caixas de saque espalhadas.
 var loot_spots: Array[Vector3] = []
@@ -538,8 +539,14 @@ static func choose_start(history: Array, previous: Variant = null, rng: RandomNu
 		for sp in spots:
 			if not (previous is Vector2) or (sp as Vector2).distance_to(previous) >= START_MIN_DIST:
 				return {"area": a, "pos": sp}
-	var a0: String = areas[0]
-	return {"area": a0, "pos": START_AREAS[a0][0]}
+	# nenhuma área nova tem ponto longe o bastante: área nova mesmo assim, no ponto mais longe
+	var best: Dictionary = {}
+	for a in areas:
+		for sp in START_AREAS[a]:
+			var d: float = 0.0 if not (previous is Vector2) else (sp as Vector2).distance_to(previous)
+			if best.is_empty() or d > best.d:
+				best = {"area": a, "pos": sp, "d": d}
+	return {"area": best.area, "pos": best.pos}
 
 
 ## Área de um ponto de início (ou "").

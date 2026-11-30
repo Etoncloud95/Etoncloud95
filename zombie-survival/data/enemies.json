@@ -105,7 +105,7 @@
   "colossus": {
     "name_key": "ZMB_COLOSSUS",
     "category": "boss",
-    "health": 900,
+    "health": 330,
     "damage": 30,
     "patrol_speed": 1.0,
     "chase_speed": 2.5,
@@ -126,6 +126,7 @@
     "charge_damage": 35,
     "charge_min_dist": 5.0,
     "charge_max_dist": 16.0,
-    "sheet": "boss_brute"
+    "sheet": "boss_brute",
+    "_health_note": "330 = 15 tiros de pistola (22 de dano) no nível 1."
   }
 }
