@@ -35,7 +35,7 @@ func _ready() -> void:
 	_menu.add_theme_constant_override("separation", 18)
 	add_child(_menu)
 	_build()
-	Audio.play_music("music_night")
+	Audio.play_music("music_menu")
 
 
 func _build() -> void:

@@ -207,6 +207,8 @@ func test_respawn_at_active_base_and_survive_mode_loadout() -> void:
 	await free_world()
 	Session.new_game("marcos", "survive")
 	world = load("res://scenes/world/demo_region.tscn").instantiate()
+	world.random_start = false
+	world.opening = false
 	world.autosave = false
 	world.dynamic_spawns = false
 	world.spawn_fixed = false

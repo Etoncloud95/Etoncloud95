@@ -8,6 +8,7 @@ func _ready() -> void:
 	Session.new_game("toro", "normal")
 	SaveSystem.slot = "soak"
 	var w: GameWorld = load("res://scenes/world/demo_region.tscn").instantiate()
+	w.opening = false
 	add_child(w)
 	if not w.is_built:
 		await w.built

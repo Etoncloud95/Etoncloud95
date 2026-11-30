@@ -17,6 +17,7 @@ const DEFAULTS := {
 	"show_touch_controls": "auto", # "auto", "on", "off"
 	"quality": "auto",           # "auto", "low", "medium", "high" (ver docs/PERFORMANCE.md)
 	"button_offsets": {},        # id do botão -> [x, y] (posição personalizada)
+	"last_start": [],            # [x, z] do início do último jogo (o próximo começa longe)
 }
 
 ## Escala de resolução 3D por perfil (o HUD continua nítido).

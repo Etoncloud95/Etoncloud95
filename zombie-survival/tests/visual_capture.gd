@@ -36,6 +36,12 @@ func _menus() -> void:
 	add_child(c)
 	await _shot("02_selecao")
 	c.queue_free()
+	var intro: Control = load("res://scenes/ui/intro.tscn").instantiate()
+	add_child(intro)
+	intro._t = 4.0
+	await _shot("01b_historia", 6)
+	intro.set_process(false)
+	intro.queue_free()
 
 
 func _cam(pos: Vector3, yaw: float, hour: float) -> void:
@@ -61,8 +67,25 @@ func _zombie(type: String, pos: Vector3, look_at: Vector3) -> Zombie:
 
 
 func _world() -> void:
+	# abertura: vista aérea, descida e personagem se levantando nos destroços
 	Session.new_game("marcos", "normal")
 	w = load("res://scenes/world/demo_region.tscn").instantiate()
+	w.dynamic_spawns = false
+	w.spawn_fixed = false
+	w.autosave = false
+	add_child(w)
+	if not w.is_built:
+		await w.built
+	await _shot("12_abertura_aerea", 30)
+	await _shot("13_abertura_descida", int(OpeningSequence.GLIDE * 0.6 * 60))
+	await _shot("14_acidente_acordando", int(OpeningSequence.GLIDE * 0.4 * 60 + 50))
+	await _shot("15_acidente_jogo", int(OpeningSequence.WAKE * 60 + 30))
+	w.queue_free()
+	await get_tree().process_frame
+	Session.new_game("marcos", "normal")
+	w = load("res://scenes/world/demo_region.tscn").instantiate()
+	w.opening = false
+	w.random_start = false
 	w.dynamic_spawns = false
 	w.spawn_fixed = false
 	w.autosave = false

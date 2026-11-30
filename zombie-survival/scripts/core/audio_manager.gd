@@ -117,6 +117,7 @@ func _build_placeholders() -> void:
 	_add("ambient_wind", func(): return _noise(3.0, 0.0, 0.95, 0.12, 3.0), true)
 	_add("music_day", func(): return _ambient_music([110.0, 138.6, 164.8], 8.0), true)
 	_add("music_night", func(): return _ambient_music([98.0, 116.5, 146.8], 8.0), true)
+	_add("music_menu", func(): return _menu_music(), true)
 
 
 ## Ordem: arquivo final (assets/sounds|music/<id>.ogg/.wav/.mp3) → placeholder
@@ -260,6 +261,37 @@ func _ambient_music(chord: Array, dur: float) -> AudioStreamWAV:
 		var beat := fmod(t, 1.0)
 		v += sin(TAU * 55.0 * t) * exp(-10.0 * beat) * 0.8
 		s[i] = v * 0.12
+	return _make(s)
+
+
+## Música do menu (provisória): acordes lentos em lá menor, sino em arpejo e
+## vento ao fundo. 16 s em loop.
+func _menu_music() -> AudioStreamWAV:
+	var dur := 16.0
+	var n := int(dur * MIX_RATE)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var chords := [[110.0, 130.8, 164.8], [87.3, 110.0, 130.8], [98.0, 123.5, 146.8], [82.4, 103.8, 123.5]]
+	var bells := [440.0, 523.3, 659.3, 587.3, 523.3, 440.0, 392.0, 329.6]
+	var seed_v := 12345
+	var wind := 0.0
+	for i in n:
+		var t := float(i) / MIX_RATE
+		var ci := int(t / 4.0) % chords.size()
+		var ct := fmod(t, 4.0)
+		var env := minf(ct / 0.8, 1.0) * minf((4.0 - ct) / 0.6, 1.0)
+		var v := 0.0
+		for k in 3:
+			var f: float = chords[ci][k]
+			v += (sin(TAU * f * t) + 0.3 * sin(TAU * f * 2.0 * t + k)) * env * 0.33
+		var bt := fmod(t, 1.0)
+		var bf: float = bells[int(t) % bells.size()]
+		v += sin(TAU * bf * t) * exp(-3.5 * bt) * 0.35 * (0.6 if int(t) % 2 == 1 else 1.0)
+		seed_v = (seed_v * 1103515245 + 12345) & 0x7fffffff
+		var white := float(seed_v) / float(0x7fffffff) * 2.0 - 1.0
+		wind = wind * 0.985 + white * 0.015
+		v += wind * (0.9 + 0.5 * sin(TAU * t / 8.0)) * 1.4
+		s[i] = v * 0.16
 	return _make(s)
 
 

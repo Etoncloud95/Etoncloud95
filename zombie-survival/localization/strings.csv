@@ -265,3 +265,11 @@ LOADING_TIP,Tip: activate the Safe Base to respawn there.,Dica: ative a Base Seg
 LOOT_SUPPLIES,Supply crate,Caixa de suprimentos
 LOOT_EQUIPMENT,Equipment crate,Caixa de equipamento
 LOOT_MEDICAL,Medical crate,Caixa de remédios
+OPENING_REGION,Central Plain,Planície Central
+OPENING_WAKE,You wake up among the wreckage. Find shelter and supplies.,Você acorda entre os destroços. Procure abrigo e suprimentos.
+OPENING_SKIP,Tap to skip,Toque para pular
+BTN_SKIP,Skip,Pular
+INTRO_1,"Forty days ago, the infection began.","Faz quarenta dias que a infecção começou."
+INTRO_2,An evacuation convoy was carrying the last survivors north.,Um comboio de evacuação levava os últimos sobreviventes para o norte.
+INTRO_3,"On the Central Plain road, something crossed our path...","Na estrada da Planície Central, algo atravessou o caminho..."
+INTRO_4,"The car rolled over. Now you are on your own.","O carro capotou. Agora você está por conta própria."

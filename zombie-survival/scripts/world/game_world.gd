@@ -10,6 +10,10 @@ extends Node3D
 @export var bake_navigation := true
 @export var spawn_fixed := true
 @export var autosave := true
+## Novo jogo começa num local de acidente diferente do anterior.
+@export var random_start := true
+## Abertura (vista aérea + personagem se levantando) num novo jogo com interface.
+@export var opening := true
 ## Usa o navmesh pré-calculado (data/navmesh_central.res) — evita calcular no celular.
 @export var use_prebaked_navmesh := true
 
@@ -33,6 +37,8 @@ var is_built := false
 var batch_stats := [0, 0]
 var navmesh_prebaked := false
 var _loading: CanvasLayer
+var crash_site: CrashSite
+var opening_seq: OpeningSequence
 
 
 func _ready() -> void:
@@ -99,6 +105,7 @@ func _build() -> void:
 	if ps.has("position"):
 		player.global_position = Vector3(float(ps.position[0]), float(ps.position[1]), float(ps.position[2]))
 		player.rotation.y = float(ps.get("yaw", 0.0))
+	_place_crash_site(not ps.has("position"))
 	player.refresh_stats()
 	if ps.has("health"):
 		player.health.current = clampf(float(ps.health), 1.0, player.health.max_health)
@@ -156,9 +163,39 @@ func _build() -> void:
 		hud.bind(self)
 	_add_vignette()
 	Audio.play_music("music_day")
+	if with_ui and opening and not ps.has("position") and crash_site:
+		opening_seq = OpeningSequence.new()
+		opening_seq.name = "Opening"
+		add_child(opening_seq)
+		opening_seq.start(self)
 
 
 ## Vinheta de tela (moldura escura suave), reforça o clima e o "diorama".
+## Local do acidente: escolhido num novo jogo (longe do início anterior) e
+## reconstruído ao continuar. O jogador começa ao lado dele.
+func _place_crash_site(new_game: bool) -> void:
+	var ws: WorldState = Session.world_state
+	if new_game and random_start and ws.start.is_empty():
+		var prev: Variant = null
+		var ls: Array = Settings.get_value("last_start")
+		if ls.size() == 2:
+			prev = Vector3(float(ls[0]), 0.0, float(ls[1]))
+		var sp := region.pick_start(prev)
+		ws.start = [sp.x, sp.y, sp.z]
+		Settings.set_value("last_start", [sp.x, sp.z])
+	if ws.start.size() != 3:
+		return
+	var at := Vector3(float(ws.start[0]), float(ws.start[1]), float(ws.start[2]))
+	var rot := fposmod(at.x * 0.37 + at.z * 0.11, TAU)
+	crash_site = CrashSite.build(self, at, rot)
+	if new_game:
+		# ao lado dos destroços, olhando para eles (a câmera vê o carro à frente)
+		var p := at + Vector3(0.0, 0.3, 5.0).rotated(Vector3.UP, rot)
+		player.global_position = p
+		var d := at - p
+		player.rotation.y = atan2(-d.x, -d.z)
+
+
 func _add_vignette() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 1

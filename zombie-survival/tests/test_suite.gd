@@ -50,6 +50,8 @@ func make_world(with_ui := false, fixed := false) -> GameWorld:
 	world.with_ui = with_ui
 	world.dynamic_spawns = false
 	world.spawn_fixed = fixed
+	world.random_start = false
+	world.opening = false
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(world)
 	if not world.is_built:

@@ -42,6 +42,12 @@ var suburb_house_rect := Rect2()  # casa acessível do subúrbio oeste
 var terrain: Terrain
 var vegetation: Vegetation
 var _occupied: Array[Rect2] = []
+## Pontos possíveis para o início do jogo (acidente). Cada novo jogo começa num
+## deles, longe do anterior (ver pick_start).
+var start_spots: Array[Vector3] = []
+const START_CANDIDATES := [Vector2(-75, -32), Vector2(-30, -74), Vector2(30, -76), Vector2(86, -38),
+	Vector2(88, 46), Vector2(-84, 74), Vector2(30, 80), Vector2(-24, 62), Vector2(44, -18), Vector2(-34, 30)]
+const START_MIN_DIST := 60.0
 ## Posições das caixas de saque espalhadas.
 var loot_spots: Array[Vector3] = []
 var _rng := RandomNumberGenerator.new()
@@ -138,6 +144,11 @@ func build(nav_region: Node3D) -> void:
 	vegetation.build()
 	_backdrop(nav_region)
 	_scatter_loot(nav_region)
+	for c in START_CANDIDATES:
+		var sp := Vector3(c.x, 0, c.y)
+		if _free(sp, 4.0):
+			sp.y = height_at(sp.x, sp.z)
+			start_spots.append(sp)
 
 	_poi(nav_region, "base_segura", Vector3(8, 1, -10), 16.0)
 	_poi(nav_region, "fazenda_oeste", Vector3(-58, 1, -60), 13.0)
@@ -488,6 +499,23 @@ func _scatter_loot(parent: Node3D) -> void:
 			loot_spots.append(p)
 			placed += 1
 			n += 1
+
+
+## Escolhe o ponto de início: aleatório entre os candidatos a pelo menos
+## START_MIN_DIST metros do início anterior (se houver algum assim).
+func pick_start(previous: Variant, rng: RandomNumberGenerator = null) -> Vector3:
+	if start_spots.is_empty():
+		return player_spawn
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var options: Array[Vector3] = []
+	for sp in start_spots:
+		if not (previous is Vector3) or Vector2(sp.x, sp.z).distance_to(Vector2(previous.x, previous.z)) >= START_MIN_DIST:
+			options.append(sp)
+	if options.is_empty():
+		options = start_spots
+	return options[rng.randi_range(0, options.size() - 1)]
 
 
 func _scatter_vegetation() -> void:

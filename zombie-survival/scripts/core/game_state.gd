@@ -7,6 +7,7 @@ const MODE_SURVIVE := "survive"  # ver docs/DECISIONS.md D-10 (preparado, não i
 const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
 const SELECT_SCENE := "res://scenes/ui/character_select.tscn"
 const WORLD_SCENE := "res://scenes/world/demo_region.tscn"
+const INTRO_SCENE := "res://scenes/ui/intro.tscn"
 
 var selected_character: String = "marcos"
 var mode: String = MODE_NORMAL
@@ -18,7 +19,7 @@ func start_game(character_id: String, game_mode: String = MODE_NORMAL) -> void:
 	mode = game_mode
 	SaveSystem.archive_current()
 	Session.new_game(character_id, game_mode)
-	goto(WORLD_SCENE)
+	goto(INTRO_SCENE)
 
 
 ## Continuar: carrega o save (com fallback para o backup). Retorna o relatório do carregamento.

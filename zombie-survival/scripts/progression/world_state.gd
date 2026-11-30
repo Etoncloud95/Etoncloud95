@@ -14,6 +14,8 @@ var missions: Dictionary = {}  # id -> {"state": String, "progress": Dictionary}
 var hour := -1.0  # -1 = usar horário inicial
 var next_deposit_id := 1
 var deaths := 0
+## Local do acidente onde este jogo começou ([] = ainda não escolhido).
+var start: Array = []
 
 
 func _init() -> void:
@@ -70,7 +72,7 @@ func remove_deposit(id: int) -> void:
 func to_dict() -> Dictionary:
 	return {"discovered": discovered.duplicate(), "regions": regions.duplicate(), "bases": bases.duplicate(true),
 		"deposits": deposits.duplicate(true), "pickups": pickups.duplicate(true), "missions": missions.duplicate(true),
-		"hour": hour, "next_deposit_id": next_deposit_id, "deaths": deaths}
+		"hour": hour, "next_deposit_id": next_deposit_id, "deaths": deaths, "start": start.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -86,4 +88,5 @@ func from_dict(d: Dictionary) -> void:
 	hour = float(d.get("hour", -1.0))
 	next_deposit_id = int(d.get("next_deposit_id", 1))
 	deaths = int(d.get("deaths", 0))
+	start = Array(d.get("start", []))
 	changed.emit()

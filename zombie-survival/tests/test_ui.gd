@@ -35,6 +35,56 @@ func test_character_choice_reaches_player() -> void:
 	check_eq(world.player.character_id, "clara", "personagem escolhido é o jogado")
 
 
+func test_opening_new_game_and_random_start() -> void:
+	var saved_last: Variant = Settings.get_value("last_start")
+	Settings.values.last_start = [8.0, 26.0]
+	Session.new_game("toro", "normal")
+	world = load("res://scenes/world/demo_region.tscn").instantiate()
+	world.autosave = false
+	world.dynamic_spawns = false
+	world.spawn_fixed = false
+	add_child(world)
+	if not world.is_built:
+		await world.built
+	var p: Player = world.player
+	check(world.crash_site != null, "local do acidente criado")
+	var cs: Vector3 = world.crash_site.global_position
+	check(p.global_position.distance_to(cs) < 6.0, "jogador começa ao lado dos destroços (%.1f m)" % p.global_position.distance_to(cs))
+	check(Vector2(cs.x, cs.z).distance_to(Vector2(8, 26)) >= RegionDemo.START_MIN_DIST, "longe do início anterior")
+	check_eq(Session.world_state.start.size(), 3, "início salvo no mundo")
+	var ls: Array = Settings.get_value("last_start")
+	check(ls.size() == 2 and is_equal_approx(float(ls[0]), cs.x), "início lembrado para o próximo jogo")
+	check(world.opening_seq != null and not world.hud.visible, "abertura em andamento, interface escondida")
+	check(p.input_override is Dictionary and p.health.invulnerable, "sem controle e invulnerável na abertura")
+	await wait_seconds(OpeningSequence.HOLD + OpeningSequence.GLIDE + 0.3)
+	check_eq(p.visual.state, "wake", "personagem se levantando")
+	await wait_seconds(OpeningSequence.WAKE + 0.3)
+	check(not is_instance_valid(world.opening_seq), "abertura terminou")
+	check(p.input_override == null and not p.health.invulnerable, "controle devolvido")
+	check(world.hud.visible and world.camera_rig.camera.current, "interface e câmera do jogo de volta")
+	# próximos jogos: sempre longe do anterior
+	var prev := cs
+	for i in 12:
+		var sp: Vector3 = world.region.pick_start(prev)
+		check(Vector2(sp.x, sp.z).distance_to(Vector2(prev.x, prev.z)) >= RegionDemo.START_MIN_DIST, "novo início longe do anterior")
+		prev = sp
+	check(world.region.start_spots.size() >= 6, "vários pontos de início possíveis (%d)" % world.region.start_spots.size())
+	Settings.values.last_start = saved_last
+	Settings.save_settings()
+
+
+func test_intro_cutscene_and_menu_music() -> void:
+	check(Audio.streams.has("music_menu"), "música do menu existe")
+	var intro: Control = load("res://scenes/ui/intro.tscn").instantiate()
+	add_child(intro)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check_eq(intro._text.text, tr("INTRO_1"), "primeira frase da abertura")
+	check_eq(Audio._music.stream, Audio.streams["music_menu"], "música do menu tocando")
+	intro.queue_free()
+	await get_tree().process_frame
+
+
 func test_hud_updates_and_touch_buttons() -> void:
 	await make_world(true)
 	var hud: Hud = world.hud

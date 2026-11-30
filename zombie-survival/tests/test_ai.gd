@@ -177,7 +177,8 @@ func test_dynamic_spawning_night_pool_and_lod() -> void:
 	check(sm.alive_count() > day_count, "noite tem mais zumbis")
 	for z in sm.active:
 		var d := z.global_position.distance_to(p.global_position)
-		check(d >= Config.b("spawning.spawn_min_dist") - 3.5, "surgiu longe do jogador (%.1f)" % d)
+		# margem: os primeiros já andaram até 2 s em direção ao jogador
+		check(d >= Config.b("spawning.spawn_min_dist") - 6.0, "surgiu longe do jogador (%.1f)" % d)
 	# pool: mata um e espera o corpo sumir
 	sm.enabled = false
 	Config.balance.spawning.corpse_time = 0.2
