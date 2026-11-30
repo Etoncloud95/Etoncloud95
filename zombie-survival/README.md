@@ -27,6 +27,8 @@ e use os comandos abaixo em modo headless.
 
 - No editor: **F5** (a cena principal é a tela inicial).
 - Pela linha de comando: `godot --path zombie-survival`
+- Controles no celular: joystick à esquerda (até a borda = correr), ATACAR (arrastar com ele pressionado
+  ajusta a mira), ESQUIVA, TROCA; USAR e HABIL. aparecem quando servem; MAPA, MOCHILA e pausa no topo.
 - Controles no PC (depuração): WASD mover · Shift correr · J atacar · K ou botão direito mirar ·
   E interagir · Espaço esquivar · Q trocar arma · R recarregar · F habilidade · I mochila · M mapa ·
   Esc pausa. O mouse simula o toque nos botões da tela.
@@ -36,7 +38,7 @@ e use os comandos abaixo em modo headless.
 ```bash
 cd zombie-survival
 godot --headless --import --path .                                                  # 1ª vez
-godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn        # 90 testes
+godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn        # 96 testes
 godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn -- test_save   # uma suíte
 godot --headless --fixed-fps 60 --path . res://scenes/tests/soak_run.tscn           # rodada longa
 xvfb-run -a godot --rendering-driver opengl3 --path . res://scenes/tests/visual_capture.tscn -- /tmp/caps
@@ -47,13 +49,12 @@ Resultados e cobertura: [`docs/TESTS.md`](docs/TESTS.md).
 ## Testar no Android
 
 **Pelo GitHub, sem computador:** cada push que altera `zombie-survival/` roda o workflow
-**"Godot zombie-survival (testes + APK)"** (`.github/workflows/godot-android.yml`). Ele roda os testes e
-exporta um APK de depuração. Para instalar pelo navegador do celular:
+**"Godot zombie-survival (testes + APK)"** (`.github/workflows/godot-android.yml`). Ele roda os testes,
+exporta um APK de depuração e o publica na Release **zumbi-apk-teste**. Para instalar pelo celular:
 
-1. GitHub → aba **Actions** → abra a execução mais recente desse workflow.
-2. Em **Artifacts**, baixe `zombie-survival-debug-apk` (vem compactado em .zip).
-3. Extraia o `.apk` (o app Arquivos do Android abre .zip), toque nele e permita "instalar apps
-   desconhecidos" quando o sistema pedir.
+1. Abra <https://github.com/Etoncloud95/Etoncloud95/releases/tag/zumbi-apk-teste>.
+2. Toque em **ApocalipseZumbi.apk** para baixar.
+3. Abra o arquivo baixado e permita "instalar apps desconhecidos" quando o sistema pedir.
 
 **Pelo editor:** Editor → Configurações do Editor → Exportar → Android: indique o caminho do Android SDK e
 do Java 17 e uma keystore de depuração. Depois, Projeto → Exportar → **Android** → "Exportar projeto" (ou
@@ -73,6 +74,7 @@ O APK não pede permissão de internet (o CI verifica isso).
 
 ```bash
 python3 -I tools/extract_sprites.py          # recorta os sprites da arte de referência
+python3 -I tools/extract_animation_sheets.py # recorta os quadros das folhas de animação enviadas (anim_*.jpg)
 python3 -I tools/build_character_sheets.py   # gera as folhas de animação
 python3 -I tools/generate_environment_art.py # texturas e vegetação provisórias
 python3 -I tools/fix_imports.py              # importação pixel perfect (após godot --import)

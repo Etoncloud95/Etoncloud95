@@ -1,5 +1,24 @@
 # Histórico de alterações
 
+## [0.6.0] — 2026-11-30 · Melhorias da fase inicial
+### Adicionado (pedidos do usuário)
+- **Abertura:** cena de história com a ilustração do mapa (pode pular); vista aérea da região e descida da
+  câmera até o jogador; o personagem se levanta entre os **destroços de um carro capotado** (fogo, fumaça,
+  mochila com suprimentos). Cada novo jogo começa num local diferente, a 60 m ou mais do anterior.
+- **Música e ambiente no menu** (provisórios).
+- **Armas inatas infinitas:** Marcos taco + arco, Clara facão + besta, Toro chave inglesa + estilingue.
+  Fora do inventário, nunca perdidas; mais fracas que as armas comuns.
+- **Munição sempre visível** em destaque (∞ nas armas infinitas).
+- **Mais saque:** 42 caixas sorteadas (suprimentos, equipamento, remédios) e itens deixados por zumbis.
+- **Animações desenhadas** de Marcos, Clara e Toro a partir das folhas enviadas (sem agachar).
+- **Reação a dano:** o personagem pisca em vermelho e recua (não cai) e a tela dá um clarão vermelho.
+### Mudado
+- **Controles enxutos:** saem MIRA, CORRER e RECARREGAR; o joystick na borda corre; USAR e HABIL. só
+  aparecem quando servem.
+- A faca saiu do equipamento inicial (agora é saque).
+### Corrigido
+- Animação de nado mostrava só uma fatia do personagem.
+
 ## [0.5.0] — 2026-11-29 · Otimização para celular
 ### Corrigido / otimizado (relato: "o jogo está fechando sozinho")
 - Minimapa redesenhava ~600 formas a cada quadro (~450 chamadas de desenho): agora usa uma imagem

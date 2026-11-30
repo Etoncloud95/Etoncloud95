@@ -26,15 +26,18 @@ morrer (modo normal) → metade dos itens fica num ponto de recuperação → vo
 
 Arte definida pelo usuário em `assets/reference/personagens.jpg`.
 
-| Personagem | Título | Visual |
-|---|---|---|
-| **Marcos** | O Sobrevivente | jaqueta vermelha, mochila, taco de beisebol |
-| **Clara** | A Atiradora | jaqueta verde, boné, besta e aljava |
-| **Toro** | O Combatente | máscara de solda, regata, chaves inglesas |
+| Personagem | Título | Visual | Armas inatas (infinitas) |
+|---|---|---|---|
+| **Marcos** | O Sobrevivente | jaqueta vermelha, mochila, taco de beisebol | taco + arco |
+| **Clara** | A Atiradora | jaqueta verde, boné, besta e aljava | facão + besta |
+| **Toro** | O Combatente | máscara de solda, regata, chaves inglesas | chave inglesa + estilingue |
 
 - Os três estão disponíveis desde o início e são escolhidos numa tela própria.
 - **Atributos idênticos por enquanto** (D-01); os títulos sugerem papéis para um balanceamento futuro.
-- Animações: parado, andar, correr, atacar, dano, morte, escalar e nadar, em 3 vistas (frente, costas, lado).
+- Animações **desenhadas** (folhas enviadas pelo usuário em `assets/reference/anim_*.jpg`): parado, andar,
+  correr, queda e ataque. Levantar (abertura) é a queda ao contrário. Costas derivadas automaticamente (D-27).
+  Escalar e nadar continuam provisórias. **Não há agachar.**
+- Ao levar dano o personagem **pisca em vermelho e recua** (não cai), e a tela dá um clarão vermelho.
 - Movimento em 360° relativo à câmera, além de corrida, escalada (torre de vigia, caixa d'água, contêineres),
   natação (rios e lago), esquiva e interação.
 
@@ -42,9 +45,10 @@ Arte definida pelo usuário em `assets/reference/personagens.jpg`.
 
 - Terceira pessoa atrás do personagem. Gira sozinha conforme o movimento, não atravessa paredes
   (SpringArm) e treme com tiros e dano.
-- Paisagem. Joystick flutuante à esquerda; à direita ATACAR, MIRA, CORRER, ESQUIVA, USAR, RECARREGAR, TROCA
-  e HABIL.; no topo MAPA, MOCHILA e pausa. Arrastar no lado direito gira a câmera ou, com MIRA pressionado,
-  ajusta a mira.
+- Paisagem. **Controles enxutos (D-31):** joystick flutuante à esquerda (empurrado até a borda = correr);
+  à direita ATACAR, ESQUIVA e TROCA; USAR só aparece perto de algo interagível e HABIL. só depois de
+  desbloquear a habilidade; no topo MAPA, MOCHILA e pausa. Mira automática; arrastar no lado direito gira a
+  câmera ou, com ATACAR pressionado, ajusta a mira. Recarga automática.
 - Dá para configurar o tamanho, a opacidade, as sensibilidades, a força da assistência de mira, a corrida
   alternada ou segurada e a **posição de cada botão**.
 
@@ -63,6 +67,10 @@ Arte definida pelo usuário em `assets/reference/personagens.jpg`.
   automaticamente.
 - Corpo a corpo (faca, machado): o machado atinge até 3 inimigos; **só essas armas recebem melhorias**,
   feitas na oficina.
+- **Armas inatas:** cada personagem começa com uma corpo a corpo e uma à distância de munição infinita
+  (arco, besta ou estilingue). Não ocupam o inventário, não são perdidas nem guardadas e são mais fracas
+  que faca e pistola (D-32). A corpo a corpo inata pode ser melhorada.
+- **Munição em destaque** no centro-baixo da tela (∞ nas armas infinitas; vermelho quando está acabando).
 - Mira automática: escolhe um alvo dentro de um cone, com linha de visão livre, e mostra um marcador na
   tela. O ajuste manual (arrasto) gira o cone; a força é configurável e pode ser desligada.
 - Feedback: traçante, clarão, sangue, tremor de câmera e sons (provisórios).
@@ -104,6 +112,10 @@ Layout do **mapa do usuário** (`assets/reference/mapa_do_mundo.jpg`). A região
 - **Zona de Quarentena Militar** (ponte oeste) e **Cidade Arruinada** (ponte leste): bloqueadas como
   regiões futuras.
 - **Cenário distante:** Montanhas Gélidas ao norte, cânion a oeste e o horizonte da cidade a leste.
+
+- **Saque:** 42 caixas espalhadas (suprimentos, equipamento, remédios) com conteúdo sorteado de
+  `data/loot.json`; reaparecem depois de 10 a 15 minutos. Zumbis abatidos deixam um item em ~30% das vezes
+  (o chefe sempre); o item some em 90 s.
 
 Ciclo de dia e noite como antes. À noite os postes, a lanterna e uma luz suave ao redor do personagem
 acendem.
@@ -148,7 +160,13 @@ acendem.
 As hordas só acontecem nessa missão, nunca como ondas constantes no mundo. O personagem e os
 equipamentos são os mesmos do mundo normal.
 
-## 13. Interface
+## 13. Abertura e interface
+
+**Novo jogo:** cena de história sobre a ilustração do mapa (4 frases, botão Pular) → vista aérea da Planície
+Central → a câmera desce até o **local do acidente** (carro de evacuação capotado, destroços, fogo, fumaça e
+uma mochila com suprimentos) → o personagem se levanta. Um toque pula. O local é sorteado entre 10 pontos e
+fica a 60 m ou mais do início do jogo anterior (D-34).
+
 
 Tela inicial (Continuar / Novo jogo), seleção de personagem, HUD (vida, energia, arma e munição, nível,
 XP, moedas, relógio, missões, minimapa, avisos), mapa completo, inventário, base (armazém, loja, oficina,
@@ -157,7 +175,7 @@ recuperação. Tudo em português e inglês, via sistema de tradução.
 
 ## 14. Áudio
 
-Música de dia e de noite, passos, zumbis, ataques, tiros, coleta, interação e vento. Todos os sons são
+Música do menu (acordes, sino e vento), música de dia e de noite, passos, zumbis, ataques, tiros, coleta, interação e vento. Todos os sons são
 **provisórios sintetizados** e são trocados automaticamente ao colocar arquivos com o mesmo nome em
 `assets/`. Os volumes de música e de efeitos são separados.
 

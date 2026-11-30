@@ -1,6 +1,6 @@
 # Testes e resultados
 
-Godot 4.7.2 · resultados de 2026-11-29.
+Godot 4.7.2 · resultados de 2026-11-30.
 
 ## Como rodar
 
@@ -14,21 +14,21 @@ godot --headless --fixed-fps 60 --path . res://scenes/tests/test_runner.tscn -- 
 `--fixed-fps 60` faz a física avançar o mais rápido possível, com passos de 1/60 s; o resultado é o mesmo
 de 60 FPS reais.
 
-## Resultado atual: 92 testes, 0 falhas
+## Resultado atual: 96 testes, 0 falhas
 
 - No servidor da nuvem: cerca de 20 s (navmesh pré-calculado). A suíte de 51 testes rodou 5 vezes seguidas sem falhas
   intermitentes.
-- No **CI do GitHub** (ambiente independente), workflow `godot-android.yml`: 90/90.
+- No **CI do GitHub** (ambiente independente), workflow `godot-android.yml`: roda a mesma suíte a cada push.
 
 | Suíte | Nº | O que cobre |
 |---|---|---|
-| `test_core` | 11 | dados e regras configuráveis, localização PT/EN completa (toda chave usada no código existe nos dois idiomas), vida, energia, inventário e serialização, dia/noite, população dia × noite, sprites e animações, sons provisórios identificados |
-| `test_player` | 14 | movimento 360° relativo à câmera, giro automático da câmera, câmera não atravessa paredes, corrida/energia/recuperação, escada até o telhado, escalada de contêiner, natação, afogamento, saída pela rampa, esquiva invulnerável, coleta, reaparecimento, consumíveis, morte |
-| `test_combat` | 9 | dano fixo, determinismo da escopeta (sem aleatoriedade), recarga e reserva, mira automática (cone + linha de visão), ajuste manual e desligar a assistência, faca + melhoria, machado multi-alvo, troca de arma, tiro atrai zumbis |
+| `test_core` | 11 | dados e regras configuráveis, armas inatas (2 por personagem, mais fracas que faca/pistola), localização PT/EN completa (toda chave usada no código existe nos dois idiomas), vida, energia, inventário e serialização, dia/noite, população dia × noite, sprites e animações, sons provisórios identificados |
+| `test_player` | 15 | caixas de saque (quantidade, tipos, sorteio, reaparecimento, sem arma repetida), itens deixados por zumbis, movimento 360° relativo à câmera, giro automático da câmera, câmera não atravessa paredes, corrida/energia/recuperação, escada até o telhado, escalada de contêiner, natação, afogamento, saída pela rampa, esquiva invulnerável, coleta, reaparecimento, consumíveis, morte |
+| `test_combat` | 10 | armas inatas infinitas (sem munição nem recarga, não perdidas na morte), dano fixo, determinismo da escopeta (sem aleatoriedade), recarga e reserva, mira automática (cone + linha de visão), ajuste manual e desligar a assistência, faca + melhoria, machado multi-alvo, troca de arma, tiro atrai zumbis |
 | `test_ai` | 12 | visão (cone, alcance, parede, proximidade), perseguição, audição, ataque, perder de vista → busca → patrulha, patrulha, navmesh contornando a casa, Gritador atrai outros, investida do chefe, dano alerta, surgimento dia × noite + pool + LOD, desempenho com 30 zumbis |
-| `test_ui` | 6 | telas inicial e de seleção, personagem escolhido chega ao jogo, HUD, botões de toque, joystick e arrasto, inventário/pausa/configurações/idioma, aviso de interação, tela de morte, reposicionar botões |
+| `test_ui` | 8 | abertura (local do acidente longe do anterior, sem controle durante a abertura, personagem se levanta, controle devolvido), cena de história e música do menu, controles enxutos (corrida pelo joystick, USAR/HABIL. contextuais), telas inicial e de seleção, personagem escolhido chega ao jogo, HUD, botões de toque, joystick e arrasto, inventário/pausa/configurações/idioma, aviso de interação, tela de morte, reposicionar botões |
 | `test_survival` | 10 | divisão por unidade/pilha/tipo, conservação de itens, sorteio varia entre mortes, `include_equipped`, Sobreviva perde tudo, **3 mortes sucessivas = 3 depósitos**, recuperação item a item e total, depósito antigo recuperável após nova morte, renascer na base, morte processada uma vez |
-| `test_base` | 15 | ativação com recursos, interação abre o menu, armazém, descanso, loja (compra/venda), fabricação, melhoria só corpo a corpo, XP/níveis/bônus, XP e moedas por abate, XP por descoberta (uma vez), habilidades por nível, barricada abre ao desbloquear a região, qualidade (sombras e distância de desenho), otimizações móveis (agrupamento, navmesh pré-calculado igual a um cálculo novo, áudio pré-gravado), qualidade automática e modo seguro |
+| `test_base` | 14 | arma inata não vai para o armazém, ativação com recursos, interação abre o menu, armazém, descanso, loja (compra/venda), fabricação, melhoria só corpo a corpo, XP/níveis/bônus, XP e moedas por abate, XP por descoberta (uma vez), habilidades por nível, barricada abre ao desbloquear a região, qualidade (sombras e distância de desenho), otimizações móveis (agrupamento, navmesh pré-calculado igual a um cálculo novo, áudio pré-gravado), qualidade automática e modo seguro |
 | `test_missions` | 6 | disponibilidade, exploração com recompensas, combate (chefe + abates) desbloqueia região, **horda completa** (aviso, preparação, 3 ondas, conclusão), zumbis da horda atacam o gerador e a missão falha/pode repetir, recompensas no mesmo personagem |
 | `test_save` | 10 | **progresso completo persiste após "fechar e reabrir"**, depósitos persistem, salvamento automático (tempo e eventos), backup ao corromper (arquivo preservado), checksum detecta alteração, versão futura recusada sem tocar no arquivo, migração de versão antiga, novo jogo arquiva o save anterior, nenhum código de rede |
 
@@ -80,10 +80,10 @@ Workflow `.github/workflows/godot-android.yml`, disparado em cada push que alter
 
 1. baixa o Godot 4.7.2 e os modelos de exportação (com cache);
 2. importa o projeto;
-3. roda os 90 testes e falha se algum falhar;
+3. roda os testes e falha se algum falhar;
 4. exporta `zombie-survival-debug.apk` (arm64-v8a + armeabi-v7a);
 5. confirma com `aapt` que o APK **não** pede `android.permission.INTERNET`;
-6. publica o APK e a saída dos testes como artefatos.
+6. publica o APK na Release **zumbi-apk-teste** (`ApocalipseZumbi.apk`), baixável pelo celular.
 
 Última execução: run 46219944081 (commit `12ae19d`). Testes 90/90 em 13,2 s, exportação OK, verificação de
 permissões OK, artefato `zombie-survival-debug-apk` disponível na aba Actions.
