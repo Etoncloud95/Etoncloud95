@@ -262,3 +262,6 @@ QUALITY_AUTO,Automatic (low on phones),Automática (baixa no celular)
 MSG_SAFE_MODE,The game closed unexpectedly last time. Graphics quality was set to Low.,O jogo fechou inesperadamente da última vez. A qualidade gráfica foi ajustada para Baixa.
 LOADING,Loading...,Carregando...
 LOADING_TIP,Tip: activate the Safe Base to respawn there.,Dica: ative a Base Segura para renascer nela.
+LOOT_SUPPLIES,Supply crate,Caixa de suprimentos
+LOOT_EQUIPMENT,Equipment crate,Caixa de equipamento
+LOOT_MEDICAL,Medical crate,Caixa de remédios

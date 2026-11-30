@@ -1,0 +1,13 @@
+{
+  "_comment": "Tabelas de saque. entries: [item, mín, máx, peso]. rolls: [mín, máx] sorteios por caixa (sem repetir item). Armas que o jogador já tem são trocadas por outro sorteio.",
+  "containers": {
+    "supplies": {"name_key": "LOOT_SUPPLIES", "material": "crate_supply", "rolls": [2, 3], "respawn": 600.0, "count": 24,
+      "entries": [["food_can", 1, 2, 30], ["water_bottle", 1, 2, 30], ["bandage", 1, 2, 18], ["cloth", 1, 3, 20], ["scrap", 1, 3, 25], ["chemicals", 1, 2, 10], ["ammo_pistol", 4, 8, 12]]},
+    "equipment": {"name_key": "LOOT_EQUIPMENT", "material": "crate_military", "rolls": [1, 2], "respawn": 900.0, "count": 10,
+      "entries": [["ammo_pistol", 6, 12, 30], ["ammo_shells", 4, 8, 18], ["ammo_rifle", 4, 8, 12], ["gunpowder", 1, 3, 20], ["scrap", 2, 4, 15], ["knife", 1, 1, 6], ["axe", 1, 1, 3], ["pistol", 1, 1, 3], ["shotgun", 1, 1, 2]]},
+    "medical": {"name_key": "LOOT_MEDICAL", "material": "crate_medical", "rolls": [1, 2], "respawn": 900.0, "count": 8,
+      "entries": [["bandage", 1, 3, 40], ["medkit", 1, 1, 20], ["chemicals", 1, 2, 20], ["water_bottle", 1, 1, 20]]}
+  },
+  "zombie_drop": {"chance": 0.3, "boss_chance": 1.0, "lifetime": 90.0,
+    "entries": [["ammo_pistol", 3, 6, 30], ["scrap", 1, 2, 30], ["bandage", 1, 1, 15], ["cloth", 1, 2, 15], ["ammo_shells", 2, 3, 8], ["food_can", 1, 1, 10]]}
+}

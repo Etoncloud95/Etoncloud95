@@ -191,10 +191,21 @@ func _exit_tree() -> void:
 func _on_enemy_killed(enemy: Node, killer: Node) -> void:
 	if killer != player:
 		return
+	_drop_loot(enemy)
 	var xp := int(enemy.def.get("xp", 0))
 	Session.progression.add_xp(xp)
 	Session.progression.add_coins(int(enemy.def.get("coins", 0)))
 	Events.xp_gained.emit(xp, "kill")
+
+
+## Zumbi abatido pelo jogador pode deixar um item (data/loot.json, zombie_drop).
+func _drop_loot(enemy: Node) -> void:
+	var drop := LootTables.zombie_drop(enemy.def.get("category") == "boss")
+	if drop.is_empty() or not (enemy is Node3D):
+		return
+	var pos: Vector3 = (enemy as Node3D).global_position + Vector3(0, 0.1, 0)
+	var p := PropFactory.pickup(self, pos, drop, false, 0.0, "")
+	p.lifetime = float(Config.loot.zombie_drop.get("lifetime", 90.0))
 
 
 func _on_level_up(level: int) -> void:

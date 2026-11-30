@@ -11,6 +11,10 @@ signal collected(pickup: Pickup)
 @export var prompt_key := "PROMPT_PICKUP"
 ## Identificador estável para o salvamento (estado de coleta).
 @export var pickup_id := ""
+## Caixa de saque (data/loot.json): o conteúdo é sorteado ao abrir.
+@export var loot_table := ""
+## > 0: some sozinho depois desse tempo (itens deixados por zumbis).
+@export var lifetime := 0.0
 
 var available := true
 var visual_root: Node3D
@@ -36,6 +40,8 @@ func can_interact(_who: Node) -> bool:
 
 
 func get_prompt() -> String:
+	if loot_table != "":
+		return tr(prompt_key) + ": " + tr(LootTables.container(loot_table).get("name_key", loot_table))
 	var names: PackedStringArray = []
 	for id in items:
 		names.append("%s x%d" % [tr(Config.item_name_key(id)), items[id]])
@@ -46,6 +52,10 @@ func interact(who: Node) -> void:
 	if not available or who.get("inventory") == null:
 		return
 	var inv: Inventory = who.inventory
+	if loot_table != "":
+		items = LootTables.roll(loot_table, inv)
+		if items.is_empty():
+			items = {"scrap": 1}
 	for id in items:
 		inv.add(id, int(items[id]))
 		Events.item_picked.emit(id, int(items[id]))
@@ -75,6 +85,11 @@ func set_state(st: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	if lifetime > 0.0:
+		lifetime -= delta
+		if lifetime <= 0.0 or not available:
+			queue_free()
+			return
 	if available and visual_root and visual_root.has_meta("bob"):
 		_bob_t += delta
 		visual_root.position.y = 0.15 + sin(_bob_t * 2.5) * 0.08

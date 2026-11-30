@@ -8,6 +8,7 @@ var weapons: Dictionary = {}
 var enemies: Dictionary = {}
 var items: Dictionary = {}
 var starting_loadout: Dictionary = {}
+var loot: Dictionary = {}
 var progression: Dictionary = {}
 var bases: Dictionary = {}
 var recipes: Dictionary = {}
@@ -34,6 +35,7 @@ func reload() -> void:
 	recipes = _strip(_load_json("res://data/recipes.json"))
 	missions = _strip(_load_json("res://data/missions.json"))
 	world = _load_json("res://data/world.json")
+	loot = _load_json("res://data/loot.json")
 	rules = {"normal": _load_json("res://data/rules_normal.json"), "survive": _load_json("res://data/rules_survive.json")}
 
 

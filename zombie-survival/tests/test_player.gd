@@ -202,6 +202,57 @@ func test_interact_with_pickup() -> void:
 	check(p.get_interaction_target() != crate, "caixa vazia não é mais interagível")
 
 
+func test_loot_crates_and_zombie_drops() -> void:
+	var p := _player()
+	var expected := 0
+	for t in Config.loot.containers.values():
+		expected += int(t.count)
+	check_eq(world.region.loot_spots.size(), expected, "caixas de saque espalhadas")
+	var crates := {}
+	for n in get_tree().get_nodes_in_group("pickups"):
+		if n.loot_table != "":
+			crates[n.loot_table] = crates.get(n.loot_table, 0) + 1
+	check(crates.get("supplies", 0) > 0 and crates.get("equipment", 0) > 0 and crates.get("medical", 0) > 0, "três tipos de caixa (%s)" % crates)
+	# abrir uma caixa sorteia o conteúdo e a esvazia até reaparecer
+	var crate: Pickup = null
+	for n in get_tree().get_nodes_in_group("pickups"):
+		if n.loot_table == "supplies":
+			crate = n
+			break
+	var before := 0
+	for id in p.inventory.items:
+		before += p.inventory.count(id)
+	crate.interact(p)
+	var after := 0
+	for id in p.inventory.items:
+		after += p.inventory.count(id)
+	check(after > before, "caixa deu itens (%d -> %d)" % [before, after])
+	check(not crate.available and crate.respawn_time > 0.0, "caixa vazia reaparece depois")
+	# sorteio não repete arma que o jogador já tem
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	p.inventory.add("knife")
+	p.inventory.add("axe")
+	p.inventory.add("shotgun")
+	for i in 60:
+		var got := LootTables.roll("equipment", p.inventory, rng)
+		check(not got.has("knife") and not got.has("axe") and not got.has("pistol") and not got.has("shotgun"), "não sorteia arma repetida")
+	# zumbis: chefe sempre deixa algo; comuns às vezes
+	var drops := 0
+	for i in 200:
+		if not LootTables.zombie_drop(false, rng).is_empty():
+			drops += 1
+	check(drops > 30 and drops < 100, "zumbi comum deixa item ~30%% das vezes (%d/200)" % drops)
+	check(not LootTables.zombie_drop(true, rng).is_empty(), "chefe sempre deixa item")
+	# item deixado no chão some sozinho
+	var n0 := get_tree().get_nodes_in_group("pickups").size()
+	var drop := PropFactory.pickup(world, p.global_position + Vector3(3, 0, 0), {"scrap": 1}, false, 0.0, "")
+	drop.lifetime = 0.2
+	await wait_physics(20)
+	check(not is_instance_valid(drop), "item deixado some depois do tempo")
+	check(get_tree().get_nodes_in_group("pickups").size() <= n0, "sem itens acumulando")
+
+
 func test_respawning_resource() -> void:
 	var p := _player()
 	var bandage: Pickup = null

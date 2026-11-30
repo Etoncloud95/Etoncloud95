@@ -42,6 +42,8 @@ var suburb_house_rect := Rect2()  # casa acessível do subúrbio oeste
 var terrain: Terrain
 var vegetation: Vegetation
 var _occupied: Array[Rect2] = []
+## Posições das caixas de saque espalhadas.
+var loot_spots: Array[Vector3] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -135,6 +137,7 @@ func build(nav_region: Node3D) -> void:
 	nav_region.add_child(vegetation)
 	vegetation.build()
 	_backdrop(nav_region)
+	_scatter_loot(nav_region)
 
 	_poi(nav_region, "base_segura", Vector3(8, 1, -10), 16.0)
 	_poi(nav_region, "fazenda_oeste", Vector3(-58, 1, -60), 13.0)
@@ -456,6 +459,35 @@ func _free(p: Vector3, margin := 0.0) -> bool:
 		if r.grow(margin).has_point(q):
 			return false
 	return q.distance_to(Vector2(player_spawn.x, player_spawn.z)) > 5.0
+
+
+## Caixas de saque espalhadas (data/loot.json, "count" por tipo). Usa um
+## gerador próprio: não altera o resto do layout (nem o navmesh pré-calculado).
+func _scatter_loot(parent: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4040
+	var n := 0
+	for table_id in Config.loot.get("containers", {}):
+		var t: Dictionary = Config.loot.containers[table_id]
+		var placed := 0
+		var tries := 0
+		while placed < int(t.get("count", 0)) and tries < 2000:
+			tries += 1
+			var p := Vector3(rng.randf_range(BOUNDS.position.x + 8, BOUNDS.end.x - 8), 0, rng.randf_range(BOUNDS.position.y + 30, BOUNDS.end.y - 8))
+			if not _free(p, 1.5) or Vector2(p.x, p.z).distance_to(LAKE) < LAKE_R + 2.0:
+				continue
+			var near := false
+			for q in loot_spots:
+				if Vector2(q.x, q.z).distance_to(Vector2(p.x, p.z)) < 12.0:
+					near = true
+					break
+			if near:
+				continue
+			p.y = height_at(p.x, p.z)
+			PropFactory.loot_crate(parent, p, table_id, "loot_%d" % n, rng.randf() * TAU)
+			loot_spots.append(p)
+			placed += 1
+			n += 1
 
 
 func _scatter_vegetation() -> void:

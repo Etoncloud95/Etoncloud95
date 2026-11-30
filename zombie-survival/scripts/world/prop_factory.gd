@@ -400,6 +400,39 @@ static func street_lamp(parent: Node, pos: Vector3) -> OmniLight3D:
 
 
 ## Item coletável com visual (caixa para vasculhar ou item flutuante).
+## Caixa de saque com conteúdo sorteado (data/loot.json).
+static func loot_crate(parent: Node, pos: Vector3, table_id: String, id: String, rot_y := 0.0) -> Pickup:
+	var t := LootTables.container(table_id)
+	var p := Pickup.new()
+	p.loot_table = table_id
+	p.respawn_time = float(t.get("respawn", 600.0))
+	p.pickup_id = id
+	p.prompt_key = "PROMPT_SEARCH"
+	parent.add_child(p)
+	p.position = pos
+	p.rotation.y = rot_y
+	var vis := Node3D.new()
+	p.add_child(vis)
+	p.visual_root = vis
+	var mat := String(t.get("material", "wood"))
+	match table_id:
+		"equipment":
+			box(vis, Vector3(1.1, 0.45, 0.55), Vector3(0, 0.23, 0), mat, 0.0, false)
+			box(vis, Vector3(1.14, 0.08, 0.59), Vector3(0, 0.47, 0), "metal", 0.0, false)
+		"medical":
+			box(vis, Vector3(0.7, 0.5, 0.5), Vector3(0, 0.25, 0), mat, 0.0, false)
+			box(vis, Vector3(0.36, 0.1, 0.02), Vector3(0, 0.3, 0.26), "car_red", 0.0, false)
+			box(vis, Vector3(0.1, 0.36, 0.02), Vector3(0, 0.3, 0.26), "car_red", 0.0, false)
+		_:
+			box(vis, Vector3(0.9, 0.6, 0.6), Vector3(0, 0.3, 0), mat, 0.0, false)
+			box(vis, Vector3(0.95, 0.08, 0.65), Vector3(0, 0.62, 0), "wood", 0.0, false)
+	# caixas pequenas: não desenha de longe (economiza chamadas de desenho no celular)
+	for mi in vis.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).visibility_range_end = 45.0
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
 static func pickup(parent: Node, pos: Vector3, items: Dictionary, crate_visual := false, respawn := 0.0, id := "") -> Pickup:
 	var p := Pickup.new()
 	p.items = items
