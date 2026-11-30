@@ -29,6 +29,7 @@ var _reload_total := 0.0
 var _reload_left := 0.0
 ## Clarão vermelho na tela ao levar dano.
 var damage_flash: ColorRect
+var weapon_icon: TextureRect
 var _flash_tween: Tween
 ## Indicadores de direção do dano: [[ângulo na tela, tempo restante]].
 var _hits: Array = []
@@ -124,6 +125,12 @@ func bind(w: Node) -> void:
 	var wbox := HBoxContainer.new()
 	wbox.add_theme_constant_override("separation", 18)
 	wbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	weapon_icon = TextureRect.new()
+	weapon_icon.custom_minimum_size = Vector2(48, 48)
+	weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	weapon_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	wbox.add_child(weapon_icon)
 	_weapon_label = UiTheme.label("", 24, UiTheme.ACCENT)
 	_weapon_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_ammo_label = UiTheme.label("", 40)
@@ -265,6 +272,7 @@ func _refresh_weapon() -> void:
 		_ammo_label.text = ""
 		return
 	_weapon_label.text = tr(w.current_def().name_key)
+	weapon_icon.texture = UiIcons.get_icon(w.current_id())
 	if w.is_infinite():
 		_ammo_label.text = "∞"
 		_ammo_label.add_theme_color_override("font_color", UiTheme.TEXT)

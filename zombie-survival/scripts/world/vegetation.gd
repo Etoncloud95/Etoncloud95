@@ -21,6 +21,9 @@ static var _materials: Dictionary = {}
 var _items: Dictionary = {}
 var view_distance := 90.0
 var count := 0
+## Pontos (x, z) e raio sem vegetação (ex.: locais do acidente de início).
+var exclusions: Array[Vector2] = []
+var exclusion_radius := 9.0
 
 
 static func _build_atlas() -> void:
@@ -119,6 +122,9 @@ static func update_view(cam: Vector3, player: Vector3) -> void:
 
 
 func add(sprite_name: String, pos: Vector3, height_m: float, trunk_radius := 0.0, scale_factor := 1.0) -> void:
+	for e in exclusions:
+		if e.distance_to(Vector2(pos.x, pos.z)) < exclusion_radius * (1.0 if height_m > 2.0 else 0.6):
+			return
 	_build_atlas()
 	var px: Vector2i = _px_size[sprite_name]
 	var h := height_m * scale_factor

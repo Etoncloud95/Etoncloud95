@@ -98,6 +98,11 @@ func refresh() -> void:
 func _entry(id: String, text: String) -> void:
 	var b := Button.new()
 	b.text = text
+	b.icon = UiIcons.item(id)
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", 44)
+	b.add_theme_constant_override("h_separation", 12)
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(480, 60)
 	b.pressed.connect(func():

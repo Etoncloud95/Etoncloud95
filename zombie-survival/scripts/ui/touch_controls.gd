@@ -290,8 +290,23 @@ func _draw() -> void:
 			ring = Color(0.5, 0.5, 0.5, 0.6 * alpha)
 		draw_arc(c, r, 0, TAU, 36, ring, 3.0)
 		var text := tr(b[2])
+		var icon := UiIcons.get_icon("btn_" + String(b[0]))
+		var top: bool = b in TOP_BUTTONS
 		if b[0] == "skill" and skill_text != "":
+			icon = null
 			text = skill_text
+		if icon:
+			# ícone pixel art (nítido) + rótulo pequeno embaixo (só nos botões de ação)
+			var isz := r * (1.05 if top else 0.95)
+			var ic := c - Vector2(isz, isz) / 2.0 - Vector2(0, 0 if top else r * 0.14)
+			draw_texture_rect(icon, Rect2(ic, Vector2(isz, isz)), false, Color(1, 1, 1, alpha))
+			if not top:
+				var fs2 := int(clampf(r * 0.22, 11, 17))
+				var tw2 := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs2).x
+				var tp := c + Vector2(-tw2 / 2.0, r * 0.62)
+				draw_string_outline(font, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 3, Color(0, 0, 0, 0.8 * alpha))
+				draw_string(font, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 1, alpha))
+			continue
 		var fs := int(clampf(r * 0.36, 14, 26))
 		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		draw_string_outline(font, c + Vector2(-tw / 2.0, fs * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.8 * alpha))

@@ -9,7 +9,7 @@ extends RefCounted
 
 const HALF := 125.0
 ## Versão do layout: aumente ao mudar a geometria (invalida o navmesh pré-calculado).
-const LAYOUT_VERSION := 1
+const LAYOUT_VERSION := 2
 ## Área jogável (x, z, largura, profundidade) — inclui o Complexo Industrial.
 const BOUNDS := Rect2(-112, -122, 225, 268)
 const WATER_Y := -0.8
@@ -140,6 +140,9 @@ func build(nav_region: Node3D) -> void:
 	vegetation = Vegetation.new()
 	vegetation.name = "Vegetation"
 	vegetation.view_distance = PropFactory.view_distance()
+	for area in START_AREAS:
+		for sp in START_AREAS[area]:
+			vegetation.exclusions.append(sp)
 	_map_base_shapes()
 	_water(nav_region)
 	_roads(nav_region)
