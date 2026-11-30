@@ -26,11 +26,11 @@ ANIMS = {
 
 # id -> fontes das vistas + opções
 CHARACTERS = {
-    "marcos": {"front": "characters/marcos_front", "back": "characters/marcos_back", "side": "characters/marcos_front",
+    "marcos": {"frames": "marcos", "front": "characters/marcos_front", "back": "characters/marcos_back", "side": "characters/marcos_front",
                "hair": (92, 56, 38), "height_m": 1.8},
-    "clara": {"front": "characters/clara_front", "side": "characters/clara_back", "back": None,
+    "clara": {"frames": "clara", "front": "characters/clara_front", "side": "characters/clara_back", "back": None,
               "hair": (96, 66, 44), "height_m": 1.72, "head_box": (0.15, 0.85, 0.2)},
-    "toro": {"front": "characters/toro_front", "back": None, "side": "characters/toro_front",
+    "toro": {"frames": "toro", "front": "characters/toro_front", "back": None, "side": "characters/toro_front",
              "hair": (96, 96, 100), "height_m": 1.85, "head_box": (0.3, 0.7, 0.24)},
     "zombie_common": {"front": "zombies/common_front", "side": "zombies/common_reach", "back": None,
                       "hair": None, "height_m": 1.8},
@@ -213,11 +213,111 @@ def frames_for(anim, view, img, S):
     elif anim == "swim":
         cut = int(h * 0.5)
         top = img.crop((0, 0, w, cut))
-        f = [place(top, S, 0, h - cut), place(top, S, 0, h - cut - 2)]
+        f = [place(top, S, 0, cut - h), place(top, S, 0, cut - h - 2)]  # tronco na altura normal, pernas na água
     return f
 
 
+# Folhas desenhadas (assets/reference/anim_<id>.jpg), recortadas por
+# tools/extract_animation_sheets.py em assets/sprites/frames/<id>/<anim>_<n>.png.
+# anim da folha -> (anim do jogo, fps, loop)
+DRAWN = {"idle": ("idle", 4, True), "walk": ("walk", 9, True), "run": ("run", 12, True),
+         "attack": ("attack", 14, False), "fall": ("death", 8, False)}
+
+
+def load_drawn(cid):
+    d = os.path.join(SP, "frames", cid)
+    out = {}
+    for src in DRAWN:
+        fr, i = [], 0
+        while os.path.exists(os.path.join(d, "%s_%d.png" % (src, i))):
+            fr.append(Image.open(os.path.join(d, "%s_%d.png" % (src, i))).convert("RGBA"))
+            i += 1
+        out[src] = fr
+    return out
+
+
+def anchor_x(img, upright=True):
+    """Centro horizontal do tronco/cabeça (40% de cima): mantém o corpo parado
+    entre quadros mesmo quando pernas e braços se abrem."""
+    if not upright:
+        return img.width / 2
+    px = img.load()
+    xs = [x for y in range(int(img.height * 0.4)) for x in range(img.width) if px[x, y][3]]
+    return sum(xs) / len(xs) if xs else img.width / 2
+
+
+def place_anchor(img, S, upright=True, dx=0):
+    c = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    c.alpha_composite(img, (int(round(S / 2 - anchor_x(img, upright))) + dx, S - 3 - img.height))
+    return c
+
+
+def back_of(img, hair):
+    """Costas provisórias de um quadro desenhado (o desenho é de 3/4 olhando para a
+    direita): espelha e pinta a pele do rosto (faixa da cabeça) com a cor do cabelo."""
+    out = ImageOps.mirror(img)
+    px = out.load()
+    head = int(out.height * 0.24)
+    for y in range(head):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if a and r > 120 and r > g + 18 and g > b and r - b > 40:
+                k = (r + g + b) / 3 / 150
+                px[x, y] = tuple(min(255, int(c * k)) for c in hair) + (255,)
+    return tint(out, {"val": 0.85})
+
+
+def build_drawn(cid, spec):
+    drawn = load_drawn(cid)
+    hair = spec.get("hair") or (80, 70, 60)
+    all_frames = [f for fr in drawn.values() for f in fr]
+    S = max(max(f.width, f.height) for f in all_frames) + 10
+    idle0 = drawn["idle"][0]
+    rows, anims = [], {}
+
+    def add(name, frames, fps, loop):
+        anims[name] = {"row": len(rows), "frames": len(frames), "fps": fps, "loop": loop}
+        rows.append(frames)
+
+    for src, (anim, fps, loop) in DRAWN.items():
+        upright = src != "fall"
+        side = [place_anchor(f, S, upright) for f in drawn[src]]
+        back = [place_anchor(back_of(f, hair), S, upright) for f in drawn[src]]
+        add(anim + "_side", side, fps, loop)
+        add(anim + "_front", side, fps, loop)  # o desenho é de 3/4: serve de frente
+        add(anim + "_back", back if src != "fall" else side, fps, loop)
+    # levantar (abertura do jogo): queda ao contrário
+    wake = [place_anchor(f, S, False) for f in reversed(drawn["fall"])] + [place_anchor(idle0, S)]
+    for v in VIEWS:
+        add("wake_" + v, wake, 5, False)
+    # dano: pisca e recua, sem cair
+    for v, base in (("side", idle0), ("front", idle0), ("back", back_of(idle0, hair))):
+        add("hurt_" + v, [place_anchor(flash(base, (255, 255, 255), 0.7), S, True, -2),
+                          place_anchor(flash(base, (255, 60, 60), 0.45), S, True, -1)], 12, False)
+    # escalar e nadar continuam procedurais (a folha não tem essas linhas)
+    for anim in ("climb", "swim"):
+        fps, loop, _n = ANIMS[anim]
+        add(anim + "_front", frames_for(anim, "front", idle0, S), fps, loop)
+        add(anim + "_side", frames_for(anim, "side", idle0, S), fps, loop)
+        add(anim + "_back", frames_for(anim, "back", back_of(idle0, hair), S), fps, loop)
+    meta = {"cell": S, "baseline": S - 3, "sprite_height": idle0.height, "height_m": spec["height_m"],
+            "anims": anims, "derived_back": True, "drawn": True}
+    cols = max(len(r) for r in rows)
+    sheet = Image.new("RGBA", (cols * S, len(rows) * S), (0, 0, 0, 0))
+    for ri, r in enumerate(rows):
+        for ci, fr in enumerate(r):
+            sheet.alpha_composite(fr, (ci * S, ri * S))
+    os.makedirs(OUT, exist_ok=True)
+    sheet.save(os.path.join(OUT, cid + ".png"))
+    with open(os.path.join(OUT, cid + ".json"), "w") as fh:
+        json.dump(meta, fh, indent=1)
+    load(spec["front"]).save(os.path.join(OUT, cid + "_portrait.png"))
+    print(cid, sheet.size, "cell", S, "(desenhado)")
+
+
 def build(cid, spec):
+    if spec.get("frames") and os.path.isdir(os.path.join(SP, "frames", spec["frames"])):
+        return build_drawn(spec["frames"], spec)
     views = {}
     for v in VIEWS:
         src = spec.get(v)

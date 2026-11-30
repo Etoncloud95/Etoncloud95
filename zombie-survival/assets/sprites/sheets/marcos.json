@@ -1,153 +1,172 @@
 {
- "cell": 132,
- "baseline": 129,
- "sprite_height": 122,
+ "cell": 81,
+ "baseline": 78,
+ "sprite_height": 65,
  "height_m": 1.8,
  "anims": {
-  "idle_front": {
+  "idle_side": {
    "row": 0,
-   "frames": 2,
-   "fps": 3,
+   "frames": 3,
+   "fps": 4,
+   "loop": true
+  },
+  "idle_front": {
+   "row": 1,
+   "frames": 3,
+   "fps": 4,
    "loop": true
   },
   "idle_back": {
-   "row": 1,
-   "frames": 2,
-   "fps": 3,
-   "loop": true
-  },
-  "idle_side": {
    "row": 2,
-   "frames": 2,
-   "fps": 3,
-   "loop": true
-  },
-  "walk_front": {
-   "row": 3,
-   "frames": 4,
-   "fps": 8,
-   "loop": true
-  },
-  "walk_back": {
-   "row": 4,
-   "frames": 4,
-   "fps": 8,
+   "frames": 3,
+   "fps": 4,
    "loop": true
   },
   "walk_side": {
+   "row": 3,
+   "frames": 5,
+   "fps": 9,
+   "loop": true
+  },
+  "walk_front": {
+   "row": 4,
+   "frames": 5,
+   "fps": 9,
+   "loop": true
+  },
+  "walk_back": {
    "row": 5,
-   "frames": 4,
-   "fps": 8,
+   "frames": 5,
+   "fps": 9,
+   "loop": true
+  },
+  "run_side": {
+   "row": 6,
+   "frames": 5,
+   "fps": 12,
    "loop": true
   },
   "run_front": {
-   "row": 6,
-   "frames": 4,
+   "row": 7,
+   "frames": 5,
    "fps": 12,
    "loop": true
   },
   "run_back": {
-   "row": 7,
-   "frames": 4,
+   "row": 8,
+   "frames": 5,
    "fps": 12,
    "loop": true
   },
-  "run_side": {
-   "row": 8,
+  "attack_side": {
+   "row": 9,
    "frames": 4,
-   "fps": 12,
-   "loop": true
+   "fps": 14,
+   "loop": false
   },
   "attack_front": {
-   "row": 9,
-   "frames": 3,
-   "fps": 12,
+   "row": 10,
+   "frames": 4,
+   "fps": 14,
    "loop": false
   },
   "attack_back": {
-   "row": 10,
-   "frames": 3,
-   "fps": 12,
+   "row": 11,
+   "frames": 4,
+   "fps": 14,
    "loop": false
   },
-  "attack_side": {
-   "row": 11,
-   "frames": 3,
+  "death_side": {
+   "row": 12,
+   "frames": 5,
+   "fps": 8,
+   "loop": false
+  },
+  "death_front": {
+   "row": 13,
+   "frames": 5,
+   "fps": 8,
+   "loop": false
+  },
+  "death_back": {
+   "row": 14,
+   "frames": 5,
+   "fps": 8,
+   "loop": false
+  },
+  "wake_front": {
+   "row": 15,
+   "frames": 6,
+   "fps": 5,
+   "loop": false
+  },
+  "wake_back": {
+   "row": 16,
+   "frames": 6,
+   "fps": 5,
+   "loop": false
+  },
+  "wake_side": {
+   "row": 17,
+   "frames": 6,
+   "fps": 5,
+   "loop": false
+  },
+  "hurt_side": {
+   "row": 18,
+   "frames": 2,
    "fps": 12,
    "loop": false
   },
   "hurt_front": {
-   "row": 12,
+   "row": 19,
    "frames": 2,
-   "fps": 10,
+   "fps": 12,
    "loop": false
   },
   "hurt_back": {
-   "row": 13,
+   "row": 20,
    "frames": 2,
-   "fps": 10,
-   "loop": false
-  },
-  "hurt_side": {
-   "row": 14,
-   "frames": 2,
-   "fps": 10,
-   "loop": false
-  },
-  "death_front": {
-   "row": 15,
-   "frames": 4,
-   "fps": 6,
-   "loop": false
-  },
-  "death_back": {
-   "row": 16,
-   "frames": 4,
-   "fps": 6,
-   "loop": false
-  },
-  "death_side": {
-   "row": 17,
-   "frames": 4,
-   "fps": 6,
+   "fps": 12,
    "loop": false
   },
   "climb_front": {
-   "row": 18,
-   "frames": 2,
-   "fps": 6,
-   "loop": true
-  },
-  "climb_back": {
-   "row": 19,
+   "row": 21,
    "frames": 2,
    "fps": 6,
    "loop": true
   },
   "climb_side": {
-   "row": 20,
+   "row": 22,
+   "frames": 2,
+   "fps": 6,
+   "loop": true
+  },
+  "climb_back": {
+   "row": 23,
    "frames": 2,
    "fps": 6,
    "loop": true
   },
   "swim_front": {
-   "row": 21,
-   "frames": 2,
-   "fps": 4,
-   "loop": true
-  },
-  "swim_back": {
-   "row": 22,
+   "row": 24,
    "frames": 2,
    "fps": 4,
    "loop": true
   },
   "swim_side": {
-   "row": 23,
+   "row": 25,
+   "frames": 2,
+   "fps": 4,
+   "loop": true
+  },
+  "swim_back": {
+   "row": 26,
    "frames": 2,
    "fps": 4,
    "loop": true
   }
  },
- "derived_back": false
+ "derived_back": true,
+ "drawn": true
 }

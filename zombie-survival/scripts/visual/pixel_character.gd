@@ -48,16 +48,20 @@ func play(new_state: String) -> void:
 	if new_state == state and sprite.is_playing():
 		return
 	state = new_state
-	_locked = new_state in ["attack", "hurt", "death"]
+	_locked = new_state in ["attack", "hurt", "death", "wake"]
 	if new_state == "death":
 		_dead = true
 	_apply(true)
 
 
+## Dano: pisca em vermelho (3 piscadas) e recua; o personagem não cai.
 func play_hurt() -> void:
-	_flash = 0.15
-	if state not in ["attack", "death"]:
+	_flash = HURT_BLINK
+	if state not in ["attack", "death", "wake"]:
 		play("hurt")
+
+
+const HURT_BLINK := 0.36
 
 
 func reset_state() -> void:
@@ -93,7 +97,7 @@ func _process(delta: float) -> void:
 				v = "back"
 			if state in ["climb", "swim"]:
 				v = "back" if d < 0.0 else "front"
-			if state == "death":
+			if state in ["death", "wake"]:
 				v = "side"
 			sprite.flip_h = v == "side" and f.dot(cam.global_transform.basis.x) < 0.0
 			if v != _view:
@@ -101,7 +105,8 @@ func _process(delta: float) -> void:
 				_apply()
 	if _flash > 0.0:
 		_flash -= delta
-		sprite.modulate = Color(1.0, 0.35, 0.35) if _flash > 0.0 else Color.WHITE
+		var on := _flash > 0.0 and int(_flash / 0.06) % 2 == 0
+		sprite.modulate = Color(1.0, 0.25, 0.25) if on else Color.WHITE
 
 
 func _apply(restart := false) -> void:

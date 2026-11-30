@@ -47,6 +47,8 @@ var _cfg: Dictionary
 var _skill_left := 0.0
 var _skill_cd := 0.0
 var _skill_active := ""
+## Recuo ao levar dano (m/s, some em ~0,25 s).
+var _knockback := Vector3.ZERO
 
 
 ## Atributo efetivo = personagem × nível × habilidade ativa.
@@ -203,6 +205,10 @@ func _physics_process(delta: float) -> void:
 		MoveState.SWIM: _swim_move(move, delta)
 		MoveState.DODGE: _dodge_move(delta)
 
+	if _knockback.length_squared() > 0.01:
+		velocity.x += _knockback.x
+		velocity.z += _knockback.z
+		_knockback = _knockback.move_toward(Vector3.ZERO, 24.0 * delta)
 	move_and_slide()
 	_update_facing(move, delta)
 	_update_animation(move)
@@ -527,8 +533,13 @@ func take_damage(amount: float, source: Node = null, _hit_pos := Vector3.ZERO) -
 	return health.apply_damage(amount, source)
 
 
-func _on_damaged(amount: float, _source: Node) -> void:
+func _on_damaged(amount: float, source: Node) -> void:
 	visual.play_hurt()
+	if source is Node3D and is_instance_valid(source) and move_state == MoveState.GROUND:
+		var away: Vector3 = global_position - (source as Node3D).global_position
+		away.y = 0.0
+		if away.length() > 0.01:
+			_knockback = away.normalized() * clampf(2.5 + amount * 0.1, 2.5, 6.0)
 	Audio.play("player_hurt", global_position)
 	Events.player_damaged.emit(amount)
 	Events.camera_shake.emit(clampf(amount / 30.0, 0.15, 0.8))

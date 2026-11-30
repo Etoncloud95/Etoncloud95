@@ -27,6 +27,9 @@ var _banner: Label
 var minimap: MapView
 var _reload_total := 0.0
 var _reload_left := 0.0
+## Clarão vermelho na tela ao levar dano.
+var damage_flash: ColorRect
+var _flash_tween: Tween
 
 
 func _ready() -> void:
@@ -49,6 +52,13 @@ func bind(w: Node) -> void:
 	_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marker.draw.connect(_draw_marker)
 	root.add_child(_marker)
+
+	damage_flash = ColorRect.new()
+	damage_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	damage_flash.color = Color(0.85, 0.0, 0.0, 0.0)
+	damage_flash.visible = false
+	root.add_child(damage_flash)
 
 	# barras (topo-esquerda)
 	var stats := VBoxContainer.new()
@@ -153,6 +163,7 @@ func bind(w: Node) -> void:
 	player.interaction_target_changed.connect(_on_interaction_target)
 	player.died.connect(_on_player_died)
 	Events.hud_message.connect(_on_message)
+	Events.player_damaged.connect(_on_player_damaged)
 	Events.open_recovery.connect(open_recovery)
 	Events.open_base.connect(open_base)
 	Events.mission_updated.connect(func(_id): _refresh_tracker())
@@ -239,6 +250,16 @@ func _on_interaction_target(t: Node) -> void:
 	_prompt.text = (t.get_prompt() if t and t.has_method("get_prompt") else "")
 	touch.highlight["interact"] = t != null
 	touch.queue_redraw()
+
+
+func _on_player_damaged(amount: float) -> void:
+	if _flash_tween:
+		_flash_tween.kill()
+	damage_flash.visible = true
+	damage_flash.color.a = clampf(0.18 + amount / 100.0, 0.18, 0.4)
+	_flash_tween = damage_flash.create_tween()
+	_flash_tween.tween_property(damage_flash, "color:a", 0.0, 0.35)
+	_flash_tween.tween_callback(func(): damage_flash.visible = false)
 
 
 func _on_message(key: String, args: Array) -> void:
